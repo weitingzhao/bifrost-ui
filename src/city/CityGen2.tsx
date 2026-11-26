@@ -482,7 +482,9 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
   const alertsCard = alertsOpen && content.alerts ? alertsPanel(content.alerts.alerts ?? null, tree, content.alerts.source, 'why' in content.alerts ? content.alerts.why : '') : null
   // The city's own level lists what stands nowhere in it (offContract.ts): requests no contract names.
   const offCard: Panel | null = place.kind === 'town' && content.offContract ? { id: 'off-contract', title: 'Off-contract requests', dock: 'right', cards: offContractBlocks(content.offContract) } : null
-  const panels: Panel[] = [...(alertsCard ? [alertsCard] : []), ...(offCard ? [offCard] : []), ...(pickedCard ? [pickedCard] : []), ...(v2 ? builtinPanels(place, openChild) : []), ...(content.panels?.(place, openChild) ?? (v2 ? [] : builtinPanels(place, openChild)))]
+  // The off-contract list goes last (2026-11-25, PROD at 390: it came first, 33 rows, and the drawer's Inside and Lines
+  // sat ten screens down): what the city holds and what its lines did first, what stands nowhere after.
+  const panels: Panel[] = [...(alertsCard ? [alertsCard] : []), ...(pickedCard ? [pickedCard] : []), ...(v2 ? builtinPanels(place, openChild) : []), ...(content.panels?.(place, openChild) ?? (v2 ? [] : builtinPanels(place, openChild))), ...(offCard ? [offCard] : [])]
   // A card row that opens a place names the child by id.
   const openId = (id: string) => {
     // An alert's row goes to its place wherever it is ('@' and its path); any other row opens a child here.
