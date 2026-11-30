@@ -123,3 +123,9 @@ group there has the same lamps (an alert group's lamps are its instances).
 own line under its label, so "28% 6.8 GB of 24 GB" is never cut at a 168 px card; the evidence footer says
 "read <word>" (it is the read's quality, not the thing's state, which the card's first line gives); the layer
 checkboxes' labels are 44 px tap targets.
+
+0.74.4: the lamp board on a phone (箭10 2026-11-30, PROD at 390). A stage's `fail` groups come first; the others
+keep their order. A CamelCase group name (an alert rule) drops its first word when another group of its stage starts
+with it (the vendor's word, e.g. Bifrost, Kube) and at least two words stay, and breaks between words onto a second
+line on a phone: `BifrostIBGatewayDisconnected` reads `IBGateway / Disconnected`. Names with separators
+(devices, pipelines) keep every word. The full name stays in the title, the aria-label, the drawer and the list.

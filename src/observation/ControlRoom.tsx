@@ -19,6 +19,23 @@ export function lampOrder(items: readonly SignalItem[]): SignalItem[] {
 }
 
 /**
+ * 0.74.4 (箭10 2026-11-30, PROD at 390): three alert groups all read "BifrostIBG…". A CamelCase name (no separators,
+ * an alert's rule name) loses its first word when another group of its stage starts with it (the vendor's word), and
+ * breaks between words onto a second line on a phone. Names with separators (devices, pipelines) keep every word: "win11-host" and
+ * "win11-secondary" losing "win11-" would say less. The full name stays in the title, the drawer and the list.
+ */
+const words = (name: string) => name.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+/g) ?? [name]
+const camel = (name: string) => /^[A-Za-z0-9]+$/.test(name) && words(name).join('') === name
+function groupLabels(names: readonly string[]): string[][] {
+  const ws = names.map(n => camel(n) ? words(n) : [n])
+  // only the first word goes, and only when another group of the stage starts with it (a vendor's word: Bifrost,
+  // Kube) and at least two words stay: "IBGateway Disconnected" says what disconnected, "Disconnected" alone does not
+  return ws.map((w, i) => w.length >= 3 && ws.some((o, j) => j !== i && o.length > 1 && o[0] === w[0]) ? w.slice(1) : w)
+}
+/** 0.74.4: a stage's red groups come first (箭10 2026-11-30: on a phone the two red ones sat at the bottom); the rest keep their order. */
+const redFirst = (xs: readonly SignalItem[]) => [...xs.filter(i => i.word === 'fail'), ...xs.filter(i => i.word !== 'fail')]
+
+/**
  * 0.74.0 focus (箭10 2026-11-25, shared context across places): the host may hold the opened item in its address.
  * `focus` is the opened item's id (null: none); `onFocus` hears every open and close. Without them the room keeps
  * its own. A focus the snapshot does not have opens nothing.
@@ -43,16 +60,17 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
       {/* 0.70.0 the lamp board: one group per module, one lamp per state; the red one is seen at once (ISSUE-9). */}
       <div className="cr-board" aria-label="Lamp board">
         {model.stages.map(s => {
-          const xs = model.items.filter(i => i.stage === s.id)
+          const xs = redFirst(model.items.filter(i => i.stage === s.id))
+          const labels = groupLabels(xs.map(i => i.name))
           // The legend names each lamp only when every group of the stage has the same lamps (an alert's lamps are its instances).
           const kinds = [...new Set(xs.filter(i => i.lamps?.length).map(i => i.lamps!.map(l => l.label).join(' · ')))]
           const legend = kinds.length === 1 ? kinds[0] : undefined
           return <div className="cr-stage" key={s.id}>
             <h3>{s.label}{legend ? <span> · {legend}</span> : null}</h3>
-            <div className="cr-groups">{xs.map(i => {
+            <div className="cr-groups">{xs.map((i, n) => {
               const lamps = i.lamps?.length ? i.lamps : [{ label: 'state', word: i.word }]
               return <button key={i.id} className={'cr-group cr-' + i.word + (i.id === openId ? ' cr-focus' : '')} title={`${i.name}: ${lamps.map(l => `${l.label} ${l.word}`).join(', ')}`} aria-label={`${i.name}: ${i.word}`} onClick={() => setOpen(i)}>
-                <span className="cr-gname">{i.name}</span><span className="cr-glamps">{lamps.map((l, k) => <i key={k} className={'cr-l cr-' + l.word}/>)}</span></button>
+                <span className={camel(i.name) && words(i.name).length > 1 ? 'cr-gname cr-gname2' : 'cr-gname'}>{labels[n].map((w, k) => <span key={k}>{k ? <wbr/> : null}{w}</span>)}</span><span className="cr-glamps">{lamps.map((l, k) => <i key={k} className={'cr-l cr-' + l.word}/>)}</span></button>
             })}</div>
           </div>
         })}
@@ -142,7 +160,7 @@ const STYLE = `
   .cr-main{grid-template-columns:1fr;gap:8px}
   .cr-head{flex-wrap:nowrap}.cr-actions button{padding:4px 7px;font-size:10px}
   .cr-board{padding:6px;gap:5px}.cr-groups{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
-  .rw-body .cr-group{flex-direction:column;align-items:stretch;padding:2px 4px 3px;gap:2px}.cr-glamps{max-width:none;justify-content:flex-start}.cr-gname{font-size:8.5px}.cr-l{width:8px;height:8px}.cr-glamps{gap:2px}
+  .rw-body .cr-group{flex-direction:column;align-items:stretch;padding:2px 3px 3px;gap:2px}.cr-glamps{max-width:none;justify-content:flex-start}.cr-gname{font-size:8.5px}.cr-gname2{font-size:8px;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}.cr-l{width:8px;height:8px}.cr-glamps{gap:2px}
   .cr-stage h3{margin-bottom:3px;font-size:9px}
   /* the board already shows what is unread; the list keeps what needs attention */
   /* on a phone the board is the list: a lit group names its module; tapping it says why (one screen) */
