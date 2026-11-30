@@ -118,3 +118,8 @@ own. `RuntimeWorldFrame.note` adds the host's words to the frame's second row (e
 0.74.1: on a wide screen a lamp group is one row (name left, lamps right), so the board stays one screen with
 STG's live alerts (2026-11-25: 1280×800 overflowed by 120 px). A stage's legend names its lamps only when every
 group there has the same lamps (an alert group's lamps are its instances).
+
+0.74.3: the card wall ("All signals") at 390 (World's PROD sweep 2026-11-25): a device reading's value takes its
+own line under its label, so "28% 6.8 GB of 24 GB" is never cut at a 168 px card; the evidence footer says
+"read <word>" (it is the read's quality, not the thing's state, which the card's first line gives); the layer
+checkboxes' labels are 44 px tap targets.

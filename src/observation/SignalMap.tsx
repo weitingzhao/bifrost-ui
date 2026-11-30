@@ -14,7 +14,8 @@ const shops = HUES.map((h,i) => 'data:image/svg+xml,' + encodeURIComponent(works
  */
 function Quality({reads,at}:{reads:Parameters<typeof readQuality>[0];at:string}) {
   const q=readQuality(reads,at), w=statusOfQuality(q)??'ok'
-  return <><span className={'sm-word sm-'+w} title={q}>{w}</span> · evidence ↗</>
+  // 0.74.2 (World 390 sweep 2026-11-25): the footer is the read's quality, not the thing's state; say so.
+  return <>read <span className={'sm-word sm-'+w} title={q}>{w}</span> · evidence ↗</>
 }
 type Props = { snapshot: ObservationSnapshot; at: string; metrics: boolean; onSelect: (p: Path) => void; onEvidence: (p: ObservationPanel) => void }
 export function SignalMap({snapshot,at,metrics,onSelect,onEvidence}: Props) {
