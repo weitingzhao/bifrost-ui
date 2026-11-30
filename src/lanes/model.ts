@@ -1,6 +1,6 @@
 /*
- * One change's way from a branch to PROD, as one lane (箭10 2026-11-24, the delivery lane, step 2: Owner wants the CI
- * runs and the Gitea lineage on one page, one Change-Id one lane). The shape is the engine's
+ * One change's way from a branch to PROD, as one lane, so the CI
+ * runs and the Gitea lineage stand on one page (one Change-Id, one lane). The shape is the engine's
  * GET /engine/v1/delivery/lanes v1 (UI / Engine's field table, cockpit/ui-engine/delivery-lanes-fields.md): every lane
  * carries all eleven cells in a fixed order, each judged by the engine; the view draws them and judges nothing.
  */

@@ -6,7 +6,7 @@ import { encode, metaphor } from '../library/dictionary'
 import { hasConsole, roomConsole, CONSOLE_DEPTH, type ConsoleGauge, type ConsoleSpec } from './console'
 
 /**
- * The counter room: the first room of a software building (箭10 2026-11-23: a software building's room is a Go
+ * The counter room: the first room of a software building (a software building's room is a Go
  * package, its first unit the counter). In this city a request is a car that drives to a counter (RULES, the
  * living things) and people are agents, so a package's routes are a drive-through:
  *   kiosks          one per route the package handles (the contract's request_response, by handler package)
@@ -175,7 +175,7 @@ export const counterRoomKey = (r: CounterRoomReadings) =>
   `g2:counter:v${COUNTER_STEPS.version}:${r.routes.map(x => `${x.method}${x.path}:${x.unreadable ? 'u' : queueStep(x.perMin) ?? 'n'}:${(x.failPerMin ?? 0) > 0 ? 'f' : ''}:${x.promisedBy ?? ''}`).join(',')}`
 
 /**
- * A building's counters summed (stage 3, 箭10 2026-11-23): the rooms' consoles added up, package by package, by the
+ * A building's counters summed (stage 3): the rooms' consoles added up, package by package, by the
  * same counterSummaryOf (never a second sum); plus the worst package's 5xx share, so one bad package is not averaged
  * away by quiet ones. What the building passes up to its district.
  */
@@ -187,7 +187,7 @@ export function counterBuildingSummaryOf(rooms: readonly CounterRoomReadings[]):
 }
 
 /**
- * The building's one reading outside (stage 4, 箭10 2026-11-23: one reading on the outside, never the room's again):
+ * The building's one reading outside (stage 4: one reading on the outside, never the room's again):
  * cars queueing at its door, in the counters' four steps of the building's requests a minute (building.flow). Errors,
  * shutters and per-route queues stay inside, in the rooms. Not read: no cars, nothing implied.
  */

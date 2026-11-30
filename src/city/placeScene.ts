@@ -1224,7 +1224,7 @@ export class PlaceScene extends Phaser.Scene {
     g.lineStyle(2, this.tone.ink).strokePoints(ground, true)
     c.add(g)
     // How the children talk, on the streets, and the stations to what lies outside (links.ts).
-    // Routes on the streets are off for now (ISSUE-9: first the edge of each small world); the code stays.
+    // Routes on the streets are off (ISSUE-9: first the edge of each small world); the code stays.
     // On the town, a picked district shows its routes on the highways to the districts it deals with (default
     // 2026-11-20, the city line's call (ISSUE-9): the ports alone did not show that they connect;
     // routes only for the picked one, so the map is not covered in lines).

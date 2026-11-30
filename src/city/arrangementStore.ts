@@ -1,10 +1,9 @@
 import type { Arrangement } from './grid'
 
 /**
- * Where the Owner's positions are kept for now: this browser (one record per
+ * Where the Owner's positions are kept: this browser (one record per
  * place, by its address). Display only: losing it loses nothing but where
- * things stand, and the default packing takes over. Moving it to the platform
- * (so his phone and his computer agree) is a later step behind the same calls.
+ * things stand, and the default packing takes over.
  */
 
 export type ArrangementStore = { get: (place: string) => Arrangement; set: (place: string, a: Arrangement | null) => void }

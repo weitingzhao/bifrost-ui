@@ -94,7 +94,7 @@ export const TERRAIN: Record<'meadow', Record<Light, TerrainTone>> = {
 }
 
 /**
- * The Ops words' colours for the City's own surfaces (world.ts STATUS; 箭10 2026-11-23: City's --g2-* map onto the Ops
+ * The Ops words' colours for the City's own surfaces (world.ts STATUS; City's --g2-* map onto the Ops
  * tokens): status colour means severity and nothing else; the accent is the active route and the one primary action.
  * Day and dusk cards are light, so they take each word's paper ink; night takes the Ops ink for a dark ground.
  */

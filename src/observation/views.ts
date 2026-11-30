@@ -4,8 +4,8 @@ import { statusOfQuality, statusOfState } from '../city/world'
 import { objectsIn, pathKey, readQuality, type ObservationView, type ObservationLayer } from './model'
 
 /**
- * A table cell in the engine's seven words, the source's own word beside it and in the hover (箭10 2026-11-23, brand
- * layer item 5; the same tables Signals' evidence buttons use, 9ba3600). A reported state: statusOfState. A reading's
+ * A table cell in the engine's seven words, the source's own word beside it and in the hover
+ * (the same tables Signals' evidence buttons use, 9ba3600). A reported state: statusOfState. A reading's
  * quality: fresh is ok, past its deadline fail, anything else unknown.
  */
 const said = (word: ReturnType<typeof statusOfState>, raw: string) => ({ text: word === raw ? word : `${word} · ${raw}`, tone: word, title: raw })

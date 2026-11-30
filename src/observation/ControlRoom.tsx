@@ -19,7 +19,7 @@ export function lampOrder(items: readonly SignalItem[]): SignalItem[] {
 }
 
 /**
- * 0.74.4 (箭10 2026-11-30, PROD at 390): three alert groups all read "BifrostIBG…". A CamelCase name (no separators,
+ * 0.74.4 (at 390 wide, three alert groups would all read "BifrostIBG…"). A CamelCase name (no separators,
  * an alert's rule name) loses its first word when another group of its stage starts with it (the vendor's word), and
  * breaks between words onto a second line on a phone. Names with separators (devices, pipelines) keep every word: "win11-host" and
  * "win11-secondary" losing "win11-" would say less. The full name stays in the title, the drawer and the list.
@@ -32,11 +32,11 @@ function groupLabels(names: readonly string[]): string[][] {
   // Kube) and at least two words stay: "IBGateway Disconnected" says what disconnected, "Disconnected" alone does not
   return ws.map((w, i) => w.length >= 3 && ws.some((o, j) => j !== i && o.length > 1 && o[0] === w[0]) ? w.slice(1) : w)
 }
-/** 0.74.4: a stage's red groups come first (箭10 2026-11-30: on a phone the two red ones sat at the bottom); the rest keep their order. */
+/** 0.74.4: a stage's red groups come first (on a phone they would otherwise sit at the bottom); the rest keep their order. */
 const redFirst = (xs: readonly SignalItem[]) => [...xs.filter(i => i.word === 'fail'), ...xs.filter(i => i.word !== 'fail')]
 
 /**
- * 0.74.0 focus (箭10 2026-11-25, shared context across places): the host may hold the opened item in its address.
+ * 0.74.0 focus (shared context across places): the host may hold the opened item in its address.
  * `focus` is the opened item's id (null: none); `onFocus` hears every open and close. Without them the room keeps
  * its own. A focus the snapshot does not have opens nothing.
  */

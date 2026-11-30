@@ -4,7 +4,7 @@ import { spriteUrl } from '../city/sprites'
 import { lastAt, type CommunicationSnapshot, type Exchange } from './model'
 type Props={snapshot:CommunicationSnapshot; selected?:Exchange; pending?:Exchange; focusedMember:string; historical:boolean; onMember:(id:string)=>void; onSelect:(id:string)=>void}
 /** A local collaboration lens, using City's existing drawing kit, never a simulated workflow. */
-// A letter always shows both parties (箭10 2026-11-24: "at least the sender, the recipient and a line"): the selected
+// A letter always shows both parties and the line between them: the selected
 // one, else a requested one not in view yet (pending, drawn faint). A party the source does not name is drawn as an
 // unknown seat with a dashed outline, never left out.
 const UNKNOWN_FROM='\u0000unknown-sender', UNKNOWN_TO='\u0000unknown-recipient'

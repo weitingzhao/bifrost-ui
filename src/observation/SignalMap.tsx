@@ -9,7 +9,7 @@ import { objectsIn, pathKey, readQuality, type ObservationSnapshot, type Observa
 const halls = HUES.map((h,i) => 'data:image/svg+xml,' + encodeURIComponent(districtHall(2,2,h,'day',i).svg))
 const shops = HUES.map((h,i) => 'data:image/svg+xml,' + encodeURIComponent(workshop(2,2,h,'day',i).svg))
 /**
- * A reading's quality as an Ops word (箭10 2026-11-23, brand layer item 5): fresh is ok, past its deadline fail,
+ * A reading's quality as an Ops word: fresh is ok, past its deadline fail,
  * otherwise unknown (engine's statusOfQuality). The quality's own words stay in the tooltip and the evidence drawer.
  */
 function Quality({reads,at}:{reads:Parameters<typeof readQuality>[0];at:string}) {

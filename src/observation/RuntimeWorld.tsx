@@ -12,7 +12,7 @@ import { worldVars, type StatusWord } from '../city/world'
 export type RuntimeWorldControl = ReturnType<typeof useObservationContext>
 type Links = readonly { label: string; href: string }[]
 /**
- * 0.41.0: the one world frame (箭10 2026-11-23, cockpit/ui-world/frame). Given, the scene wears the engine's WorldFrame
+ * 0.41.0: the one world frame. Given, the scene wears the engine's WorldFrame
  * instead of its own kicker and place links: the host says only the other places' addresses and its environment;
  * where you are, live or pinned and its time, and the alerts corner come from the snapshot this scene shows.
  */

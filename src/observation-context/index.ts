@@ -6,7 +6,7 @@ import type { ObjectRef, WorldTime } from '../city/world'
 type Pin = { snapshot: ObservationSnapshot; at: string }
 
 /**
- * The one time model for the frame (world.ts WorldTime; 箭10 2026-11-23: the journey bar joins Signals and Console on
+ * The one time model for the frame (world.ts WorldTime; the journey bar joins Signals and Console on
  * it). Live: the newest time a source said for its reading (evaluated, else received); none: not known, never the
  * render time. Pinned: the snapshot's capture time, fixed at the moment the viewer pinned it.
  */

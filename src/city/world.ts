@@ -2,10 +2,9 @@ import type { State } from './places'
 import type { Tone } from './cards'
 
 /**
- * One world (箭10, 2026-11-23; the World line's frame proposal, cockpit/ui-world/frame): every view (City, Signals,
- * Agents, Console and its tables) wears the same frame, type and status words, so switching views is not switching
- * websites. The words and colours are the Ops design system's (platform console/.design-sync/project: README §2,
- * guidelines/state-vocabulary.md, styles.css — 箭10's correction the same day): a closed vocabulary, and colour means
+ * One world: every view (City, Signals, Agents, Console and its tables) wears the same frame, type and status words,
+ * so switching views is not switching websites. The words and colours are the Ops design system's (platform
+ * console/.design-sync/project: README §2, guidelines/state-vocabulary.md, styles.css): a closed vocabulary, and colour means
  * severity and nothing else. The engine carries them so every view gets one copy; views map their own words onto
  * them and define no colours of their own.
  */
@@ -99,7 +98,7 @@ export function statusOfQuality(q: string): StatusWord | null {
 }
 
 /**
- * D1 (箭10 2026-11-23, with the identity epoch): one typed reference for an object across views, so a selection can
+ * D1: one typed reference for an object across views, so a selection can
  * travel from one view to another without one view guessing what another's id means. `kind` names the namespace
  * (place, domain, ci, data, exchange, member, route…), `key` the object in it; `refKey` is the one string form (for
  * an address). A view that has no object of that kind says so; it never maps one kind onto another by its label.
@@ -113,7 +112,7 @@ export function parseRef(s: string | null | undefined): ObjectRef | null {
 }
 
 /**
- * One time model for every view (箭10 2026-11-23: Console's time and Signals' pin are one model). Live: the newest
+ * One time model for every view (Console's time and Signals' pin are one model). Live: the newest
  * reading's time (absent: not known). Pinned: the view shows a snapshot taken at `at`, fixed by the viewer at `since`.
  * A view that is live while another holds a pin stays live and may say so in its context line; it never shows the
  * other view's pinned time as its own.

@@ -3,7 +3,7 @@ import { STATUS, worldVars, type ObjectRef, type StatusWord, type WorldTime } fr
 import './worldFrame.css'
 
 /**
- * The one frame every view wears (箭10 2026-11-23; the World line's proposal, cockpit/ui-world/frame): the same bar
+ * The one frame every view wears: the same bar
  * on City, Signals, Agents and Console, so going from one to another is moving inside one world, not to another
  * website. Pure display: it reads no route and fetches nothing; the host says where it is and passes links and
  * callbacks. The four places stand in one fixed order the engine sets; the host gives only their addresses.
@@ -23,7 +23,7 @@ export type WorldFrameProps = {
   /** Where you are inside it, outermost first; the last is the thing you are on (its `ref`, when it is an object). */
   crumbs: { label: string; href?: string; ref?: ObjectRef }[]
   /**
-   * The journey's previous stop (the common journey bar, Codex's proposal 2026-11-22, 箭10 2026-11-23): "Return to
+   * The journey's previous stop (the common journey bar): "Return to
    * Console · Status". It is the place you came from, not the level above; a view's own "up" stays inside it. A view
    * opened directly has no previous stop: pass nothing, never a made-up return.
    */
@@ -36,7 +36,7 @@ export type WorldFrameProps = {
   /** The monitoring's firing alerts: `count` null means not read (say `why`). */
   alerts?: { count: number | null; worst?: StatusWord; why?: string; onOpen?: () => void }
   /**
-   * What waits for the Owner, by kind (箭10 2026-11-24: law tickets and executive tickets apart, then sign-offs as a third
+   * What waits for the Owner, by kind (law tickets and executive tickets apart, sign-offs as a third
    * kind): a tag beside the alerts, "2 laws · 6 sign-offs", a link to them. A kind at zero is not written; a count of
    * null was not read and shows "? sign-offs" (say `why`); all zero (sign-offs absent counts as zero) shows nothing.
    * On a phone "2L · 6S". Its lamp is info: work waiting, not a fault (Console's shape, 2026-11-24).
