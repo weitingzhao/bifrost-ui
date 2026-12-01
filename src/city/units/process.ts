@@ -81,8 +81,11 @@ export type Aggregate = 'average' | 'maximum' | 'total' | 'count' | 'worst state
 
 export type SummaryItem = { id: string; label: string; from: string[]; how: Aggregate; row: string }
 
-/** An Owner's confirmation of a stage, as he said it in the thread: the day, and his words. */
-export type Confirmed = { on: string; words: string }
+/**
+ * A stage's confirmation: the day, and the issue or law it answers (its number, e.g. ISSUE-9).
+ * Transition: `words` is the old name of `ref` and is still accepted until every content has moved to `ref`; then it goes.
+ */
+export type Confirmed = { on: string } & ({ ref: string; words?: string } | { words: string; ref?: string })
 
 export type UnitSpec = {
   id: string
