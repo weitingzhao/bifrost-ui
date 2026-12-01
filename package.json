@@ -1,6 +1,6 @@
 {
   "name": "@bifrost/ui",
-  "version": "0.74.5",
+  "version": "0.74.6",
   "private": true,
   "description": "Shared monitoring shell — layout, tokens, Dense UI primitives for Bifrost Trade & Platform",
   "type": "module",

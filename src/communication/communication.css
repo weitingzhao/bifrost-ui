@@ -117,3 +117,6 @@
    keep their height (the card clips instead) and the card is tighter. A letter's summary is clamped to two lines. */
 .agent-time-events button>*{flex-shrink:0}.agent-scene-exchange strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.agent-letter-summary{font-style:italic;color:var(--foreground)!important}
 @container(max-width:650px){.agent-time-events button{padding:6px 10px;gap:2px}.agent-time-events time{font-size:9px}.agent-time-events strong{font-size:12px}.agent-time-events span{font-size:11px}.agent-time-events small{font-size:10px}}
+/* 390 walk (World, 2026-11-25): the "no domain" badge sat on top of the department heading in the phone's directory
+   strip. The heading lays its badge and words out side by side and wraps, so neither covers the other. */
+@container(max-width:650px){.agent-directory h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.3}.agent-directory h2 .agent-domain-glyph{margin-right:0;flex:none}}
