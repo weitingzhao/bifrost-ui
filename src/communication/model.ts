@@ -4,7 +4,11 @@ export type Evidence = { id: string; source: string; at: string; actor?: string 
 export type Membership = { seat: string; organization: string; domain: string | null; role: 'owner' | 'temporary' | 'human' | 'outside'; invitedBy?: string }
 export type WorkRecord = { label: string; detail?: string; evidence: Evidence; href?: string }
 export type MemberWork = { line?: string; goal?: string; doing?: string; waitingOn?: string; next?: string; progress?: number; progressBasis?: string; declaredCharter?: string; binding?: string; problem?: string; evidence: Evidence }
-export type Member = { id: string; label: string; memberships: Membership[]; work?: MemberWork; records?: WorkRecord[]; activity?: { label: string; evidence: Evidence } }
+export type Member = { id: string; label: string; memberships: Membership[]; work?: MemberWork; records?: WorkRecord[]; activity?: { label: string; evidence: Evidence }
+  /** The tool the session runs in, as the seat roster says (harness: claude, codex…); absent when not known. */
+  tool?: string
+  /** Whether the seat roster says this member's platform mailbox is registered; absent when not known. */
+  mailbox?: 'registered' | 'not registered' }
 export type CommunicationFact = {
   id: string; communication: string; channel: 'message' | 'event'; stage: Stage;
   from?: string; to?: string; label?: string; replyTo?: string; evidence: Evidence

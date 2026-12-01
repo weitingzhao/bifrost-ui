@@ -103,3 +103,12 @@ From a first-look review on a phone (箭10 2026-11-24): the view must say who is
 - the scene's label;
 - the panel's heading.
 Where it has none, the letter's kind stays (note, ask…). The letter's body is never in the events.
+
+## Tool and mailbox (0.75.0)
+
+`Member.tool` (the session's tool as the seat roster's `harness` says: `claude`, `codex`…) and `Member.mailbox` (`registered` / `not registered`, the roster's `mailbox`) are optional; the host fills them from the roster. AgentWorld shows the tool beside the role in the directory ("owner · Claude Code") and a "Tool & mailbox" block in the member panel:
+- the tool;
+- whether the mailbox is registered;
+- when the member last read a letter: the latest ACK it gave in the loaded letters;
+- "Doorbell listening now: Not recorded by the platform". The doorbell's presence record is the same for every start of one thread, so no time of the last listen exists. Nothing is made up.
+A member the roster does not know says "Not known: not in the seat roster".
