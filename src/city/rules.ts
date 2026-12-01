@@ -28,6 +28,10 @@ import { linkRulesBroken, type Link } from './links'
  *            (ISSUE-33: nothing on the screen is made up or written in once and left)
  */
 
+// lands: LAW-8.4 kind: do
+// coverage: the City frame only (CityGen2 runs containBroken before drawing): a number with no read source, or a
+// number on an unread thing, is not drawn. Console pages do not pass through it.
+
 /** A source a number can come from: a PromQL query (a function or a selector) or a platform API path. */
 const READ_SOURCE = /^\/api\/|[a-z_:]+\s*\(|[a-z_:]+\{/i
 
