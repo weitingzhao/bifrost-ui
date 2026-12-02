@@ -124,3 +124,16 @@
 .agent-world-caption>small.agent-stand-in{white-space:normal}
 /* One card per letter: its stages in a row, the latest one in ink, the earlier ones muted. */
 .agent-time-stages{display:flex;flex-wrap:wrap;gap:2px 6px}.agent-time-stages b{font-weight:400;opacity:.7}.agent-time-stages b:not(:last-child)::after{content:' ·';opacity:.7}.agent-time-stages b.is-latest{font-weight:600;opacity:1}
+/* Desktop: the open panel is a full-height drawer on the right edge, from the scope row down, and the timeline,
+   caption and scene make room for it instead of sitting under a small floating card (Agents design list item 5). */
+@container(min-width:1001px){
+.agent-world-panel{top:84px;bottom:0;right:0;width:380px;max-width:380px;box-sizing:border-box;border-radius:0;border-width:0 0 0 1px!important;box-shadow:-12px 0 32px rgba(0,0,0,.35)!important;z-index:7;padding:20px 24px}
+.agent-world:has(>.agent-world-panel) .agent-timeline{right:380px;width:auto}
+.agent-world:has(>.agent-world-panel) .agent-world-caption{right:404px}
+.agent-world-space:has(~ .agent-world-panel){right:404px}
+/* The stations end above the scene's legend line instead of running into it. */
+.agent-city-station{top:44%!important}
+.agent-city-station>img{max-height:190px}
+}
+/* A station's work line is at most two lines; the member panel has the rest. */
+.agent-station-work{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

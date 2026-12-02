@@ -124,3 +124,7 @@ A member whose label is its raw id (a session not in the seat roster) shows a sh
 ## One timeline card per letter (0.84.5)
 
 The timeline shows each letter once: one card with its parties, its line, and the stages seen by the time looked at, in stage order (`Sent · Inbox delivery · ACK · Completed`), the latest in ink and the earlier ones muted (`.agent-time-stages`, `b.is-latest`). The card sits at the time of its latest stage seen; choosing it moves there. The 40 cards are the latest 40 letters, not the latest 40 stage events.
+
+## The member panel as a drawer (0.84.6)
+
+Wider than 1000px, the open panel (member, letter, list, coverage) is a full-height drawer on the right edge, from the scope row to the bottom, 380px wide; the timeline, caption and scene make room for it. At 1000px and below it stays as before (on a phone it is already a full-width sheet). A station's work line is at most two lines, and on desktop the stations end above the scene's legend line instead of running into it.
