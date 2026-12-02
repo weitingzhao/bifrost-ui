@@ -128,3 +128,7 @@ The timeline shows each letter once: one card with its parties, its line, and th
 ## The member panel as a drawer (0.84.6)
 
 Wider than 1000px, the open panel (member, letter, list, coverage) is a full-height drawer on the right edge, from the scope row to the bottom, 380px wide; the timeline, caption and scene make room for it. At 1000px and below it stays as before (on a phone it is already a full-width sheet). A station's work line is at most two lines, and on desktop the stations end above the scene's legend line instead of running into it.
+
+## People on a phone (0.84.7)
+
+At 650px and below the directory is not drawn as a strip. One button in the scope row, "Find a person or department…" (it names the person in focus once one is picked), opens the directory as a full-screen sheet with a close button; picking a person closes it and opens their panel. The caption and the scene move up by the height the strip took. Wider screens keep the directory column as before.

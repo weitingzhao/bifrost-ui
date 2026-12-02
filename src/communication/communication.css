@@ -137,3 +137,25 @@
 }
 /* A station's work line is at most two lines; the member panel has the rest. */
 .agent-station-work{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Phone: the directory is a sheet opened from one "Find a person" button in the scope row (Agents design list item 6).
+   The strip it replaces took 98px and cut names; the caption and scene move up by what it took. */
+.agent-find,.agent-directory-sheet-head{display:none}
+@container(max-width:650px){
+.agent-find{display:block;flex:1 0 100%;box-sizing:border-box;text-align:left;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--muted);color:var(--muted-foreground);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-directory{display:none!important}
+.agent-world .agent-directory.is-open{display:block!important;position:absolute;inset:0;height:auto;width:auto;max-width:none;z-index:9;overflow:auto;padding:16px;border:0;border-radius:0;background:var(--card)}
+.agent-directory.is-open .agent-directory-sheet-head{display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;margin-bottom:12px}
+.agent-directory.is-open .agent-directory-sheet-head button{display:block;flex:none;width:auto;background:none;border:0;font-size:26px;line-height:1;padding:4px 8px}
+.agent-directory.is-open label{display:flex;flex-direction:column;gap:6px;min-width:0;margin-bottom:12px}
+.agent-directory.is-open section{min-width:0;max-width:none;margin-bottom:12px}
+.agent-directory.is-open h2{font-size:11px;margin:8px 0}
+.agent-directory.is-open section button{width:100%;padding:8px 4px}
+.agent-directory.is-open .agent-directory-sheet-head strong{white-space:normal;overflow:visible;font-size:16px}
+.agent-find{font-size:13px}
+.agent-world .agent-world-caption{top:170px}
+.agent-world .agent-world-space{top:236px}
+.agent-world:not(.is-framed):has(.agent-missing-actions) .agent-world-space{top:296px}
+.agent-world.is-framed .agent-world-caption{top:110px}
+.agent-world.is-framed .agent-world-space{top:176px}
+.agent-world.is-framed:has(.agent-missing-actions) .agent-world-space{top:236px}
+}
