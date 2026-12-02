@@ -18,7 +18,8 @@
 .delivery-lanes .lane-open { border-color: color-mix(in srgb, currentColor 30%, transparent); }
 .delivery-lanes .lane-head { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: 100%; min-height: 44px; }
 .delivery-lanes .lane-head:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
-.delivery-lanes .lane-title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.delivery-lanes .lane-title { flex: 1 1 60%; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.delivery-lanes .lane-title-none { font-weight: 400; font-style: italic; color: var(--lane-mute); }
 .delivery-lanes .lane-meta { color: var(--lane-mute); font-variant-numeric: tabular-nums; }
 .delivery-lanes .lane-word { margin-left: auto; }
 
@@ -48,7 +49,7 @@
 .delivery-lanes .lane-node-text { display: flex; flex-direction: column; gap: 1px; margin-top: 4px; }
 .delivery-lanes .lane-node-label { font-weight: 600; }
 .delivery-lanes .lane-node-at { color: var(--lane-mute); font-variant-numeric: tabular-nums; }
-.delivery-lanes .lane-node-reason { color: var(--lane-mute); overflow-wrap: anywhere; }
+.delivery-lanes .lane-node-reason { color: var(--lane-mute); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .delivery-lanes .lane-returns { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: var(--cols); row-gap: 4px; min-width: calc(var(--lane-steps) * 92px); }
 .delivery-lanes .lane-return { min-width: 0; color: var(--lane-say-fail); }
 .delivery-lanes .lane-return-edge { display: block; height: 8px; border: 1.5px dashed var(--lane-fail); border-top: 0; border-radius: 0 0 6px 6px; }
@@ -82,6 +83,12 @@
   .delivery-lanes .lane-node .lane-mark { margin-top: 0; }
   .delivery-lanes .lane-return { grid-column: auto !important; margin: 0 0 6px; }
   .delivery-lanes .lane-return-edge { height: 0; border-radius: 0; border-left: 0; border-right: 0; border-bottom-width: 1.5px; }
+  /* A closed lane on a phone is a strip of its eleven lamps; the column of named steps opens with the lane. */
+  .delivery-lanes .lane-track-closed .lane-steps { display: flex; align-items: center; gap: 0; margin-top: 2px; }
+  .delivery-lanes .lane-track-closed .lane-node, .delivery-lanes .lane-track-closed .lane-node > a { min-height: 24px; flex: 1 1 0; }
+  .delivery-lanes .lane-track-closed .lane-node::before { top: 50%; left: 10px; right: 0; height: 0; border-left: 0; border-top: 1px solid var(--lane-rule); }
+  .delivery-lanes .lane-track-closed .lane-node-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .delivery-lanes .lane-track-closed .lane-returns { display: none; }
 }
 
 /* The engine's reads that did not answer, said once above the list; a lane stopped too long is marked "stuck". */

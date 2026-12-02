@@ -13,3 +13,5 @@
 - Colours come from world.ts `STATUS` (lamp = fill; word = ink on the dark ground, paper on a light one); `lanes.css`
   names no colour. At ≤ 600 px the track stands in a column, taps are at least 44 px, times are short (<1h, 3h, 2d).
 - `SAMPLE_LANES` / `SAMPLE_LANES_DATA` are invented, for previews and tests only. Import them from `@bifrost/ui/city/lanesSample`, never from `@bifrost/ui/city/lanes`, so they stay out of production bundles.
+
+0.84.1 (Ledger line, 2026-12-02): the track says why only where a cell stopped (fail or warn, three lines at most); every other reason is the cell's hover and stands under the cell's name in the opened lane's table. A lane with no commit title says "No commit title" (the short Change-Id stays in the meta line) instead of its 40-character id. On a phone a closed lane is a strip of its eleven lamps; the column of named steps comes with the opened lane.

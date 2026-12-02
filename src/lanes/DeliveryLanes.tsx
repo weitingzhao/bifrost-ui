@@ -32,6 +32,9 @@ export function shortAgo(at: string | null | undefined, now: number): string {
 /** The colours come from the engine's STATUS table (World A3): lamp = fill, word = ink (dark) or paper (light). */
 const statusVars = Object.fromEntries(STATUS_WORDS.flatMap(w => [[`--lane-${w}`, STATUS[w].fill], [`--lane-ink-${w}`, STATUS[w].ink], [`--lane-paper-${w}`, STATUS[w].paper]]))
 
+/** Only a stopped cell says why on the track; every other reason is the cell's hover and the opened lane's table. */
+const SAYS_WHY = new Set<string>(['fail', 'warn'])
+
 function Node({ stage, now }: { stage: LaneStage; now: number }) {
   const label = stageLabel(stage)
   const body = <>
@@ -40,7 +43,7 @@ function Node({ stage, now }: { stage: LaneStage; now: number }) {
       <span className="lane-node-label">{label}</span>
       <span className={`lane-node-word lane-ink-${stage.status}`}>{stage.status}{stage.attempts > 1 ? ` ×${stage.attempts}` : ''}</span>
       {stage.at && <span className="lane-node-at" title={fullTime(stage.at)}>{shortAgo(stage.at, now)}</span>}
-      {stage.reason && <span className="lane-node-reason">{stage.reason}</span>}
+      {stage.reason && SAYS_WHY.has(stage.status) && <span className="lane-node-reason">{stage.reason}</span>}
     </span>
   </>
   return <li className={`lane-node lane-node-${stage.kind}`} title={`${label}: ${stage.status}${stage.reason ? ` — ${stage.reason}` : ''}`}>
@@ -53,10 +56,10 @@ function Node({ stage, now }: { stage: LaneStage; now: number }) {
  * ran more than once and says why (the refusal, the failed task) is a red dashed edge back to "Pushed ready/" with
  * that reason; the cells that only re-ran because the change was pushed again draw no edge of their own.
  */
-function Track({ lane, now }: { lane: DeliveryLane; now: number }) {
+function Track({ lane, now, open }: { lane: DeliveryLane; now: number; open: boolean }) {
   const ready = lane.stages.findIndex(s => s.key === 'ready')
   const returns = lane.stages.map((s, i) => ({ s, i })).filter(({ s, i }) => s.attempts > 1 && !!s.reason && ready >= 0 && i > ready)
-  return <div className="lane-track" style={{ ['--lane-steps' as string]: lane.stages.length }}>
+  return <div className={`lane-track${open ? '' : ' lane-track-closed'}`} style={{ ['--lane-steps' as string]: lane.stages.length }}>
     <ol className="lane-steps" aria-label={`Way of ${lane.id}`}>
       {lane.stages.map(stage => <Node key={stage.key} stage={stage} now={now} />)}
     </ol>
@@ -69,7 +72,7 @@ function Track({ lane, now }: { lane: DeliveryLane; now: number }) {
   </div>
 }
 
-/** The opened lane: every cell with its run, attempts and time; the reason is the row's hover. */
+/** The opened lane: every cell with its run, attempts, time and the source's reason under the cell's name. */
 function details(lane: DeliveryLane, now: number): Block[] {
   return [
     { kind: 'facts', rows: [
@@ -79,7 +82,8 @@ function details(lane: DeliveryLane, now: number): Block[] {
     // Three columns (World D3, 390): the cell with its run under it, the word, the short time; the reason is the hover.
     { kind: 'table', head: [{ label: 'Cell · run' }, { label: 'Status' }, { label: 'At' }],
       rows: lane.stages.map(s => ({ key: s.key, href: s.link ?? undefined, title: s.reason ?? undefined,
-        cells: [{ lines: [stageLabel(s), ...(s.run ? [{ text: `${s.run}${s.attempts > 1 ? ` ×${s.attempts}` : ''}`, tone: 'pending' as const }] : [])] },
+        cells: [{ lines: [stageLabel(s), ...(s.run ? [{ text: `${s.run}${s.attempts > 1 ? ` ×${s.attempts}` : ''}`, tone: 'pending' as const }] : []),
+          ...(s.reason ? [{ text: s.reason, tone: 'pending' as const }] : [])] },
           { text: `${s.status}${s.attempts > 1 ? ` ×${s.attempts}` : ''}`, tone: s.status }, { text: shortAgo(s.at, now) || '—', title: fullTime(s.at) }] })) },
   ]
 }
@@ -101,12 +105,12 @@ export function DeliveryLanes({ lanes, selected, onSelect, scope, sources = [], 
         return <li key={lane.id} className={`lane${open ? ' lane-open' : ''}`}>
           <button type="button" className="lane-head" aria-expanded={open} onClick={() => onSelect(open ? '' : lane.id)}>
             <span className={`lane-mark lane-step lane-w-${lane.status}`} aria-hidden="true" />
-            <span className="lane-title">{lane.subject ?? lane.id}</span>
+            <span className={`lane-title${lane.subject ? '' : ' lane-title-none'}`}>{lane.subject ?? 'No commit title'}</span>
             <span className="lane-meta">{lane.repo} · {(lane.changeId ?? lane.id).slice(0, 9)} · <span title={fullTime(lane.updatedAt)}>{shortAgo(lane.updatedAt, now)}</span></span>
             {lane.stuck && <span className="lane-stuck">stuck</span>}
             <span className={`lane-word lane-ink-${lane.status}`}>{lane.status}</span>
           </button>
-          <Track lane={lane} now={now} />
+          <Track lane={lane} now={now} open={open} />
           {open && <div className="lane-details" aria-label={`Cells of ${lane.id}`}><CardView body={details(lane, now)} /></div>}
         </li>
       })}
