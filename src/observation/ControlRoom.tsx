@@ -108,7 +108,10 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
       {open.uses?.length ? <p>Uses: {open.uses.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
       {open.usedBy?.length ? <p>Used by: {open.usedBy.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
       {!open.evidence.length && <p>Source evidence not supplied. Unknown.</p>}
-      {open.evidence.map((r, k) => <details open key={r.source + k}><summary>{r.outcome} · {r.detail ?? 'Source evidence'}</summary><p>{r.source}</p><dl><dt>Evaluated</dt><dd>{r.evaluatedAt ?? 'Unknown'}</dd><dt>Received</dt><dd>{r.receivedAt}</dd><dt>Refresh deadline</dt><dd>{r.expiresAt ?? 'Not supplied'}</dd></dl></details>)}
+      {/* 0.83.3: evidence grouped by source; each read keeps its outcome, then its times on the operator's clock (ISO in the title). */}
+      {[...new Set(open.evidence.map(r => r.source))].map(src => <section className="cr-ev" key={src}><p className="cr-ev-src" title={src}><span>Source</span><code>{src}</code></p>
+        {open.evidence.filter(r => r.source === src).map((r, k) => <details open key={k}><summary><b className={'cr-ev-out cr-ev-' + r.outcome}>{r.outcome}{r.status ? ` · HTTP ${r.status}` : ''}</b> {r.detail ?? 'Source evidence'}</summary>
+          <dl className="cr-ev-times"><dt>Evaluated</dt><dd title={r.evaluatedAt}>{clock(r.evaluatedAt) ?? 'Unknown'}</dd><dt>Received</dt><dd title={r.receivedAt}>{clock(r.receivedAt) ?? 'Unknown'}</dd><dt>Refresh deadline</dt><dd title={r.expiresAt}>{clock(r.expiresAt) ?? 'Not supplied'}</dd></dl></details>)}</section>)}
       <p className="rw-disclaimer">Read-only evidence.</p>
     </aside>}
   </section>
@@ -130,6 +133,8 @@ function Trend({ t }: { t: SignalTrend }) {
     <small>range {f(lo)}–{f(hi)}</small></div>
 }
 
+/** A time on the operator's clock (America/Chicago); undefined when absent or unreadable. */
+const clock = (iso?: string) => { if (!iso) return undefined; const t = new Date(iso); return Number.isNaN(t.getTime()) ? iso : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZoneName: 'short' }) }
 const STYLE = `
 .cr{display:grid;grid-template-rows:auto auto 1fr auto auto;gap:10px;min-height:calc(100vh - 150px)}
 .cr-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
@@ -172,6 +177,7 @@ const STYLE = `
 .cr-trend svg{grid-column:1/-1;width:100%;height:30px}.cr-trend polyline{fill:none;stroke:var(--w-ok-ink);stroke-width:1.5}
 .cr-trend small{grid-column:1/-1}
 .cr-empty{margin:0;padding:6px 8px;border:1px dashed var(--border,#2a3646);border-radius:6px;font-size:11px;color:var(--muted-foreground,#9aa7b8)}
+.cr-ev{border-top:1px solid var(--border,#2a3646);padding:10px 0}.cr-ev-src{display:flex;gap:8px;align-items:baseline;margin:0 0 6px}.cr-ev-src span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground,#9aa7b8);flex:none}.cr-ev-src code{font-size:11px;overflow-wrap:anywhere}.cr-ev details{padding:4px 0;border:0}.cr-ev summary{cursor:pointer;font-size:11px}.cr-ev-out{font-weight:600;margin-right:4px}.cr-ev-read{color:var(--w-ok-ink)}.cr-ev-error{color:var(--w-fail-ink)}.cr-ev-missing{color:var(--w-unknown-ink)}.cr-ev-times{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0;font-size:11px}.cr-ev-times dt{color:var(--muted-foreground,#9aa7b8)}.cr-ev-times dd{margin:0}
 .cr-notes,.cr-quiet{margin:0;font-size:10px;color:var(--muted-foreground,#9aa7b8)}
 .cr-word.cr-fail{color:var(--w-fail-ink)}.cr-word.cr-warn{color:var(--w-warn-ink)}.cr-word.cr-unknown{color:var(--w-unknown-ink)}
 @media(max-width:700px){

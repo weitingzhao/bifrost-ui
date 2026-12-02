@@ -129,3 +129,5 @@ line on a phone: `BifrostIBGatewayDisconnected` reads `IBGateway / Disconnected`
 0.83.1 (look only): a stage whose groups all share a prefix up to `-` or `/` (bifrost-ci-) drops it from the labels; the capture time reads in America/Chicago (the ISO time stays in its title); the control room's actions never wrap their labels and move under the heading on a phone; the Readings | Flows switch uses the Signals tab's selected tokens (--w-accent) at the height of the buttons beside it; a stage with nothing read says so; on a phone the trend labels take two lines of the same height; a trend's label and value keep a gap.
 
 0.83.2 (look only): a path-like group name (monitoring/node-reboot-required) shows its last segment, the full name in its title and evidence; on a phone a label longer than 11 characters may take two lines instead of one cut short.
+
+0.83.3 (look only): the evidence panel groups reads by source (the path once, then each read's outcome, HTTP status when given, and its times on the operator's clock, ISO in the title).
