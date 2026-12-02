@@ -665,7 +665,7 @@ div:has(> [data-sr-kpi='hero']) {
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
-  background: var(--sr-tone);
+  background: var(--status-tone);
 }
 [data-sr-answer-row] {
   display: flex;
@@ -730,13 +730,15 @@ div:has(> [data-sr-kpi='hero']) {
   align-items: center;
   gap: 8px;
 }
-[data-sr-answer-actions] > [data-slot='button'] {
+/* The outlined action pill: PageAnswer's actions, and ViewState's actions where the host passes actionStyle="outline". */
+:is([data-sr-answer-actions] > [data-slot='button'], [data-slot='button'][data-sr-action]) {
   min-height: 40px;
   padding-inline: 16px;
   font-size: var(--text-dense-body, 13px);
   /* The outline pill's edge: a 1px rule of the page ink, so the pill reads on any card fill (its own fill alone
      measured 1.07-1.25:1 against the card). */
   border: 1px solid color-mix(in srgb, var(--foreground) 60%, transparent);
+  box-shadow: none;
 }
 /* The primary action: the same capsule, the accent token as ink and a light tint; no glow, no shadow. The ink is the
    accent pulled toward the page ink, so it reads on both themes even where the host keeps the dark accent in light. */
@@ -812,12 +814,14 @@ div:has(> [data-sr-kpi='hero']) {
 /* ── Status tone (0.86.0, Console layout rules v0 §4.8) ──────────────────
  * The one place a status word gets its colour: four lamp tokens and a neutral
  * `info`. `StatusChip` and `PageAnswer` write `data-sr-tone`; anything else may
- * read `--sr-tone` under it. */
-[data-sr-tone] { --sr-tone: var(--color-lamp-gray); }
-[data-sr-tone='ok'] { --sr-tone: var(--color-lamp-green); }
-[data-sr-tone='degraded'] { --sr-tone: var(--color-lamp-yellow); }
-[data-sr-tone='failing'] { --sr-tone: var(--color-lamp-red); }
-[data-sr-tone='info'] { --sr-tone: var(--muted-foreground); }
+ * read `--status-tone` under it. The variable stays out of the `--sr-` namespace,
+ * which belongs to the list grammar inside `[data-sr-list]` (Trade's dsListKit
+ * test holds every `--sr-` rule to that scope). */
+[data-sr-tone] { --status-tone: var(--color-lamp-gray); }
+[data-sr-tone='ok'] { --status-tone: var(--color-lamp-green); }
+[data-sr-tone='degraded'] { --status-tone: var(--color-lamp-yellow); }
+[data-sr-tone='failing'] { --status-tone: var(--color-lamp-red); }
+[data-sr-tone='info'] { --status-tone: var(--muted-foreground); }
 
 /* ── Status chip (0.86.0): lamp dot + word, the lamp colour pulled toward the
  * page ink on an 18% tint of the lamp, a 1px rule at 45%, capsule, 24px tall,
@@ -832,11 +836,11 @@ div:has(> [data-sr-kpi='hero']) {
   min-height: 24px;
   max-width: 100%;
   padding: 0 10px 0 8px;
-  border: 1px solid color-mix(in srgb, var(--sr-tone) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-tone) 45%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sr-tone) 18%, transparent);
+  background: color-mix(in srgb, var(--status-tone) 18%, transparent);
   box-shadow: none;
-  color: color-mix(in srgb, var(--sr-tone) 55%, var(--foreground));
+  color: color-mix(in srgb, var(--status-tone) 55%, var(--foreground));
   font: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -851,7 +855,7 @@ div:has(> [data-sr-kpi='hero']) {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--sr-tone);
+  background: var(--status-tone);
 }
 [data-sr-chip-text] { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* A link or button chip keeps 8px above and below it, so its 40px hit area never overlaps a neighbour's when chips
@@ -866,7 +870,7 @@ div:has(> [data-sr-kpi='hero']) {
   height: 40px;
   transform: translateY(-50%);
 }
-[data-sr-chip-hit]:hover { background: color-mix(in srgb, var(--sr-tone) 28%, transparent); }
+[data-sr-chip-hit]:hover { background: color-mix(in srgb, var(--status-tone) 28%, transparent); }
 [data-sr-chip-hit]:focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 2px; }
 
 /* ── Page body (0.87.0, Console layout rules v0 §4.2) ────────────────────

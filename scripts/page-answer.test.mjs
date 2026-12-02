@@ -161,9 +161,42 @@ test('a HealthLamp dot paints its lamp token inline', async () => {
 test('PageAnswer actions carry a visible 1px edge and no shadow', async () => {
   const { readFileSync } = await import('node:fs')
   const css = readFileSync(join(repoRoot, 'src/styles/patterns.css'), 'utf8')
-  const pill = css.match(/\[data-sr-answer-actions\] > \[data-slot='button'\] \{([^}]*)\}/)[1]
+  const pill = css.match(/:is\(\[data-sr-answer-actions\] > \[data-slot='button'\], \[data-slot='button'\]\[data-sr-action\]\) \{([^}]*)\}/)[1]
   assert.match(pill, /border: 1px solid color-mix\(in srgb, var\(--foreground\) 60%, transparent\);/)
   const primary = css.match(/\[data-sr-answer-actions\] > \[data-sr-answer-primary\] \{([^}]*)\}/)[1]
   assert.match(primary, /border-color:/)
   assert.match(primary, /box-shadow: none;/)
+})
+
+// 2026-12-02, measured in headless Chrome on the Console theme: ViewState's failed Retry drew Button's default variant
+// (tinted glass with a glow), 28px tall with a transparent edge (1:1). With actionStyle="outline" its actions render
+// the outlined pill PageAnswer's actions use (data-sr-action: 1px --foreground 60%, no shadow, 40px).
+test('ViewState actionStyle="outline" renders the outlined action pill, never the default variant', async () => {
+  const { ViewState } = await import(pathToFileURL(join(out, 'data-display/ViewState.js')).href)
+  for (const kind of ['failed', 'stale']) {
+    for (const layout of ['strip', 'block']) {
+      const html = renderToStaticMarkup(React.createElement(ViewState, { kind, layout, onAction: () => {}, actionStyle: 'outline' }))
+      assert.match(html, /<button[^>]*data-slot="button" data-variant="outline"[^>]*data-sr-action=""[^>]*>Retry<\/button>/, `${kind} ${layout}`)
+      assert.doesNotMatch(html, /data-variant="default"/, `${kind} ${layout}`)
+    }
+  }
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(join(repoRoot, 'src/styles/patterns.css'), 'utf8')
+  const pill = css.match(/:is\([^)]*\[data-slot='button'\]\[data-sr-action\]\) \{([^}]*)\}/)[1]
+  assert.match(pill, /min-height: 40px;/)
+  assert.match(pill, /border: 1px solid color-mix\(in srgb, var\(--foreground\) 60%, transparent\);/)
+  assert.match(pill, /box-shadow: none;/)
+})
+
+// 2026-12-02: the outline Retry first shipped as ViewState's only look (61b4f952) and was held back, because Trade
+// renders ViewState in hundreds of places and its Retry and strip height would have changed unseen. Without
+// actionStyle the markup is what it was: the default variant on failed, outline elsewhere, no data-sr-action.
+test('ViewState without actionStyle keeps its old button: default on failed, outline elsewhere, no data-sr-action', async () => {
+  const { ViewState } = await import(pathToFileURL(join(out, 'data-display/ViewState.js')).href)
+  const html = (kind, layout) => renderToStaticMarkup(React.createElement(ViewState, { kind, layout, onAction: () => {} }))
+  for (const layout of ['strip', 'block']) {
+    assert.match(html('failed', layout), /<button data-slot="button" data-variant="default" data-size="sm" class="[^"]*" type="button" title="Retry">Retry<\/button>/)
+    assert.match(html('stale', layout), /<button data-slot="button" data-variant="outline" data-size="sm" class="[^"]*" type="button" title="Retry">Retry<\/button>/)
+    for (const kind of ['failed', 'stale', 'filtered', 'signedout']) assert.doesNotMatch(html(kind, layout), /data-sr-action/)
+  }
 })

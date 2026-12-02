@@ -63,6 +63,12 @@ export interface ViewStateProps {
   actionLabel?: string
   actionTitle?: string
   onAction?: () => void
+  /**
+   * How the action button is drawn. `default` keeps the button as it always was (the filled default variant on
+   * `failed`, outline elsewhere). `outline` draws every action as the outlined pill PageAnswer's actions use
+   * (`data-sr-action` in styles/patterns: 1px rule, no shadow, 40px tall); the Console opts in.
+   */
+  actionStyle?: 'default' | 'outline'
   /** Skeleton shape for `loading`. */
   rows?: number
   cols?: number
@@ -77,6 +83,7 @@ export function ViewState({
   actionLabel,
   actionTitle,
   onAction,
+  actionStyle = 'default',
   rows = 4,
   cols = 4,
   className,
@@ -103,7 +110,11 @@ export function ViewState({
   }, [kind])
 
   const role = kind === 'failed' || kind === 'stale' ? 'alert' : 'status'
-  const button = hasAction ? (
+  const button = !hasAction ? null : actionStyle === 'outline' ? (
+    <Button type="button" variant="outline" size="sm" onClick={onAction} title={actionTitle || label} data-sr-action="">
+      {label}
+    </Button>
+  ) : (
     <Button
       type="button"
       variant={kind === 'failed' ? 'default' : 'outline'}
@@ -113,7 +124,7 @@ export function ViewState({
     >
       {label}
     </Button>
-  ) : null
+  )
   const report =
     kind === 'failed' && reportHandler != null ? (
       <button

@@ -83,3 +83,19 @@ test('an interactive chip keeps the margin its 40px hit area needs', async () =>
   assert.match(css, /\[data-sr-chip-hit\] \{[^}]*margin-block: 8px;/)
   assert.match(css, /\[data-sr-chip-hit\]::after \{[^}]*height: 40px;/)
 })
+
+// 2026-12-02, Trade's dsListKit test (src/components/dsListKit.test.tsx) went red from 7576b47 on: it holds every
+// rule that names a --sr-* variable to [data-sr-list] and wants each var(--sr-*) to carry a fallback, and PageAnswer
+// and StatusChip named theirs --sr-answer-lamp / --sr-tone. The tone variable is --status-tone; no rule outside the
+// list grammar may name a --sr-* variable.
+test('only the list grammar names --sr-* variables', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(join(repoRoot, 'src/styles/patterns.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const offenders = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .map((m) => ({ sel: m[1].trim(), body: m[2] }))
+    .filter((r) => /--sr-/.test(r.body) && !r.sel.split(',').every((s) => s.trim().startsWith('[data-sr-list]')))
+    .filter((r) => !/^\[data-sr-(table|hscroll)\]|^(td|th)?\[data-sr-col/.test(r.sel))
+    .map((r) => r.sel)
+  assert.deepEqual(offenders.filter((s) => /answer|chip|tone|state|action|page-body/.test(s)), [])
+  assert.doesNotMatch(css, /var\(--sr-tone\)/)
+})
