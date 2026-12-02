@@ -37,8 +37,10 @@ export type Frame = {
   /** Smallest thing a finger or pointer must hit, px. */
   tap: number
   summary: Rect & { compact: boolean }
-  /** The minimap's whole frame; its camera shows below the title strip. */
+  /** The minimap's frame, or its toggle on a short desktop. */
   mini: Rect
+  /** Expanded minimap beside the right column, only on a short desktop. */
+  miniPopup?: Rect
   miniTitle: number
   /**
    * The levels (ISSUE-9: three levels, town, district, building, and a control of their
@@ -136,10 +138,19 @@ export function frameOf(width: number, height: number, safe: Insets = NO_INSETS,
     ? { ...iconSearch, mode: 'icon' as const }
     : { x: Math.round(Math.max(barL, Math.min(barR - barW, width / 2 - barW / 2))), y: T, w: barW, h: 44, mode: 'bar' as const }
 
+  // Keep the column's width and search placement; reclaim only the minimap's height.
+  const dockW = device === 'desktop' ? 330 : 280
+  const shortDesktop = device === 'desktop' && Math.min(380, menu.y - gap - (alerts.y + alerts.h + gap)) < 300
+  const miniPopup = shortDesktop ? { x: R - dockW - gap - mm.w, y: search.y + search.h + gap, w: mm.w, h: mm.h } : undefined
+  if (shortDesktop) {
+    Object.assign(mini, { x: R - tap, w: tap, h: tap })
+    levels.y = mini.y + mini.h + gap
+    alerts.y = levels.y + levels.h + gap
+  }
+
   const bottomRow = menu.y
   const docked = device === 'desktop' || (device === 'tablet' && landscape)
   const peekH = 44
-  const dockW = device === 'desktop' ? 330 : 280
   const docks = docked
     ? (() => {
         const bottom = bottomRow - gap
@@ -170,7 +181,7 @@ export function frameOf(width: number, height: number, safe: Insets = NO_INSETS,
   const fw = phone ? R - L : Math.min(920, R - L - 80), fh = phone ? bottomRow - gap - T : Math.min(660, bottomRow - gap - T - 40)
   const focus = { x: Math.round(width / 2 - fw / 2), y: phone ? T : Math.round(T + (bottomRow - gap - T) / 2 - fh / 2), w: fw, h: fh }
 
-  return { device, landscape, tap, summary, mini, miniTitle, levels, alerts, menu, search, docks, rail, peek, focus, world }
+  return { device, landscape, tap, summary, mini, ...(miniPopup ? { miniPopup } : {}), miniTitle, levels, alerts, menu, search, docks, rail, peek, focus, world }
 }
 
 export const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h

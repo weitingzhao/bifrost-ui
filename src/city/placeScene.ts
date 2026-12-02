@@ -251,7 +251,7 @@ export class PlaceScene extends Phaser.Scene {
 
   private miniVisible = true
 
-  /** Phone overview is opt-in; keep its canvas camera and HTML control in sync. */
+  /** Collapsed overviews are opt-in; keep the canvas camera and HTML control in sync. */
   setMiniVisible(visible: boolean) {
     this.miniVisible = visible
     if (this.ready) this.syncMini()
@@ -263,10 +263,11 @@ export class PlaceScene extends Phaser.Scene {
     if (!mini) return
     const zin = this.zoomedTold
     const portraitPhone = this.layout.device === 'phone' && !this.layout.landscape
-    const show = this.miniVisible && (zin || !!this.away || portraitPhone)
+    const show = this.miniVisible && (zin || !!this.away || portraitPhone || !!this.layout.miniPopup)
     mini.setVisible(show)
     if (!show || !this.main) return
-    const { mini: r, miniTitle } = this.layout
+    const { miniTitle } = this.layout
+    const r = this.layout.miniPopup ?? this.layout.mini
     mini.setViewport(r.x + 1, r.y + miniTitle, r.w - 2, r.h - miniTitle - 1)
     const see = (o: Phaser.GameObjects.GameObject | undefined, on: boolean) => {
       if (!o) return
@@ -799,8 +800,8 @@ export class PlaceScene extends Phaser.Scene {
   private gestures() {
     const cam = this.cameras.main
     const inMini = (p: Phaser.Input.Pointer) => {
-      const r = this.layout.mini
-      const active = this.layout.device === 'phone' && !this.layout.landscape ? !!this.mini?.visible : !!this.away
+      const r = this.layout.miniPopup ?? this.layout.mini
+      const active = this.layout.miniPopup || (this.layout.device === 'phone' && !this.layout.landscape) ? !!this.mini?.visible : !!this.away
       return active && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h
     }
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {

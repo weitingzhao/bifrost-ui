@@ -286,7 +286,9 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
   const phoneDrawerOpen = size.w <= size.h && size.w < 500 && drawerOpen
   const f = useMemo(() => frameOf(size.w, size.h, size.safe, phoneDrawerOpen), [size, phoneDrawerOpen])
   const portraitPhone = f.device === 'phone' && !f.landscape
-  const miniVisible = !portraitPhone || miniOpen
+  const miniToggle = portraitPhone || !!f.miniPopup
+  const miniVisible = !miniToggle || miniOpen
+  const miniRect = f.miniPopup ?? f.mini
   const last = useRef<Path>(path)
   const goRef = useRef(go)
   goRef.current = go
@@ -628,16 +630,16 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
       </section>
 
       {/* The minimap: where you came from, shrunk. Tapping it goes back up. */}
-      {portraitPhone && <button className="g2-corner g2-searchicon g2-mapicon"
-        style={{ left: f.search.x + f.search.w + 8, top: f.search.y, width: f.search.w, height: f.search.h }}
+      {miniToggle && <button className="g2-corner g2-searchicon g2-mapicon"
+        style={portraitPhone ? { left: f.search.x + f.search.w + 8, top: f.search.y, width: f.search.w, height: f.search.h } : at(f.mini)}
         aria-label="Toggle minimap" aria-expanded={miniOpen} aria-controls="g2-minimap"
         onClick={() => setMiniOpen(o => !o)}>◎</button>}
-      {miniVisible && (parent || zoomed || portraitPhone) && (
+      {miniVisible && (parent || zoomed || miniToggle) && (
         zoomed
-          ? <button id="g2-minimap" className="g2-corner g2-tr" style={at(f.mini)} onClick={() => { scene.current?.fitAll(); setMiniOpen(false) }} aria-label={`Back to the whole of ${place.label}`}>
+          ? <button id="g2-minimap" className="g2-corner g2-tr" style={at(miniRect)} onClick={() => { scene.current?.fitAll(); setMiniOpen(false) }} aria-label={`Back to the whole of ${place.label}`}>
               <span style={{ height: f.miniTitle, lineHeight: `${f.miniTitle}px` }}>◎ {place.label}</span>
             </button>
-          : <button id="g2-minimap" className="g2-corner g2-tr" style={at(f.mini)} onClick={() => { if (parent) go(path.slice(0, -1)); setMiniOpen(false) }} aria-label={parent ? `Back to ${parent.label}` : 'Close minimap'}>
+          : <button id="g2-minimap" className="g2-corner g2-tr" style={at(miniRect)} onClick={() => { if (parent) go(path.slice(0, -1)); setMiniOpen(false) }} aria-label={parent ? `Back to ${parent.label}` : 'Close minimap'}>
               <span style={{ height: f.miniTitle, lineHeight: `${f.miniTitle}px` }}>{parent ? `↑ ${parent.label}` : `◎ ${place.label}`}</span>
             </button>
       )}
