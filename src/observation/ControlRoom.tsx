@@ -34,9 +34,12 @@ function sharedPrefix(names: readonly string[]): string {
   const cut = Math.max(p.lastIndexOf('-'), p.lastIndexOf('/')) + 1
   return cut > 0 && names.every(n => n.length - cut >= 3) ? p.slice(0, cut) : ''
 }
-function groupLabels(names: readonly string[]): string[][] {
+function groupLabels(all: readonly string[]): string[][] {
+  let names = all
   const pre = sharedPrefix(names)
   if (pre) return names.map(n => [n.slice(pre.length)])
+  // 0.83.2: a path-like name (monitoring/node-reboot-required) shows its last segment; the full name stays in the title and evidence.
+  if (names.some(n => n.includes('/'))) names = names.map(n => n.slice(n.lastIndexOf('/') + 1) || n)
   const ws = names.map(n => camel(n) ? words(n) : [n])
   // only the first word goes, and only when another group of the stage starts with it (a vendor's word: Bifrost,
   // Kube) and at least two words stay: "IBGateway Disconnected" says what disconnected, "Disconnected" alone does not
@@ -79,7 +82,7 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
           const groups = !xs.length ? <p className="cr-empty">Nothing read for this stage</p> : <div className="cr-groups">{xs.map((i, n) => {
               const lamps = i.lamps?.length ? i.lamps : [{ label: 'state', word: i.word }]
               return <button key={i.id} className={'cr-group cr-' + i.word + (i.id === openId ? ' cr-focus' : '')} title={`${i.name}: ${lamps.map(l => `${l.label} ${l.word}`).join(', ')}`} aria-label={`${i.name}: ${i.word}`} onClick={() => setOpen(i)}>
-                <span className={camel(i.name) && words(i.name).length > 1 ? 'cr-gname cr-gname2' : 'cr-gname'}>{labels[n].map((w, k) => <span key={k}>{k ? <wbr/> : null}{w}</span>)}</span><span className="cr-glamps">{lamps.map((l, k) => <i key={k} className={'cr-l cr-' + l.word}/>)}</span></button>
+                <span className={(camel(i.name) && words(i.name).length > 1) || labels[n].join('').length > 11 ? 'cr-gname cr-gname2' : 'cr-gname'}>{labels[n].map((w, k) => <span key={k}>{k ? <wbr/> : null}{w}</span>)}</span><span className="cr-glamps">{lamps.map((l, k) => <i key={k} className={'cr-l cr-' + l.word}/>)}</span></button>
             })}</div>
           // 0.79.0: a folded stage stays closed until opened; its summary says how many groups it holds.
           return s.folded
