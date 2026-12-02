@@ -24,3 +24,9 @@ For hardware, pass the table returned by `readingView.present(snapshot, context)
 0.65.0 (Ledger line, 2026-11-24): `LedgerGrid` takes an optional `detail(key) => Block[] | null`. When a row is selected the Ledger draws those blocks under the table (a sub-table, facts or a note, through CardView), titled with the row's first cell; the host builds them from data it already holds and keeps the selection. Number columns need nothing new: `head: [{ label, num: true }]` right-aligns the column, and number cells sort as numbers.
 
 0.84.0 (Ledger line, 2026-12-02): the controls above the table are one toolbar line: a filter box, the sort column, a Descending toggle, the count ("96 rows", or "50 of 100 rows · 1–50" past one page) and "?", which holds the scope and how sorting works. Previous/Next show only past one page. The controls carry the Ledger's own look (thin rule border, 30 px; 40 px on touch screens). When the grid itself is narrower than 560 px (a container query, so it follows the card, not the window) a table with a header becomes one card per row: the first cell is the card's title, every other cell stands under it with its column's name (CardView now writes the column name into each cell's `data-label`), so a phone no longer scrolls sideways or cuts the third column.
+
+(Ledger line, 2026-12-02): a column may order by something other than its written text. A word object's optional
+`sort` (string or number) is what the column orders that cell by, e.g. `{ text: 'Dec 2, 13:12 CST', title: iso, sort: iso }`;
+without it a column orders by the text as before (numbers as numbers). The filter still reads the written text. The
+ordering lives in `src/ledger/sort.ts` (`ledgerRows`, `sortKey`), tested by `scripts/ledger-sort.test.mjs`. The operator's
+clock is `@bifrost/ui/city/clock` (`operatorTime(iso, {seconds?})`: America/Chicago with the zone's abbreviation).

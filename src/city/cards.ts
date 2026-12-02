@@ -17,7 +17,11 @@
  */
 export type Tone = 'good' | 'ok' | 'warn' | 'fail' | 'boundary' | 'unknown' | 'pending' | 'info'
 
-export type Word = string | number | { text: string | number; tone?: Tone; title?: string; mark?: { text: string; tone?: Tone } }
+/**
+ * `sort`: what a Ledger column orders this word by when the written text would order it wrong, e.g. the ISO time
+ * behind "Dec 2, 13:12 CST" (2026-12-02, Ledger line). Absent, a column orders by the text (numbers as numbers).
+ */
+export type Word = string | number | { text: string | number; tone?: Tone; title?: string; mark?: { text: string; tone?: Tone }; sort?: string | number }
 /** A cell: one word, or a short list of them ("+N more" when the list is longer than shown). */
 export type Cell = Word | { lines: Word[]; more?: number; empty?: string }
 

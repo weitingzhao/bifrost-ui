@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import './ledger.css'
 import { CardView } from '../city/CardView'
-import type { Block, Cell, Word } from '../city/cards'
+import type { Block } from '../city/cards'
+import { cellText, ledgerRows } from './sort'
 import { objectsIn, pathKey, readingView, type ObservationContext, type ObservationSnapshot } from '../city/observation'
 
 type Table = Extract<Block, { kind: 'table' }>
@@ -18,8 +19,6 @@ export type LedgerGridProps = {
   detail?: (key: string) => Block[] | null
 }
 const PAGE_SIZE = 50
-const wordText = (value: Word): string => typeof value === 'object' ? `${value.text}${value.mark ? ` ${value.mark.text}` : ''}` : String(value)
-const cellText = (cell: Cell): string => typeof cell === 'object' && 'lines' in cell ? cell.lines.map(wordText).join(' ') : wordText(cell)
 
 /** Projection only: local filtering/paging over supplied rows; no acquisition or workflow commands. */
 export function LedgerGrid({ table, selected, onSelect, scope, detail }: LedgerGridProps) {
@@ -27,16 +26,7 @@ export function LedgerGrid({ table, selected, onSelect, scope, detail }: LedgerG
   const [sort, setSort] = useState(-1)
   const [descending, setDescending] = useState(false)
   const [page, setPage] = useState(0)
-  const rows = useMemo(() => {
-    const query = filter.trim().toLocaleLowerCase()
-    const matching = table.rows.filter(row => !query || `${row.key} ${row.cells.map(cellText).join(' ')}`.toLocaleLowerCase().includes(query))
-    if (sort < 0) return matching
-    return [...matching].sort((a, b) => {
-      const left = a.cells[sort], right = b.cells[sort]
-      const result = typeof left === 'number' && typeof right === 'number' ? left - right : cellText(left ?? '').localeCompare(cellText(right ?? ''), undefined, { numeric: true })
-      return (descending ? -result : result) || a.key.localeCompare(b.key)
-    })
-  }, [table, filter, sort, descending])
+  const rows = useMemo(() => ledgerRows(table.rows, filter, sort, descending), [table, filter, sort, descending])
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
   const current = Math.min(page, pages - 1)
   const shown = rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE)

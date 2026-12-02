@@ -71,8 +71,8 @@ export function LinesLedger({ lines, selected, onSelect, detail, errors = [], ev
           { lines: [{ text: l.id, ...(loud ? { tone: loud } : {}) }, ...(l.thread_title ? [{ text: l.thread_title, tone: 'pending' as const }] : [])] },
           l.goal || { text: 'no goal written', tone: 'unknown' },
           counts(l.counts ?? {}),
-          l.last_evidence_at ? operatorTime(l.last_evidence_at) : { text: 'none', tone: 'unknown' },
-          l.last_write_at ? operatorTime(l.last_write_at) : '—',
+          l.last_evidence_at ? { text: operatorTime(l.last_evidence_at), title: l.last_evidence_at, sort: l.last_evidence_at } : { text: 'none', tone: 'unknown', sort: '' },
+          l.last_write_at ? { text: operatorTime(l.last_write_at), title: l.last_write_at, sort: l.last_write_at } : { text: '—', sort: '' },
         ] as Cell[],
       }
     }),
