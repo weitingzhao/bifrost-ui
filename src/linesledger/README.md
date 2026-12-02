@@ -3,13 +3,16 @@
 Public entry: `@bifrost/ui/city/linesledger`. Ledger line, 2026-12-02.
 
 `LinesLedger({lines, selected, onSelect, detail, errors?, evidenceHref?})` draws every line's ledger on one page: a
-LedgerGrid row per line (its goal, its items counted by the state the platform computed, the last evidence and the
-last write, times on the operator's clock); open a line and its goals, standards (with version), items (state, the
-reason, the evidence) and changed references stand under the table. No percentage anywhere; an item the platform could
+LedgerGrid row per line (its goal, its open items counted by the state the platform computed and how many are done,
+the thread's lamp and reason (or, from an older platform, the last ledger write), the last evidence, times on the operator's clock); open a line and
+its goals, the thread's last commit, mail read and ledger write, standards (with version and the reading now, when the
+platform computes one), open items (state, the reason with any wait, the evidence), items handed out and in, items
+decided not to do (with when to look again), the latest done items and changed references stand under the table. No percentage anywhere; an item the platform could
 not measure (`unknown`) is said as "unmeasured", with the platform's reason. On a phone the rows are cards.
 
 - `lines` is `GET /api/v1/agentrt/ledger/lines` (engine: `/engine/v1/agents?read=ledger-lines`); `detail` is
   `GET /api/v1/agentrt/ledger/lines/{selected}` (`read=ledger-line&line=`). The host keeps both reads and the
   selection; a failed read goes in `errors`, said above the table, never as an empty ledger.
-- The fields the administration line adds next (liveness, open/done items, readings on standards, waits, hand-overs,
-  decided items) are optional here; the view draws them once they come.
+- `done`, `decided`, `handed_out`, `handed_in`, `liveness` and a standard's `reading` came with the platform's second
+  step; each is optional here, so an older platform still draws. The thread's lamp is the platform's word; its name
+  takes a colour only when the lamp is not ok.

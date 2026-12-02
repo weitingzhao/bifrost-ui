@@ -8,15 +8,32 @@
 
 import type { StatusWord } from '../city/world'
 
-/** One line on the all-lines page. Fields after `last_write_at` come with the platform's next step and may be absent. */
+/**
+ * Whether the line's thread is alive, read from what it leaves anyway (commits, mail read, status, ledger writes).
+ * `lamp` is the platform's word (ok | warn | fail); the view does not judge it.
+ */
+export type LedgerLiveness = {
+  thread?: string
+  last_commit_at: string | null
+  last_mail_read_at: string | null
+  last_status_at: string | null
+  last_ledger_at: string | null
+  unread: number
+  lamp: StatusWord
+  reason: string
+}
+
+/** One line on the all-lines page. `done` and `liveness` came with the platform's second step and may be absent. */
 export type LedgerLine = {
   id: string
   goal: string
   counts: Partial<Record<StatusWord, number>>
   unmeasured: number
   items?: number
+  done?: number
   last_evidence_at: string | null
   last_write_at?: string
+  liveness?: LedgerLiveness
   domain?: string
   seat?: string
   thread_title?: string
@@ -33,21 +50,38 @@ export type LedgerItem = {
   standards: string[]
   work: string[]
   waiting_on?: string
+  /** A wait with a deadline: what, since when, how long at most, who is told past it. */
+  wait?: { what: string; since: string; max_minutes: number; escalate_to: string }
+  /** The line an item was handed to, and when. */
+  handed_to?: { line: string; at: string }
+  /** A decided item (weighed, not done): when to look at it again. */
+  revisit?: string
+  /** An item handed in: the line it comes from. */
+  line?: string
+  dropped?: string
   version: number
   since: string
   status: StatusWord
   status_reason: string
   evidence: LedgerEvidence[]
 }
-export type LedgerStandard = { id: string; version: number; title: string; text?: string; measure: string; parent?: string; changed_at: string }
+/** A number the platform computes for a standard now: ok at or under the target, warn over it, unknown when not given. */
+export type LedgerReading = { source: string; name: string; target: number; unit?: string; value: number | null; status: StatusWord; reason: string }
+export type LedgerStandard = { id: string; version: number; title: string; text?: string; measure: string; parent?: string; changed_at: string; reading?: LedgerReading }
 export type LedgerRef = { item: string; standard: string; version_seen: number; version_now: number }
 export type LedgerLineDetail = {
   id: string
   goal: string
   goals: LedgerItem[]
   standards: LedgerStandard[]
+  /** Open items; done ones come as a count and the latest few. */
   items: LedgerItem[]
+  done?: { count: number; recent: LedgerItem[] }
+  decided?: LedgerItem[]
+  handed_out?: LedgerItem[]
+  handed_in?: LedgerItem[]
   refs: LedgerRef[]
+  liveness?: LedgerLiveness
   computed_at: string
 }
 
