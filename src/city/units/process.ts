@@ -83,9 +83,8 @@ export type SummaryItem = { id: string; label: string; from: string[]; how: Aggr
 
 /**
  * A stage's confirmation: the day, and the issue or law it answers (its number, e.g. ISSUE-9).
- * Transition: `words` is the old name of `ref` and is still accepted until every content has moved to `ref`; then it goes.
  */
-export type Confirmed = { on: string } & ({ ref: string; words?: string } | { words: string; ref?: string })
+export type Confirmed = { on: string; ref: string }
 
 export type UnitSpec = {
   id: string
