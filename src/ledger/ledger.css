@@ -95,6 +95,8 @@
   .ledger-grid .g2-table:has(thead) tr:last-child { border-bottom: 0; }
   .ledger-grid .g2-table:has(thead) td { display: block; position: relative; min-width: 0; padding: 1px 0 1px 7.5rem; border: 0; white-space: normal; overflow-wrap: anywhere; text-align: left; }
   .ledger-grid .g2-table:has(thead) td:first-child { padding: 0 0 4px; font-weight: 600; }
+  /* The desktop's wide last column (min-width 16rem) would push a phone card past the screen. */
+  .ledger-grid .g2-table:has(thead) td:last-child { min-width: 0; }
   .ledger-grid .g2-table:has(thead) td[data-label]::before {
     content: attr(data-label); position: absolute; left: 0; top: 1px; width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     color: var(--ledger-boundary); font-weight: 400; font-style: normal;

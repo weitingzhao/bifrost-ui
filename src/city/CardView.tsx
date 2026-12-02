@@ -50,7 +50,7 @@ function BlockView({ b, open }: { b: Block; open?: (id: string) => void }) {
       {b.rows.map(r => <tr key={r.key} className={[r.ghost ? 'g2-ghost-row' : '', b.selected !== undefined && b.selected === r.key ? 'g2-selected' : ''].filter(Boolean).join(' ') || undefined} title={r.title} aria-selected={b.selected !== undefined ? b.selected === r.key : undefined}>
         {r.cells.map((c, i) => {
           const cls = cx(nums[i] && 'num', toneClass(cellTone(c) ?? (i === 0 ? r.tone : undefined)), isLong(c) && 'g2-long')
-          return <td key={i} className={cls}>
+          return <td key={i} className={cls} data-label={i > 0 ? b.head?.[i]?.label : undefined}>
             {i === 0 && r.open && open ? <button className="g2-link" onClick={() => open(r.open!)} aria-pressed={b.selected !== undefined ? b.selected === r.key : undefined}><CellView c={c} /></button>
               : i === 0 && !r.open && r.href && isInApp(r.href) ? <a className="g2-link" href={r.href}><CellView c={c} /></a>
               : <CellView c={c} />}
