@@ -1,7 +1,7 @@
 import { LedgerGrid } from '../ledger/Ledger'
 import type { Block, Cell } from '../city/cards'
 import { operatorTime } from '../city/clock'
-import { COUNT_ORDER, countWord, lineWord, type LedgerItem, type LedgerLineDetail, type LedgerLines, type LedgerLiveness, type LedgerReading } from './model'
+import { COUNT_ORDER, countWord, lineWord, onOperatorClock, type LedgerItem, type LedgerLineDetail, type LedgerLines, type LedgerLiveness, type LedgerReading } from './model'
 
 export type LinesLedgerProps = {
   /** GET …/ledger/lines, or null before the first answer. */
@@ -53,7 +53,7 @@ function itemRows(items: LedgerItem[], href?: LinesLedgerProps['evidenceHref']) 
       it.title,
       { lines: it.evidence.slice(0, 3).map(e => ({ text: `${e.kind} ${shortRef(e.ref)} · ${operatorTime(e.at)}`, tone: 'pending' as const, title: href?.(e.kind, e.ref) ?? e.ref })), empty: '—', more: Math.max(0, it.evidence.length - 3) },
       // Last, so the platform's reason (a wait, an audit's word) wraps instead of widening the table.
-      { lines: [{ text: countWord(it.status), tone: it.status }, { text: it.status_reason, tone: 'pending' as const }] },
+      { lines: [{ text: countWord(it.status), tone: it.status }, { text: onOperatorClock(it.status_reason, iso => operatorTime(iso)), title: it.status_reason, tone: 'pending' as const }] },
     ] as Cell[],
   }))
 }

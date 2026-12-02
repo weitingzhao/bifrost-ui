@@ -94,3 +94,14 @@ export function lineWord(counts: Partial<Record<StatusWord, number>>): StatusWor
   for (const w of COUNT_ORDER) if ((counts[w] ?? 0) > 0) return w
   return 'unknown'
 }
+
+/** A full ISO-8601 time with its zone (Z or ±hh:mm), as a platform writes one inside a sentence. */
+const ISO_IN_TEXT = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})/g
+
+/**
+ * The platform's own sentence (a state's reason) with every full ISO time in it written on the operator's clock, so a
+ * page never shows UTC beside Chicago times; the rest of the words stay as the platform wrote them.
+ */
+export function onOperatorClock(text: string, clock: (iso: string) => string): string {
+  return text.replace(ISO_IN_TEXT, iso => clock(iso))
+}
