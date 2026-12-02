@@ -106,6 +106,10 @@ export {
   type SegmentControlSize,
 } from './data-display/segmentClasses'
 export { StatusLamp } from './data-display/StatusLamp'
+// design-keep: the Console's one status chip and its word helper (layout rules v0 §4.8); added before the Console migrates its status pills to it
+export { StatusChip, type StatusChipProps } from './data-display/StatusChip'
+// design-keep: the four status words and the legacy-word mapping pages migrate through (layout rules v0 §4.8)
+export { statusWordOf, STATUS_WORDS, type StatusWord, type StatusTone } from './data-display/statusWords'
 export { HealthLamp, type HealthLampVariant } from './data-display/HealthLamp'
 export { EmptyState } from './data-display/EmptyState'
 export { ViewState, setViewStateReportHandler, type ViewStateKind } from './data-display/ViewState'

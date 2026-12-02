@@ -80,10 +80,13 @@ test('causes: three open, the rest folded', () => {
 // is the visible status word with a hidden "Status:".
 test('the answer is the page heading and the lamp has its word', () => {
   const html = render({ id: 'sys', answer: '3 services failing', status: 'failing' })
-  assert.match(html, /<section id="sys" aria-labelledby="sys-answer" data-sr-answer="failing" data-sr-answer-alert=""/)
+  assert.match(html, /<section id="sys" aria-labelledby="sys-answer" data-sr-answer="failing" data-sr-tone="failing" data-sr-answer-alert=""/)
   assert.match(html, /<h1 id="sys-answer" data-sr-answer-sentence="">3 services failing<\/h1>/)
-  assert.match(html, /<span class="sr-only">Status: <\/span><span data-sr-answer-word="">failing<\/span>/)
-  assert.match(html, /class="status-lamp status-lamp--filled lamp-fail" aria-hidden="true"/)
+  // 0.86.0: the word is a StatusChip (lamp dot + word).
+  assert.match(
+    html,
+    /<span class="sr-only">Status: <\/span><span data-sr-chip="" data-sr-tone="failing"><span data-sr-chip-dot="" aria-hidden="true"><\/span><span data-sr-chip-text="">failing<\/span><\/span>/,
+  )
   assert.match(render({ answer: 'x', status: 'ok', level: 2 }), /<h2 id="[^"]+" data-sr-answer-sentence="">x<\/h2>/)
 })
 
@@ -92,7 +95,7 @@ test('loading draws a skeleton and keeps a heading for screen readers', () => {
   assert.match(html, /aria-busy="true"/)
   assert.match(html, /data-sr-answer="unknown"/)
   assert.match(html, /<span class="sr-only">Reading the system<\/span><span data-sr-answer-skeleton="" aria-hidden="true"><\/span>/)
-  assert.doesNotMatch(html, /data-sr-answer-word="">ok/)
+  assert.doesNotMatch(html, /data-sr-chip-text="">ok/)
 })
 
 test('as of, source, actions and folded causes', () => {

@@ -647,13 +647,9 @@ div:has(> [data-sr-kpi='hero']) {
  * 4 · 8 · 12 · 16; padding 16, 12 on a narrow card. Actions and the fold are
  * at least 40px tall. Colours are tokens only. */
 [data-sr-answer] {
-  --sr-answer-lamp: var(--color-lamp-gray);
   container-type: inline-size;
   min-width: 0;
 }
-[data-sr-answer='ok'] { --sr-answer-lamp: var(--color-lamp-green); }
-[data-sr-answer='degraded'] { --sr-answer-lamp: var(--color-lamp-yellow); }
-[data-sr-answer='failing'] { --sr-answer-lamp: var(--color-lamp-red); }
 [data-sr-answer-card] {
   position: relative;
   overflow: hidden;
@@ -669,7 +665,7 @@ div:has(> [data-sr-kpi='hero']) {
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
-  background: var(--sr-answer-lamp);
+  background: var(--sr-tone);
 }
 [data-sr-answer-row] {
   display: flex;
@@ -688,13 +684,7 @@ div:has(> [data-sr-kpi='hero']) {
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  color: var(--muted-foreground);
 }
-[data-sr-answer-status] .status-lamp--filled { font-size: 14px; color: var(--sr-answer-lamp); }
 [data-sr-answer-sentence] {
   margin: 0;
   font-size: 22px;
@@ -814,3 +804,61 @@ div:has(> [data-sr-kpi='hero']) {
   [data-sr-answer-alert] > [data-sr-answer-card] { padding-left: 16px; }
   [data-sr-answer-actions] { flex-basis: 100%; }
 }
+
+/* ── Status tone (0.86.0, Console layout rules v0 §4.8) ──────────────────
+ * The one place a status word gets its colour: four lamp tokens and a neutral
+ * `info`. `StatusChip` and `PageAnswer` write `data-sr-tone`; anything else may
+ * read `--sr-tone` under it. */
+[data-sr-tone] { --sr-tone: var(--color-lamp-gray); }
+[data-sr-tone='ok'] { --sr-tone: var(--color-lamp-green); }
+[data-sr-tone='degraded'] { --sr-tone: var(--color-lamp-yellow); }
+[data-sr-tone='failing'] { --sr-tone: var(--color-lamp-red); }
+[data-sr-tone='info'] { --sr-tone: var(--muted-foreground); }
+
+/* ── Status chip (0.86.0): lamp dot + word, the lamp colour pulled toward the
+ * page ink on an 18% tint of the lamp, a 1px rule at 45%, capsule, 24px tall,
+ * 12px text; no glow, no shadow. A link or button chip keeps the look and
+ * reaches 40px through ::after. */
+[data-sr-chip] {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 24px;
+  max-width: 100%;
+  padding: 0 10px 0 8px;
+  border: 1px solid color-mix(in srgb, var(--sr-tone) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sr-tone) 18%, transparent);
+  box-shadow: none;
+  color: color-mix(in srgb, var(--sr-tone) 55%, var(--foreground));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  text-decoration: none;
+  vertical-align: middle;
+}
+[data-sr-chip][data-sr-tone='info'] { color: var(--foreground); }
+[data-sr-chip-dot] {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sr-tone);
+}
+[data-sr-chip-text] { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+[data-sr-chip-hit] { cursor: pointer; }
+[data-sr-chip-hit]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: min(0px, calc((100% - 40px) / 2));
+  right: min(0px, calc((100% - 40px) / 2));
+  height: 40px;
+  transform: translateY(-50%);
+}
+[data-sr-chip-hit]:hover { background: color-mix(in srgb, var(--sr-tone) 28%, transparent); }
+[data-sr-chip-hit]:focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 2px; }

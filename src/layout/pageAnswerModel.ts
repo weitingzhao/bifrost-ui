@@ -1,5 +1,6 @@
 import { VIEW_STATE_KINDS } from '../data-display/viewStateKinds'
 import type { Reachability } from '../data-display/StatusLamp'
+import { STATUS_LAMP, STATUS_WORDS, type StatusWord } from '../data-display/statusWords'
 
 /**
  * What `PageAnswer` says, decided apart from how it is drawn (Console layout
@@ -11,20 +12,14 @@ import type { Reachability } from '../data-display/StatusLamp'
  * `unknown` — never `ok`, whatever status was passed. `stale` keeps the
  * last answer and its status, and says the refresh failed.
  */
-export type PageAnswerStatus = 'ok' | 'degraded' | 'failing' | 'unknown'
+export type PageAnswerStatus = StatusWord
 
 /** The non-ready states a page's answer can be in; `ViewState`'s kinds that fit a whole page. */
 export type PageAnswerView = 'loading' | 'failed' | 'stale' | 'signedout' | 'notwired'
 
-export const PAGE_ANSWER_STATUSES: readonly PageAnswerStatus[] = ['ok', 'degraded', 'failing', 'unknown']
-
-/** The lamp each word lights (`StatusLamp`'s values). */
-export const PAGE_ANSWER_LAMP: Record<PageAnswerStatus, Reachability> = {
-  ok: 'ok',
-  degraded: 'degraded',
-  failing: 'fail',
-  unknown: 'unknown',
-}
+/** The words and lamps live in `data-display/statusWords.ts`; these names keep the page answer's own reading. */
+export const PAGE_ANSWER_STATUSES: readonly PageAnswerStatus[] = STATUS_WORDS
+export const PAGE_ANSWER_LAMP: Record<PageAnswerStatus, Reachability> = STATUS_LAMP
 
 export interface PageAnswerState {
   /** The status word shown beside the lamp. */

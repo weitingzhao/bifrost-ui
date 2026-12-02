@@ -6,8 +6,8 @@
  * folded). One per page; it replaces the hand-made verdict strips.
  *
  * - The sentence is the page's heading (`h1` by default, `level` to change).
- * - The lamp is decorative; the status word beside it is its text, with a
- *   visually hidden "Status:" before it.
+ * - The status word is a `StatusChip` (lamp dot + word), with a visually
+ *   hidden "Status:" before it.
  * - Not read yet, failed, signed out or not wired: `view` says so in
  *   `ViewState`'s words with the grey lamp and `unknown`, never `ok`
  *   (`pageAnswerState`). `stale` keeps the answer and notes the failed refresh.
@@ -20,6 +20,7 @@
  */
 import { useId, useState, type ReactNode } from 'react'
 
+import { StatusChip } from '../data-display/StatusChip'
 import { StatusLamp } from '../data-display/StatusLamp'
 import { Button } from '../ui/button'
 import {
@@ -154,6 +155,7 @@ export function PageAnswer({
       aria-labelledby={headingId}
       aria-busy={view === 'loading' || undefined}
       data-sr-answer={state.status}
+      data-sr-tone={state.status}
       data-sr-answer-alert={bar ? '' : undefined}
       data-sr-answer-view={view}
       className={className}
@@ -162,9 +164,8 @@ export function PageAnswer({
         <div data-sr-answer-row="">
           <div data-sr-answer-main="">
             <p data-sr-answer-status="">
-              <StatusLamp value={state.lamp} />
               <span className="sr-only">Status: </span>
-              <span data-sr-answer-word="">{state.status}</span>
+              <StatusChip status={state.status} />
             </p>
             <Heading id={headingId} data-sr-answer-sentence="" data-sr-answer-failed={state.failed ? '' : undefined}>
               {state.sentence ?? (
