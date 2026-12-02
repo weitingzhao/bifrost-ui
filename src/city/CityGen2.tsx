@@ -614,11 +614,12 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
         </nav>}
         {(!portraitPhone || open) && <h1>{place.label}</h1>}
         {(!f.summary.compact || open) && <p>{place.question}</p>}
-        {(!portraitPhone || open) && <dl>
+        {/* The facts stay on a phone too: the trail replaces the title, never the readings (ZONE-1). */}
+        <dl>
           <div><dt>Inside</dt><dd className={place.inside ? 'g2-unknown' : ''}>{insideCount(place)}</dd></div>
           {sheets > 1 && <div><dt>Sheets</dt><dd>{sheet + 1} of {sheets}</dd></div>}
           <div><dt>Readings</dt><dd className={place.state === 'online' || (!place.state && isWired(place)) ? '' : 'g2-unknown'}>{place.meter ? meterText(place.meter) : place.state ?? (isWired(place) ? 'read inside' : 'not wired')}</dd></div>
-        </dl>}
+        </dl>
         {/* On a phone the tools live here (the top bar has no room); elsewhere they sit beside the search. */}
         {f.search.mode === 'icon' && (!f.summary.compact || open || arranging) && <div className="g2-actions" onClick={e => e.stopPropagation()}>{tools}</div>}
         {arranging && f.search.mode === 'icon' && <p className={`g2-hint${refusal ? ' g2-refusal' : ''}`}>{refusal ?? TOOL_HINT[tool]}</p>}
