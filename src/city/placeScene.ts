@@ -295,7 +295,8 @@ export class PlaceScene extends Phaser.Scene {
       // Readings change on their own (rule 0: the system drives the picture): a new state or number redraws too.
       // A room its module draws changes with every reading drawn in it (its picture's key), not only its headline number.
       const read = (p: Place | null) => p?.children.map(c => [c.id, c.state, c.meter?.used, c.meter?.of, c.children.length, c.picture?.key])
-      const key = (x: Shown) => JSON.stringify([x.selected, x.arranging, x.tool, x.placed, x.plots, x.parentPlaced, x.inside, x.lens, read(x.place), read(x.parent), [...(x.alerts ?? new Map()).entries()]])
+      // The place's own inside (reading → not read and why) is what an empty place says in the middle: it redraws too.
+      const key = (x: Shown) => JSON.stringify([x.selected, x.arranging, x.tool, x.placed, x.plots, x.parentPlaced, x.inside, x.lens, x.place.inside, read(x.place), read(x.parent), [...(x.alerts ?? new Map()).entries()]])
       if (key(prev) !== key(next)) void this.draw(next, prev.arranging !== next.arranging)
       return
     }
@@ -1411,7 +1412,9 @@ export class PlaceScene extends Phaser.Scene {
     for (const nb of nbs.values()) if (nb.c.parentContainer === c) c.bringToTop(nb.c)
     for (const sg of this.signs) if (sg.parentContainer === c) c.bringToTop(sg)
     if (o.interactive) this.declutter(c, this.signs, names)
-    if (order.length === 0 && o.interactive) c.add(this.label(P(W / 2, H / 2).x, P(W / 2, H / 2).y, emptyInsideText(place), { color: '#8a8478', fontSize: '14px', align: 'center', wordWrap: { width: 420 } }).setOrigin(0.5))
+    // What an empty place says, wrapped to the screen (labels keep one size on screen, so the wrap is in screen pixels:
+    // a fixed 420 ran off a phone).
+    if (order.length === 0 && o.interactive) c.add(this.label(P(W / 2, H / 2).x, P(W / 2, H / 2).y, emptyInsideText(place), { color: '#8a8478', fontSize: '14px', align: 'center', wordWrap: { width: Math.max(160, Math.min(420, this.cameras.main.width - 64)) } }).setOrigin(0.5))
     // What the fit frames: the blocks' corners up to their roofs, and their names below.
     const pts = order.length === 0 ? [P(W / 4, H / 4), P(W * 3 / 4, H * 3 / 4)] : order.flatMap(({ p, r }) => {
       const h = heightOf(byId.get(p.id)!, Math.min(p.w, p.h))
