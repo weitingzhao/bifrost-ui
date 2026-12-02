@@ -12,4 +12,4 @@
   than `oldestRun` are unknown. `reading` says "Reading…" before the first answer.
 - Colours come from world.ts `STATUS` (lamp = fill; word = ink on the dark ground, paper on a light one); `lanes.css`
   names no colour. At ≤ 600 px the track stands in a column, taps are at least 44 px, times are short (<1h, 3h, 2d).
-- `SAMPLE_LANES` / `SAMPLE_LANES_DATA` are invented, for previews and tests only.
+- `SAMPLE_LANES` / `SAMPLE_LANES_DATA` are invented, for previews and tests only. Import them from `@bifrost/ui/city/lanesSample`, never from `@bifrost/ui/city/lanes`, so they stay out of production bundles.
