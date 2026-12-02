@@ -32,7 +32,9 @@ export type CounterRoute = {
   /** Why the route cannot be read at all (a wildcard proxy the metric never names); shown on the shutter. */
   unreadable?: string
 }
-export type CounterRoomReadings = { routes: CounterRoute[] }
+/** failRedFrom: the 5xx share at which monitoring alerts (bifrost_threshold:http_5xx_ratio); absent when not read: the
+ * 5XX dial has no red band. */
+export type CounterRoomReadings = { routes: CounterRoute[]; failRedFrom?: number | null }
 
 /**
  * The queue's four steps (versioned: change them here, and the version, never per building). Requests a minute:
@@ -95,7 +97,7 @@ export function counterRoom(r: CounterRoomReadings): Sprite {
   if (sum.perMin != null) {
     const lg = sum.perMin <= 0 ? 0 : (Math.log10(sum.perMin) + 1) / 4
     gauges.push({ row: 'counter.traffic', name: 'REQ/MIN', share: encode('counter.traffic', lg), redFrom: 2, reading: sum.perMin < 10 ? sum.perMin.toFixed(2) : sum.perMin.toFixed(0) })
-    gauges.push({ row: 'counter.failed', name: '5XX', share: encode('counter.failed', sum.failShare == null ? null : sum.failShare / 0.1), redFrom: 0.1, reading: sum.failShare == null ? '—' : `${(sum.failShare * 100).toFixed(1)}%` })
+    gauges.push({ row: 'counter.failed', name: '5XX', share: encode('counter.failed', sum.failShare == null ? null : sum.failShare / 0.1), redFrom: r.failRedFrom != null ? encode('counter.failed', r.failRedFrom / 0.1) : null, reading: sum.failShare == null ? '—' : `${(sum.failShare * 100).toFixed(1)}%` })
   }
   const spec: ConsoleSpec = { name: `${n} ROUTE${n === 1 ? "" : "S"}`, gauges }
 
@@ -172,7 +174,7 @@ function car(g: Draw, x: number, y: number) {
 
 /** The key the room's picture is kept under: every reading to the step it is drawn at. */
 export const counterRoomKey = (r: CounterRoomReadings) =>
-  `g2:counter:v${COUNTER_STEPS.version}:${r.routes.map(x => `${x.method}${x.path}:${x.unreadable ? 'u' : queueStep(x.perMin) ?? 'n'}:${(x.failPerMin ?? 0) > 0 ? 'f' : ''}:${x.promisedBy ?? ''}`).join(',')}`
+  `g2:counter:v${COUNTER_STEPS.version}:${r.routes.map(x => `${x.method}${x.path}:${x.unreadable ? 'u' : queueStep(x.perMin) ?? 'n'}:${(x.failPerMin ?? 0) > 0 ? 'f' : ''}:${x.promisedBy ?? ''}`).join(',')}:${r.failRedFrom ?? ''}`
 
 /**
  * A building's counters summed (stage 3): the rooms' consoles added up, package by package, by the

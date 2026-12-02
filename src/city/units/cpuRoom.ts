@@ -18,8 +18,10 @@ import { hasConsole, roomConsole, type ConsoleGauge, type ConsoleSpec } from './
 export type CpuRoomReadings = {
   /** Per core, in core order: busy share, clock and top clock (Hz); null where not read. */
   cores: { busy: number | null; freq: number | null; max: number | null }[]
-  /** The CPU's own sensors: a sensor for one core carries its core (Intel's "Core N"); one without measures the whole chip (AMD's Tctl). */
-  temps: { name: string; c: number; core?: number }[]
+  /** The CPU's own sensors: a sensor for one core carries its core (Intel's "Core N"); one without measures the whole chip (AMD's Tctl).
+   * max is the limit the chip itself reports for that sensor (hwmon max, else crit), °C; absent when it reports none: then
+   * nothing is drawn red. */
+  temps: { name: string; c: number; core?: number; max?: number }[]
 }
 
 const U = 35.8
@@ -80,11 +82,11 @@ export function cpuRoomLayout(machines: number) {
  * fast (the average clock, against the average top); how hot (the hottest sensor for the whole chip).
  * Nothing read, null — never a guess.
  */
-export type CpuSummary = { cores: number; busy: number | null; clock: number | null; top: number | null; temp: { c: number; name: string } | null }
+export type CpuSummary = { cores: number; busy: number | null; clock: number | null; top: number | null; temp: { c: number; name: string; max?: number } | null }
 export function cpuSummaryOf(r: CpuRoomReadings): CpuSummary {
   const avg = (v: (number | null)[]) => { const k = v.filter((x): x is number => x != null); return k.length ? k.reduce((a, b) => a + b, 0) / k.length : null }
   const chip = r.temps.filter(t => t.core == null).sort((a, b) => b.c - a.c)[0]
-  return { cores: r.cores.length, busy: avg(r.cores.map(c => c.busy)), clock: avg(r.cores.map(c => c.freq)), top: avg(r.cores.map(c => c.max)), temp: chip ? { c: chip.c, name: chip.name } : null }
+  return { cores: r.cores.length, busy: avg(r.cores.map(c => c.busy)), clock: avg(r.cores.map(c => c.freq)), top: avg(r.cores.map(c => c.max)), temp: chip ? { c: chip.c, name: chip.name, ...(chip.max != null ? { max: chip.max } : {}) } : null }
 }
 
 /** How many machines a CPU of these readings is drawn with, under the ruler as it stands. */
@@ -105,9 +107,10 @@ export function cpuRoom(r: CpuRoomReadings): Sprite {
   // Temperature: a sensor for one core stands on that core's machine; a sensor for the whole chip is on
   // the console. Readings for the whole CPU are on the console at the front, where nothing hides them
   // (ISSUE-9: on the back wall the machines hid them; a whole CPU's load belongs on a console).
-  const perCore = new Map(r.temps.filter(t => t.core != null).map(t => [t.core!, t.c]))
+  const perCore = new Map(r.temps.filter(t => t.core != null).map(t => [t.core!, t]))
   if (r.temps.length) metaphor('sensor.temp')
-  const liquidOf = (c: number) => c >= 80 ? '#e0533d' : '#e88a3a'
+  // Red at the chip's own limit for that sensor; no limit reported, never red.
+  const liquidOf = (c: number, max?: number) => max != null && c >= max ? '#e0533d' : '#e88a3a'
   const cores = r.cores.length
   const avgOf = (v: (number | null)[]) => { const k = v.filter((x): x is number => x != null); return k.length ? k.reduce((a, b) => a + b, 0) / k.length : null }
 
@@ -119,7 +122,7 @@ export function cpuRoom(r: CpuRoomReadings): Sprite {
   const sum = cpuSummaryOf(r), all = sum.busy, clock = sum.clock, top = sum.top, t = sum.temp
   const gauges: ConsoleGauge[] = []
   if (top) gauges.push({ row: 'core.freq', also: ['core.freq.max'], name: 'CLOCK', share: clock != null ? encode('core.freq', clock / top) : null, redFrom: 0.92, reading: readingText(clock, 'Hz') })
-  if (t) gauges.push({ row: 'sensor.temp', name: 'CHIP TEMP', share: encode('sensor.temp', t.c / 100), redFrom: 0.8, reading: readingText(t.c, '°C') })
+  if (t) gauges.push({ row: 'sensor.temp', name: 'CHIP TEMP', share: encode('sensor.temp', t.c / 100), redFrom: t.max != null ? encode('sensor.temp', t.max / 100) : null, reading: readingText(t.c, '°C') })
   const consoleSpec: ConsoleSpec = { name: 'CPU CONSOLE', gauges, desk: cores > 0 ? { row: 'core.busy.all', share: all, plate: `CPU BUSY ${readingText(all, 'share')}` } : undefined }
   const drawConsole = () => roomConsole(g, fw, consoleSpec)
 
@@ -172,11 +175,11 @@ export function cpuRoom(r: CpuRoomReadings): Sprite {
         g.face('right', x + hw, y + md / 2 + 0.06, BED + 2.2, `<circle cx="0" cy="0" r="2.6" fill="#c5cad3" stroke="${INK}" stroke-width="0.7"/><circle cx="0" cy="0" r="0.9" fill="#6b7280"/>`)
         g.box(x + mw - tw, y + md * 0.3, tw, md * 0.4, LATHE.tail, HEAD, BED, 0.9)
         // A core's own temperature, where its sensor reports one: a small thermometer on its right side.
-        const hot = grp.map((_, k) => perCore.get(i * per + k)).filter((v): v is number => v != null)
+        const hot = grp.map((_, k) => perCore.get(i * per + k)).filter((v): v is NonNullable<typeof v> => v != null)
         if (hot.length) {
-          const tc = Math.max(...hot)
+          const top = hot.reduce((a, b) => b.c > a.c ? b : a), tc = top.c
           g.onRight(x + mw, y, 0.04, 0.12, 1, LATHE.bed - 1, '#fbfaf6', 0.5)
-          g.onRight(x + mw, y, 0.05, 0.11, 1, 1 + (LATHE.bed - 3) * encode('sensor.temp', tc / 100)!, liquidOf(tc), 0)
+          g.onRight(x + mw, y, 0.05, 0.11, 1, 1 + (LATHE.bed - 3) * encode('sensor.temp', tc / 100)!, liquidOf(tc, top.max), 0)
         }
       } })
     })
@@ -190,4 +193,4 @@ export function cpuRoom(r: CpuRoomReadings): Sprite {
 
 /** The key the room's picture is kept under: every reading to the step it is drawn at. */
 export const cpuRoomKey = (r: CpuRoomReadings) =>
-  `g2:cpuroom:${rulersKey()}:${r.cores.map(c => `${c.busy == null ? 'n' : Math.round(c.busy * 26)}.${c.freq == null || !c.max ? 'n' : Math.round(c.freq / c.max * 20)}`).join(',')}:${r.temps.map(t => Math.round(t.c)).join(',')}`
+  `g2:cpuroom:${rulersKey()}:${r.cores.map(c => `${c.busy == null ? 'n' : Math.round(c.busy * 26)}.${c.freq == null || !c.max ? 'n' : Math.round(c.freq / c.max * 20)}`).join(',')}:${r.temps.map(t => `${Math.round(t.c)}/${t.max ?? ''}`).join(',')}`

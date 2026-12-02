@@ -10,7 +10,8 @@ import { INSTRUMENT, INSTRUMENT_H, instrument, splitBar } from '../library/parts
  * as lit folds (the same folds as the parts', room standard 6), its reading on the plate at the front edge.
  */
 
-export type ConsoleGauge = { row: string; name: string; share: number | null; redFrom: number; reading: string; also?: string[] }
+/** redFrom: where the dial turns red, as a share of its sweep; null when no red line is read (the dial is one grey band). */
+export type ConsoleGauge = { row: string; name: string; share: number | null; redFrom: number | null; reading: string; also?: string[] }
 /** A split bar on the bank: a whole in its kinds (the second standard instrument), two slots wide. */
 export type ConsoleSplit = { row: string; name: string; parts: { label: string; bytes: number; colour: string }[]; also?: string[] }
 export type ConsoleSpec = {

@@ -30,10 +30,14 @@ import { CONSOLE_DEPTH, hasConsole, roomConsole, type ConsoleGauge, type Console
 export type DriveReading = {
   device: string; kind: 'ssd' | 'hdd' | null; model: string | null; rpm: number | null
   read: number | null; write: number | null; busy: number | null; ops: number | null; latency: number | null; temp: number | null
+  /** The limit the drive itself reports for its temperature, °C; absent when it reports none (SMART gives none): never red. */
+  tempMax?: number | null
 }
 export type VolumeReading = { name: string; size: number; used: number | null; readonly: boolean | null; errors: number | null }
 export type ArrayReading = { name: string; state: string | null; active: number | null; failed: number | null; spare: number | null; sync: number | null }
-export type DiskRoomReadings = { drives: DriveReading[]; volumes: VolumeReading[]; arrays: ArrayReading[] }
+/** fullFrom: the share of a volume past which its places are red, from the alert rule that watches this machine's disks
+ * (monitoring's threshold, e.g. 1 - bifrost_threshold:disk_free_ratio); null when no rule watches them: no red zone. */
+export type DiskRoomReadings = { drives: DriveReading[]; volumes: VolumeReading[]; arrays: ArrayReading[]; fullFrom?: number | null }
 
 const U = 35.8
 const MONO = `font-family="'JetBrains Mono',ui-monospace,Menlo,monospace"`
@@ -227,11 +231,11 @@ export function diskRoom(r: DiskRoomReadings): Sprite {
     const n = rk.bays != null ? Math.min(rk.cols * levelsOf(rk.form), rk.bays - rk.from) : null
     const len = rk.cols * bayOf(rk.form)
     if (rk.form === 'high') {
-      things.push({ at: rk.x + rk.y, draw: () => highBay(g, rk.y, rk.cols, n, filled, rk.from, rk.bays, rk.drive, v) })
+      things.push({ at: rk.x + rk.y, draw: () => highBay(g, rk.y, rk.cols, n, filled, rk.from, rk.bays, rk.drive, v, r.fullFrom) })
       if (rk.plate && rk.drive) { const d = rk.drive; things.push({ at: PLATE_X + rk.y, draw: () => drawPlate(g, PLATE_X, rk.y, d) }) }
       if (v && rk.labelled) things.push({ at: PLATE_X + rk.y + 0.7, draw: () => volumeLine(g, PLATE_X, rk.y + PLATE.d + 0.05, v) })
     } else {
-      things.push({ at: rk.x + rk.y, draw: () => lowRack(g, rk.x, rk.y, rk.cols, rk.form as 'line' | 'plain', n, filled, rk.from, rk.bays, rk.drive, v) })
+      things.push({ at: rk.x + rk.y, draw: () => lowRack(g, rk.x, rk.y, rk.cols, rk.form as 'line' | 'plain', n, filled, rk.from, rk.bays, rk.drive, v, r.fullFrom) })
       if (rk.plate && rk.drive) { const d = rk.drive, px = rk.x + len + PLATE.gap; things.push({ at: px + rk.y, draw: () => drawPlate(g, px, rk.y - (PLATE.d - LOW_RACK.depth), d) }) }
       if (v && rk.labelled) things.push({ at: rk.x + rk.y + 0.6, draw: () => volumeLine(g, rk.x, rk.y + LOW_RACK.depth + 0.1, v) })
     }
@@ -251,7 +255,7 @@ export function diskRoom(r: DiskRoomReadings): Sprite {
     const filled = (share ?? 0) * bays, rows = Math.ceil(bays / C)
     for (let b = 0; b < bays; b++) {
       const cx = p.xs + (b % C) * CELL, cy = s.y + Math.floor(b / C) * CELL, on = clamp(filled - b)
-      const red = inRed(b, bays)
+      const red = inRed(b, bays, r.fullFrom)
       things.push({ at: cx + cy, draw: () => {
         g.box(cx + 0.02, cy + 0.02, CELL - 0.04, CELL - 0.04, 1, red ? faces('#e58b7e', '#c9604f', '#b0503f') : WOOD, 0, 0.5)
         if (on > 0.02) g.box(cx + 0.04, cy + 0.04, CELL - 0.08, CELL - 0.08, 1 + 4 * on, red ? CARTON_RED : CARTON, 1, 0.5)
@@ -285,9 +289,15 @@ function volumeLine(g: Draw, x: number, y: number, v: VolumeReading) {
   g.floor(x, y, 3, svg)
 }
 
-/** The red zone: the last places of a volume, past 85% of it, red, so a filling disk shows where it gets dangerous. */
+/** @deprecated The red zone is the readings' fullFrom (the alert rule's line). Until the Console passes fullFrom, a
+ * reading without the field keeps this line; it goes when the Console does (written-in facts scan 2026-12-02, item 36). */
 export const WARN_FROM = 0.85
-const inRed = (b: number, total: number) => (b + 1) / total > WARN_FROM + 1e-9
+/** The red zone: the last places of a volume, past the rule's line (fullFrom), red; null: no rule watches it, no red
+ * zone; absent: the deprecated WARN_FROM, for a host not yet passing it. */
+const inRed = (b: number, total: number, fullFrom: number | null | undefined) => {
+  const line = fullFrom === undefined ? WARN_FROM : fullFrom
+  return line != null && (b + 1) / total > line + 1e-9
+}
 const HOLE = '#353a45', HOLE_RED = '#6b2a2a', BARE = '#565d6a', NO_PLACE = '#9aa3b0'
 const CARTON_RED = faces('#f39a84', '#e0533d', '#c4432f')
 
@@ -318,23 +328,23 @@ function placeFace(face: (a: number, b: number, z0: number, z1: number, fill: st
 }
 
 /** Place b of a rack holding `n` places from `from` of a volume's `total`, `filled` of its own full. */
-const placeOn = (b: number, n: number | null, from: number, total: number | null, filled: number): Place =>
+const placeOn = (b: number, n: number | null, from: number, total: number | null, filled: number, fullFrom: number | null | undefined): Place =>
   n == null ? { exists: true, placed: false, on: 0, red: false }
     : b >= n ? { exists: false, placed: false, on: 0, red: false }
-      : { exists: true, placed: true, on: clamp(filled - b), red: total != null && inRed(from + b, total) }
+      : { exists: true, placed: true, on: clamp(filled - b), red: total != null && inRed(from + b, total, fullFrom) }
 
 /**
  * A section of high-bay racking along the left wall, seen from the front: levels of pallet places, every place
  * a cell to count (bottom level first), the red zone at the top; the stacker crane on its rail in front.
  */
-function highBay(g: Draw, y0: number, cols: number, n: number | null, filled: number, from: number, total: number | null, d: DriveReading | null, v: VolumeReading | null) {
+function highBay(g: Draw, y0: number, cols: number, n: number | null, filled: number, from: number, total: number | null, d: DriveReading | null, v: VolumeReading | null, fullFrom: number | null | undefined) {
   const { x: x0, depth: D, bay: B, levels, level, base } = HIGH_BAY, L = cols * B, fx = x0 + D
   g.shadow(x0, y0, D, L, 0.3)
   g.box(x0, y0, D, L, HB_H, faces(BEAM.top, UPRIGHT.left, HOLE), 0, 0.8)
   const face = (a: number, b: number, z0: number, z1: number, fill: string, sw = 0.3) => g.onRight(fx, y0, a, b, z0, z1, fill, sw)
   for (let k = 0; k < levels; k++) for (let c = 0; c < cols; c++) {
     const z = base + k * level
-    placeFace(face, c * B + 0.03, (c + 1) * B - 0.03, z, z + level - 0.9, placeOn(k * cols + c, n, from, total, filled), false)
+    placeFace(face, c * B + 0.03, (c + 1) * B - 0.03, z, z + level - 0.9, placeOn(k * cols + c, n, from, total, filled, fullFrom), false)
   }
   // The frame over the face: orange beams under each level, blue uprights between the places.
   for (let k = 0; k <= levels; k++) { const z = base + k * level; face(0, L, z - 0.9, z, BEAM.left, 0.4) }
@@ -347,7 +357,7 @@ function highBay(g: Draw, y0: number, cols: number, n: number | null, filled: nu
     metaphor('drive.temp')
     const t = d.temp
     g.onRight(fx + 0.01, y0, 0.0, 0.06, 4, HB_H - 4, '#fbfaf6', 0.5)
-    g.onRight(fx + 0.01, y0, 0.01, 0.05, 4, 4 + (HB_H - 8) * encode('drive.temp', t / 100)!, t >= 80 ? '#e0533d' : '#e88a3a', 0)
+    g.onRight(fx + 0.01, y0, 0.01, 0.05, 4, 4 + (HB_H - 8) * encode('drive.temp', t / 100)!, d.tempMax != null && t >= d.tempMax ? '#e0533d' : '#e88a3a', 0)
   }
   // The stacker crane on its rail: a load waits for it to drive over and climb.
   const rx = fx + 0.12
@@ -360,14 +370,14 @@ function highBay(g: Draw, y0: number, cols: number, n: number | null, filled: nu
 }
 
 /** A low rack at the front, seen from the front: a few levels of parts bins (line-side) or pallets (plain), each place a cell. */
-function lowRack(g: Draw, x0: number, y0: number, cols: number, k: 'line' | 'plain', n: number | null, filled: number, from: number, total: number | null, d: DriveReading | null, v: VolumeReading | null) {
+function lowRack(g: Draw, x0: number, y0: number, cols: number, k: 'line' | 'plain', n: number | null, filled: number, from: number, total: number | null, d: DriveReading | null, v: VolumeReading | null, fullFrom: number | null | undefined) {
   const { depth: D, bay: B } = LOW_RACK, { levels, level } = LOW_RACK[k], L = cols * B, H = lowH(k), fy = y0 + D
   g.shadow(x0, y0, L, D, 0.25)
   g.box(x0, y0, L, D, H, faces(BEAM.top, HOLE, UPRIGHT.right), 0, 0.8)
   const face = (a: number, b: number, z0: number, z1: number, fill: string, sw = 0.3) => g.onLeft(x0, fy, a, b, z0, z1, fill, sw)
   for (let lv = 0; lv < levels; lv++) for (let c = 0; c < cols; c++) {
     const z = 1 + lv * level
-    placeFace(face, c * B + 0.03, (c + 1) * B - 0.03, z, z + level - 0.7, placeOn(lv * cols + c, n, from, total, filled), k === 'line')
+    placeFace(face, c * B + 0.03, (c + 1) * B - 0.03, z, z + level - 0.7, placeOn(lv * cols + c, n, from, total, filled, fullFrom), k === 'line')
   }
   for (let lv = 0; lv <= levels; lv++) { const z = 1 + lv * level; face(0, L, z - 0.7, z, BEAM.left, 0.4) }
   for (let c = 0; c <= cols; c++) face(Math.max(0, c * B - 0.02), Math.min(L, c * B + 0.02), 0, H, UPRIGHT.left, 0.4)
@@ -377,7 +387,7 @@ function lowRack(g: Draw, x0: number, y0: number, cols: number, k: 'line' | 'pla
     metaphor('drive.temp')
     const t = d.temp
     g.onRight(x0 + L + 0.01, y0, 0.15, 0.23, 1.5, H - 1.5, '#fbfaf6', 0.5)
-    g.onRight(x0 + L + 0.01, y0, 0.16, 0.22, 1.5, 1.5 + (H - 3) * encode('drive.temp', t / 100)!, t >= 80 ? '#e0533d' : '#e88a3a', 0)
+    g.onRight(x0 + L + 0.01, y0, 0.16, 0.22, 1.5, 1.5 + (H - 3) * encode('drive.temp', t / 100)!, d.tempMax != null && t >= d.tempMax ? '#e0533d' : '#e88a3a', 0)
   }
 }
 
@@ -411,4 +421,4 @@ function drawPlate(g: Draw, x: number, y: number, d: DriveReading) {
 
 /** The key the room's picture is kept under: every reading to the step it is drawn at. */
 export const diskRoomKey = (r: DiskRoomReadings) =>
-  `g2:diskroom:${rulersKey()}:${rulerOf('disk.bays')}:${JSON.stringify(r).length}:${r.drives.map(d => [d.device, Math.round((d.busy ?? -1) * 100), Math.round((d.read ?? -1) / 1e4), Math.round((d.write ?? -1) / 1e4)].join('/')).join(',')}:${r.volumes.map(v => Math.round((v.used ?? -1) / 1e9)).join(',')}`
+  `g2:diskroom:${rulersKey()}:${rulerOf('disk.bays')}:${JSON.stringify(r).length}:${r.drives.map(d => [d.device, Math.round((d.busy ?? -1) * 100), Math.round((d.read ?? -1) / 1e4), Math.round((d.write ?? -1) / 1e4)].join('/')).join(',')}:${r.volumes.map(v => Math.round((v.used ?? -1) / 1e9)).join(',')}:${r.fullFrom ?? ''}:${r.drives.map(d => `${d.temp == null ? '' : Math.round(d.temp)}/${d.tempMax ?? ''}`).join(',')}`

@@ -92,7 +92,7 @@ export function memoryRoom(r: MemoryRoomReadings): Sprite {
   const spec: ConsoleSpec = {
     name: 'MEMORY CONSOLE',
     desk: share != null ? { row: 'mem.inuse', share: encode('mem.inuse', share), plate: `IN USE ${readingText(share, 'share')}` } : undefined,
-    gauges: io != null && r.swapTotal ? [{ row: 'swap.io', name: 'TRAFFIC', share: encode('swap.io', io / 10e6), redFrom: 0.5, reading: readingText(io, 'bytes/s') }] : [],
+    gauges: io != null && r.swapTotal ? [{ row: 'swap.io', name: 'TRAFFIC', share: encode('swap.io', io / 10e6), redFrom: null, reading: readingText(io, 'bytes/s') }] : [],
     splits: kinds ? [{ row: 'mem.kinds', name: 'IN USE BY KIND', parts: kinds.map(k => ({ label: `${KIND_LABEL[k.id]} ${readingText(k.bytes, 'bytes')}`, bytes: k.bytes, colour: KIND_COLOUR[k.id] })) }] : [],
   }
   if (hasConsole(spec)) roomConsole(g, fw, spec)
