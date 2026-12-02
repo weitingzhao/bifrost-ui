@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { STATUS, worldVars, type ObjectRef, type StatusWord, type WorldTime } from './world'
 import './worldFrame.css'
 
@@ -11,6 +11,10 @@ import './worldFrame.css'
  *   row 1   brand · where you are (crumbs, the last one the thing you are on) · the four places · environment ·
  *           time (live or pinned, and when) · alerts (how many, the worst) · identity (ready or switching)
  *   row 2   only when there is something to say: the Page / Table looks of this place, one line of context
+ *
+ * On a phone it is two rows of 44px: brand · where you are · one Status button (environment, the worst lamp, the alert
+ * count) that opens every chip, the context and the notice in a panel; then the four places with this place's looks.
+ * Nothing is dropped, only folded behind that button; every control there is at least 40px tall.
  *
  * Nothing made up: an alert count not read is "not read", never 0; time with no reading says "time unknown".
  */
@@ -77,7 +81,26 @@ export function WorldFrame(p: WorldFrameProps) {
     .filter(([v]) => v !== 0 && v !== undefined).map(([v, one, short]) => ({ n: v == null ? '?' : String(v), word: v === 1 ? one : `${one}s`, short })) : []
   const showWaiting = kinds.length > 0
   const row2 = (p.looks && p.looks.length > 0) || p.context || p.notice
-  return <header className="wf" style={worldVars()} aria-label="Where you are">
+  // The phone's Status panel: open on the button, closed by Escape, a click outside, or moving to another place.
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = () => setOpen(false)
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+    const away = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) close() }
+    window.addEventListener('keydown', key)
+    window.addEventListener('pointerdown', away)
+    window.addEventListener('hashchange', close)
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('pointerdown', away); window.removeEventListener('hashchange', close) }
+  }, [open])
+  // The worst word the chips carry, for the Status button's lamp: the alerts or a notice, else a time not known.
+  const order: StatusWord[] = ['fail', 'boundary', 'warn', 'unknown', 'pending', 'info', 'ok']
+  const words: StatusWord[] = [alertWord, ...(p.notice ? [p.notice.word] : []), ...(p.time && !at ? ['unknown' as StatusWord] : [])]
+  const worst = order.find(o => words.includes(o)) ?? 'ok'
+  const statusLabel = [p.env, a ? (a.count == null ? 'alerts not read' : `${a.count} alerts`) : null, showWaiting ? kinds.map(k => `${k.n} ${k.word}`).join(', ') : null, p.notice?.text].filter(Boolean).join(' · ')
+  const looks = p.looks && p.looks.length > 0 ? p.looks : null
+  return <header ref={box} className="wf" style={worldVars()} aria-label="Where you are" data-status-open={open ? '' : undefined}>
     <div className="wf-row">
       <span className="wf-brand"><i aria-hidden /><span className="wf-long">BIFROST</span></span>
       {p.back && <a className="wf-back" href={p.back.href} title={`Return to ${p.back.label}`}>‹<span className="wf-long">&nbsp;Return to</span>&nbsp;{p.back.label}</a>}
@@ -87,13 +110,20 @@ export function WorldFrame(p: WorldFrameProps) {
           {c.href && i < p.crumbs.length - 1 ? <a href={c.href}>{c.label}</a> : c.label}
         </span>)}
       </nav>
+      <button type="button" className="wf-status" aria-expanded={open} aria-controls="wf-status-panel" aria-label={`Status: ${statusLabel || 'nothing read'}`} onClick={() => setOpen(v => !v)}>
+        {/* One text: the button reads as the environment and the alert count, its full status in its name. */}
+        <Dot s={worst} />{`${p.env ?? 'Status'}${a?.count != null && a.count > 0 ? ` · ${a.count}` : ''} ▾`}
+      </button>
       <nav className="wf-places" aria-label="Places">
         {WORLD_PLACES.map(id => id === p.here
           ? <span key={id} className="wf-on" aria-current="page">{PLACE_LABEL[id]}</span>
           : p.hrefs[id] ? <a key={id} href={p.hrefs[id]}>{PLACE_LABEL[id]}</a>
           : <span key={id} className="wf-off" title="No address from this view">{PLACE_LABEL[id]}</span>)}
       </nav>
-      <span className="wf-chips">
+      {looks && <nav className="wf-looks wf-looks-row" aria-label="Looks">
+        {looks.map(l => l.on ? <span key={l.id} className="wf-on" aria-current="true">{l.label}</span> : <a key={l.id} href={l.href}>{l.label}</a>)}
+      </nav>}
+      <span className="wf-chips" id="wf-status-panel">
         {p.env && <span className="wf-chip wf-env">{p.env}</span>}
         {p.time && <span className="wf-chip" title={p.time.mode === 'pinned' ? `Snapshot taken ${p.time.at}${p.time.since ? `, pinned ${p.time.since}` : ''}` : p.time.at ?? 'time not known'}>
           {/* Live or pinned is a mode, not a judgement: pinned is information, a time not known cannot be judged. */}
@@ -109,6 +139,11 @@ export function WorldFrame(p: WorldFrameProps) {
         </a>}
         {p.identity && !p.identity.ready && <span className="wf-chip" role="status" title="Identity switching"><Dot s="pending" />Identity<span className="wf-long">&nbsp;switching</span><span className="wf-short">&nbsp;…</span></span>}
         {p.identity?.ready && p.identity.label && <span className="wf-chip">{p.identity.label}</span>}
+        {p.context && <span className="wf-context wf-phone-only">{p.context}</span>}
+        {p.notice && <span className="wf-notice wf-phone-only" role="status">
+          <Dot s={p.notice.word} />{p.notice.text}
+          {p.notice.action && <button className="wf-chip wf-notice-act" onClick={p.notice.action.onActivate}>{p.notice.action.label}</button>}
+        </span>}
       </span>
     </div>
     {row2 && <div className="wf-row2">

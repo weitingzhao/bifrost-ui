@@ -62,3 +62,27 @@ button.wf-chip:hover { background: var(--w-raised); color: var(--w-ink); }
   .wf-places { order: 3; margin-left: 0; width: 100%; }
   .wf-places > * { flex: 1; text-align: center; padding: 6px 4px; }
 }
+/* The phone's Status button and panel (WorldFrame: two rows on a phone). Off a phone the button and the copies made
+   for the panel are not drawn, and the looks stay in row 2. */
+.wf-status, .wf-phone-only, .wf-looks-row { display: none; }
+@media (max-width: 560px) {
+  .wf-row { gap: 4px 8px; padding-top: 2px; padding-bottom: 2px; min-height: 0; }
+  .wf-crumbs { flex: 1 1 0; flex-basis: auto; }
+  .wf-status { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; margin-left: auto; padding: 0 10px; font: 12px var(--w-mono); color: var(--w-ink); background: var(--w-raised); border: 1px solid var(--w-line); border-radius: 6px; cursor: pointer; white-space: nowrap; }
+  .wf-places { order: 3; flex: 1 1 auto; width: auto; }
+  .wf-places > * { flex: 1; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+  .wf-looks-row { display: flex; order: 4; gap: 0; border: 1px solid var(--w-line); border-radius: 6px; overflow: hidden; }
+  .wf-looks-row > * { min-height: 40px; display: inline-flex; align-items: center; padding: 0 8px; font: 12px var(--w-mono); color: var(--w-ink-soft); }
+  .wf-looks-row .wf-on { background: var(--w-raised); color: var(--w-ink); border-radius: 0; }
+  .wf-row2 { display: none; }
+  /* The chips fold into the panel under the frame; open, it lists every chip, the context and the notice. */
+  .wf { position: relative; }
+  .wf-chips { display: none; }
+  .wf[data-status-open] .wf-chips { display: flex; position: absolute; z-index: 50; top: 100%; right: max(16px, env(safe-area-inset-right, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); flex-direction: column; align-items: stretch; gap: 4px; margin: 0; padding: 8px; background: var(--w-surface); border: 1px solid var(--w-line); border-radius: 8px; box-shadow: 0 8px 24px color-mix(in srgb, var(--w-ground) 70%, transparent); }
+  .wf[data-status-open] .wf-chip { min-height: 40px; font-size: 12px; padding: 0 10px; white-space: normal; }
+  .wf[data-status-open] .wf-chips .wf-long { display: inline; }
+  .wf[data-status-open] .wf-chips .wf-short { display: none; }
+  .wf[data-status-open] .wf-phone-only { display: flex; }
+  .wf-phone-only.wf-context { font: 12px var(--w-mono); color: var(--w-ink-mute); padding: 4px 10px; gap: 8px; flex-wrap: wrap; }
+  .wf-phone-only.wf-notice { margin-left: 0; padding: 4px 10px; white-space: normal; flex-wrap: wrap; }
+}
