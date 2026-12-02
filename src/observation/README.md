@@ -123,3 +123,5 @@ line on a phone: `BifrostIBGatewayDisconnected` reads `IBGateway / Disconnected`
 (devices, pipelines) keep every word. The full name stays in the title, the aria-label, the drawer and the list.
 
 0.77.0: a signal item may carry `links` (label and address the source names, such as its dashboards); the evidence panel lists them, each opening in a new tab.
+
+0.79.0 (additive): `ObservationSnapshot.flows` is an optional second board (the same `ControlRoomModel`); when the host projects it, RuntimeWorld shows a Readings | Flows switch and draws one board at a time. A stage may be `folded`: drawn closed, its group count on the summary.

@@ -65,14 +65,15 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
           // The legend names each lamp only when every group of the stage has the same lamps (an alert's lamps are its instances).
           const kinds = [...new Set(xs.filter(i => i.lamps?.length).map(i => i.lamps!.map(l => l.label).join(' · ')))]
           const legend = kinds.length === 1 ? kinds[0] : undefined
-          return <div className="cr-stage" key={s.id}>
-            <h3>{s.label}{legend ? <span> · {legend}</span> : null}</h3>
-            <div className="cr-groups">{xs.map((i, n) => {
+          const groups = <div className="cr-groups">{xs.map((i, n) => {
               const lamps = i.lamps?.length ? i.lamps : [{ label: 'state', word: i.word }]
               return <button key={i.id} className={'cr-group cr-' + i.word + (i.id === openId ? ' cr-focus' : '')} title={`${i.name}: ${lamps.map(l => `${l.label} ${l.word}`).join(', ')}`} aria-label={`${i.name}: ${i.word}`} onClick={() => setOpen(i)}>
                 <span className={camel(i.name) && words(i.name).length > 1 ? 'cr-gname cr-gname2' : 'cr-gname'}>{labels[n].map((w, k) => <span key={k}>{k ? <wbr/> : null}{w}</span>)}</span><span className="cr-glamps">{lamps.map((l, k) => <i key={k} className={'cr-l cr-' + l.word}/>)}</span></button>
             })}</div>
-          </div>
+          // 0.79.0: a folded stage stays closed until opened; its summary says how many groups it holds.
+          return s.folded
+            ? <details className="cr-stage cr-fold" key={s.id}><summary><h3>{s.label} · {xs.length}{legend ? <span> · {legend}</span> : null}</h3></summary>{groups}</details>
+            : <div className="cr-stage" key={s.id}><h3>{s.label}{legend ? <span> · {legend}</span> : null}</h3>{groups}</div>
         })}
       </div>
       <div className="cr-ann" role="list" aria-label="Not right">
@@ -124,6 +125,7 @@ const STYLE = `
 .cr-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);gap:12px;min-height:0;align-items:start}
 .cr-board{display:grid;gap:10px;border:1px solid var(--border,#2a3646);border-radius:8px;padding:10px;background:color-mix(in srgb,var(--background,#0d1117) 70%,#000)}
 .cr-stage h3{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground,#9aa7b8)}
+.cr-fold summary{cursor:pointer;list-style:none;min-height:24px}.cr-fold summary::-webkit-details-marker{display:none}.cr-fold summary h3::before{content:'▸ ';}.cr-fold[open] summary h3::before{content:'▾ ';}
 .cr-stage h3 span{font-weight:400;letter-spacing:0;text-transform:none}
 .cr-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
 .rw-body .cr-group{all:unset;cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border:1px solid var(--border,#2a3646);border-radius:5px;background:color-mix(in srgb,var(--card,#131a24) 85%,transparent);min-width:0}

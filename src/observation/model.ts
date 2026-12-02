@@ -23,6 +23,8 @@ export type ObservationSnapshot = {
   layerPanels?: Readonly<Record<string, ObservationPanel[]>>
   /** 0.69.0: the control room (Signals' first screen): what is not right, one screen. Projected by the host from the same reads. */
   controlRoom?: ControlRoomModel
+  /** 0.79.0: Signals' second layer (Flows: who publishes, who listens, where it breaks), the same board model; the host projects it from the bus's own reads. */
+  flows?: ControlRoomModel
 }
 /**
  * 0.69.0 control room (ISSUE-9: like a power plant's big screen, not a wall of cards). The host projects every
@@ -57,7 +59,8 @@ export type SignalItem = {
 /** A trend: real history only. A null point is not read (never interpolated); all null draws no line. */
 export type SignalTrend = { id: string; label: string; unit?: string; values: (number | null)[]; stepMinutes: number; source: string }
 export type ControlRoomModel = {
-  stages: { id: string; label: string }[]
+  /** folded (0.79.0): a stage drawn closed, its count on the summary (e.g. the topics with nothing wrong). */
+  stages: { id: string; label: string; folded?: boolean }[]
   items: SignalItem[]
   trends: SignalTrend[]
   /** Quiet facts worth one line (e.g. "88 workloads ready"). */
