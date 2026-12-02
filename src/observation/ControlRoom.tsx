@@ -101,8 +101,8 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
     {open && <aside className="rw-panel" aria-label="Signal evidence"><header><span className="rw-eyebrow">SIGNAL EVIDENCE</span><button aria-label="Close evidence" onClick={() => setOpen(null)}>×</button></header>
       <h2>{open.name}</h2><p><strong className={'cr-word cr-' + open.word}>{open.word}</strong> · {model.stages.find(s => s.id === open.stage)?.label ?? open.stage}</p>
       <p>{open.plain}</p>
-      {open.lamps?.length ? <ul className="cr-lamplist">{open.lamps.map((l, k) => <li key={k}><i className={'cr-l cr-' + l.word}/><b>{l.label}</b> {l.word}{l.detail ? ' · ' + l.detail : ''}</li>)}</ul> : null}
-      {open.source && <><p className="rw-eyebrow">SOURCE SAYS</p><p>{open.source}</p></>}
+      {open.lamps?.length ? <ul className="cr-lamplist">{open.lamps.map((l, k) => <li key={k}><i className={'cr-l cr-' + l.word}/><span><b>{l.label}</b><small>{l.word}{l.detail ? ' · ' + l.detail : ''}</small></span></li>)}</ul> : null}
+      {open.source && (open.lamps?.length ? <details className="cr-said"><summary className="rw-eyebrow">SOURCE SAYS</summary><p>{open.source}</p></details> : <><p className="rw-eyebrow">SOURCE SAYS</p><p>{open.source}</p></>)}
       {open.links?.length ? <p className="cr-links">{open.links.map(l => <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>)}</p> : null}
       {open.meters?.map(m => <p key={m.label}>{m.label}: {m.share == null ? 'not read' : Math.round(m.share * 100) + '%'}</p>)}
       {open.uses?.length ? <p>Uses: {open.uses.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
@@ -161,7 +161,7 @@ const STYLE = `
 .cr-l.cr-boundary{background:transparent;border:1.5px solid #475569;box-sizing:border-box}
 .cr-l.cr-pending{background:transparent;border:1.5px dashed var(--w-pending-ink);box-sizing:border-box}
 .cr-l.cr-info{background:var(--w-info)}
-.cr-lamplist{list-style:none;padding:0;margin:8px 0}.cr-lamplist li{display:flex;gap:8px;align-items:center;margin:4px 0}
+.cr-lamplist{list-style:none;padding:0;margin:8px 0}.cr-lamplist li{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.cr-lamplist li>i{margin-top:4px;flex:none}.cr-lamplist li>span{display:flex;flex-direction:column;min-width:0}.cr-lamplist small{font-size:11px;color:var(--muted-foreground,#9aa7b8);overflow-wrap:anywhere}.cr-said summary{cursor:pointer;list-style:none}.cr-said summary::before{content:'▸ '}.cr-said[open] summary::before{content:'▾ '}
 .cr-ann{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:4px;align-content:start;max-height:calc(100vh - 330px);overflow:auto}
 .rw-body .cr-tile{display:block;text-align:left;border:1px solid;border-radius:6px;padding:4px 8px;background:transparent}
 .cr-tile i{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
@@ -185,7 +185,7 @@ const STYLE = `
   .cr-main{grid-template-columns:1fr;gap:8px}
   .cr-head{flex-wrap:wrap}.cr-actions{margin-left:0}.cr-actions button{padding:4px 8px;font-size:10px;min-height:28px}
   .cr-board{padding:6px;gap:5px}.cr-groups{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
-  .rw-body .cr-group{flex-direction:column;align-items:stretch;padding:2px 3px 3px;gap:2px}.cr-glamps{max-width:none;justify-content:flex-start}.cr-gname{font-size:8.5px}.cr-gname2{font-size:8px;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}.cr-l{width:8px;height:8px}.cr-glamps{gap:2px}
+  .rw-body .cr-group{flex-direction:column;align-items:stretch;padding:2px 3px 3px;gap:2px}.cr-glamps{max-width:none;justify-content:flex-start}.cr-gname{font-size:8px}.cr-gname2{font-size:8px;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}.cr-l{width:8px;height:8px}.cr-glamps{gap:2px}
   .cr-stage h3{margin-bottom:3px;font-size:9px}.cr-empty{font-size:9px;padding:4px 6px}
   /* the board already shows what is unread; the list keeps what needs attention */
   /* on a phone the board is the list: a lit group names its module; tapping it says why (one screen) */

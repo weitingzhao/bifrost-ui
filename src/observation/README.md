@@ -131,3 +131,5 @@ line on a phone: `BifrostIBGatewayDisconnected` reads `IBGateway / Disconnected`
 0.83.2 (look only): a path-like group name (monitoring/node-reboot-required) shows its last segment, the full name in its title and evidence; on a phone a label longer than 11 characters may take two lines instead of one cut short.
 
 0.83.3 (look only): the evidence panel groups reads by source (the path once, then each read's outcome, HTTP status when given, and its times on the operator's clock, ISO in the title).
+
+0.83.4 (look only): in the evidence panel each lamp's name sits on its own line with its word and detail under it; the source's own words are folded when lamps already say them; on a phone every group label is 8px.
