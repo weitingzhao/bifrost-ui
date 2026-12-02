@@ -818,7 +818,7 @@ div:has(> [data-sr-kpi='hero']) {
 /* ── Status chip (0.86.0): lamp dot + word, the lamp colour pulled toward the
  * page ink on an 18% tint of the lamp, a 1px rule at 45%, capsule, 24px tall,
  * 12px text; no glow, no shadow. A link or button chip keeps the look and
- * reaches 40px through ::after. */
+ * reaches 40px through ::after, with 8px of its own margin above and below. */
 [data-sr-chip] {
   position: relative;
   display: inline-flex;
@@ -850,7 +850,9 @@ div:has(> [data-sr-kpi='hero']) {
   background: var(--sr-tone);
 }
 [data-sr-chip-text] { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-[data-sr-chip-hit] { cursor: pointer; }
+/* A link or button chip keeps 8px above and below it, so its 40px hit area never overlaps a neighbour's when chips
+   wrap onto rows (measured: two rows 8px apart left the upper chip 32px). */
+[data-sr-chip-hit] { cursor: pointer; margin-block: 8px; }
 [data-sr-chip-hit]::after {
   content: '';
   position: absolute;

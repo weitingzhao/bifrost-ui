@@ -74,3 +74,12 @@ test('a link or button chip is marked for the 40px hit area', () => {
   assert.match(render({ status: 'ok', onClick: () => {} }), /^<button data-sr-chip="" data-sr-tone="ok" data-sr-chip-hit="" type="button">/)
   assert.doesNotMatch(render({ status: 'ok' }), /data-sr-chip-hit/)
 })
+
+// 2026-12-02, measured in headless Chrome: two rows of link chips 8px apart left the upper chip a 32px hit area,
+// because the lower chip's 40px ::after covered its bottom 8px. Each interactive chip now keeps 8px above and below.
+test('an interactive chip keeps the margin its 40px hit area needs', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(join(repoRoot, 'src/styles/patterns.css'), 'utf8')
+  assert.match(css, /\[data-sr-chip-hit\] \{[^}]*margin-block: 8px;/)
+  assert.match(css, /\[data-sr-chip-hit\]::after \{[^}]*height: 40px;/)
+})
