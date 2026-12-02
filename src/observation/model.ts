@@ -11,6 +11,9 @@ export type ReadEvidence = {
   evaluatedAt?: string
   expiresAt?: string
   detail?: string
+  /** The HTTP status the source answered with, when it answered at all; absent when it did not (unreachable) or the
+   * reader does not say. A view reads the failure's kind here, never from the detail's words. */
+  status?: number
 }
 export type ObservationSnapshot = {
   version: 1
