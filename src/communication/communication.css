@@ -131,9 +131,10 @@
 .agent-world:has(>.agent-world-panel) .agent-timeline{right:380px;width:auto}
 .agent-world:has(>.agent-world-panel) .agent-world-caption{right:404px}
 .agent-world-space:has(~ .agent-world-panel){right:404px}
-/* The stations end above the scene's legend line instead of running into it. */
-.agent-city-station{top:44%!important}
-.agent-city-station>img{max-height:190px}
+/* A station hangs from the scene's top edge instead of centring on it: a tall station (work line, landmark)
+   centred at 44% rose above the scene into the caption. It still ends above the legend line. */
+.agent-city-station{top:1%!important;transform:translate(-50%,0)}
+.agent-city-station>img{max-height:140px}
 }
 /* A station's work line is at most two lines; the member panel has the rest. */
 .agent-station-work{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -178,3 +179,6 @@
 .agent-room-landmark>img{display:block;width:100%;height:auto}
 .agent-city-station.is-quiet .agent-room-landmark{filter:grayscale(.75) brightness(.8);opacity:.85}
 :root[data-ops-theme="dark"] .agent-room-landmark>img{filter:brightness(.74) saturate(.8)}
+/* With a letter summary the caption is one line taller than the space above the scene; the line note gives way
+   (its text stays on the sender → recipient button's title) so the caption ends above the scene. */
+.agent-world-caption:has(.agent-letter-summary) .agent-line-note{display:none}
