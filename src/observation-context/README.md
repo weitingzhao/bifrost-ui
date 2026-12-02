@@ -31,7 +31,7 @@ at authentication/data-scope boundaries so a prior identity's pin is not reused;
 pass the same context to all projections; never mutate supplied snapshots.
 Cross-product selection requires an explicit identity mapping. Navigation/menu
 and permissions stay with the host. This module does not change uncontrolled
-ObservationSurface or RuntimeWorld props; their owners can add opt-in controlled
+RuntimeWorld props; its owner can add opt-in controlled
 consumption separately. Pure readingView/statusView already accept this context.
 
 Rollback: remove the opt-in consumer/import. No persisted state or backend changes.
