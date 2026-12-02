@@ -54,6 +54,9 @@ export function AgentWorld({snapshot, cityHref, consoleHref, selectedId, onSelec
   const pending=selected&&!picked?snapshot.exchanges.find(x=>x.channel+':'+x.id===selected):undefined
   const pendingAt=pending?firstAt(pending):''
   const later=!!pending&&!!through&&Date.parse(pendingAt)>Date.parse(through)
+  // A requested letter that is not loaded at all leaves the request standing, but the world is never left empty:
+  // it shows the latest letter in scope meanwhile, and the caption says so.
+  const standIn=selected&&!picked&&!pending?projection.exchanges[0]:undefined
   const told=useRef('')
   useEffect(()=>{if(!onProjection)return;const key=projectionKey(projection);if(key===told.current)return;told.current=key;const {exchange:_,...out}=projection;onProjection(out)})
   const actor=snapshot.members.find(m=>m.id===member)
@@ -63,7 +66,7 @@ export function AgentWorld({snapshot, cityHref, consoleHref, selectedId, onSelec
   const focus=(id:string)=>{setMember(id);setPanel('member');const x=exchanges.find(e=>e.from===id||e.to===id);if(x){setSelected(x.channel+':'+x.id);onSelected?.(x.channel+':'+x.id)}}
   useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setPanel(null)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[])
   const issueRows=exchanges.filter(x=>x.issue)
-  const shown=picked??pending
+  const shown=picked??pending??standIn
   const sceneIds=new Set([member,shown?.from,shown?.to].filter(Boolean))
   const scene={...snapshot,exchanges,members:snapshot.members.filter(m=>sceneIds.has(m.id)).map(m=>through?{...m,activity:undefined}:m)}
   const membership=(id?:string)=>snapshot.members.find(m=>m.id===id)?.memberships.map(m=>m.organization+' / '+(m.domain??'No domain')+' · '+m.role).join(' · ')||'Not in the seat roster'
@@ -73,7 +76,7 @@ export function AgentWorld({snapshot, cityHref, consoleHref, selectedId, onSelec
   // Unknown says why: a seat with no domain in the roster, or a domain with no glyph chosen yet.
   const mark=(domain?:string|null)=>{if(!glyphOf)return null;const g=domain?glyphOf(domain):undefined;return g?<span className="agent-domain-glyph"><Glyph name={g} size={14} title={domain+' domain'}/></span>:<span className="agent-domain-glyph is-unknown" title={domain?'No glyph is chosen for the '+domain+' domain yet':'The seat roster places this seat in no domain'}>{domain?'no glyph':'no domain'}</span>}
   return <main className={'agent-world'+(framed?' is-framed':'')} style={worldVars()} aria-label="Agents observation mode" data-requested-exchange={selected||undefined} data-resolved-exchange={picked?picked.channel+':'+picked.id:undefined} data-selection-state={selected&&!picked?'missing':picked?'resolved':'empty'}>
-    <div className="agent-world-space"><CollaborationScene snapshot={scene} selected={picked} pending={pending} focusedMember={member} historical={Boolean(through)} onSelect={choose} onMember={focus}/></div>
+    <div className="agent-world-space"><CollaborationScene snapshot={scene} selected={picked??standIn} pending={pending} focusedMember={member} historical={Boolean(through)} onSelect={choose} onMember={focus}/></div>
     <header className="agent-world-top"><div className="agent-world-title">{!framed&&<span>BIFROST / AGENTS</span>}<strong>Who is working with whom?</strong></div>{!framed&&<nav aria-label="Observation mode"><span aria-current="page">Agents</span><a href={cityHref}>City</a><a href={consoleHref}>Console</a></nav>}</header>
     <section className="agent-world-observer" aria-label="Observation scope">
       <button className={'agent-coverage '+(snapshot.coverage.state==='error'?'is-error':'')} onClick={()=>setPanel('coverage')}>{notice??(snapshot.coverage.state==='ready'?'Recorded observations':snapshot.coverage.state==='error'?'Unknown · the ledger read failed':'Reading evidence…')}</button>
@@ -85,7 +88,7 @@ export function AgentWorld({snapshot, cityHref, consoleHref, selectedId, onSelec
     <div className="agent-world-caption"><span>{through?'HISTORICAL COMMUNICATION':'LIVE OBSERVATION · REFRESHES EVERY 15s'}</span>{picked?<><button onClick={()=>choose(picked.channel+':'+picked.id)}>{label(picked.from,'sender')} → {label(picked.to,'recipient')}</button>{picked.summary&&<small className="agent-letter-summary">“{picked.summary}”</small>}<small>{membership(picked.from)} → {membership(picked.to)}</small><small>Line = selected communication, not an organizational reporting line.</small></>
       :later&&pending?<><strong role="status">This letter was sent after the time you are looking at</strong><small>{label(pending.from,'sender')} → {label(pending.to,'recipient')} · {pending.summary??pending.label??'letter'} · {clock(pendingAt)}</small></>
       :pending?<><strong role="status">This letter is hidden by the current filter</strong><small>{label(pending.from,'sender')} → {label(pending.to,'recipient')} · {pending.summary??pending.label??'letter'} · {clock(pendingAt)}</small></>
-      :selected?<><strong role="status">This letter is older than the history loaded here</strong><small>{history?.hasOlder?'Load earlier history to reach it.':'It is outside the kept history.'}</small></>
+      :selected?<><strong role="status">This letter is older than the history loaded here</strong><small className={standIn?'agent-stand-in':undefined}>{history?.hasOlder?'Load earlier history to reach it.':'It is outside the kept history.'}{standIn&&<> Showing the latest meanwhile: {label(standIn.from,'sender')} → {label(standIn.to,'recipient')}.</>}</small></>
       :<strong role="status">No letters at this time</strong>}{selected&&!picked&&<div className="agent-missing-actions">{later&&<button onClick={()=>setThrough(pendingAt)}>Jump to this letter's time</button>}{pending&&!later&&<button onClick={()=>changeScope({channel:pending.channel,member:''})}>Show all communications</button>}{!pending&&history?.hasOlder&&<button disabled={history.loading} onClick={history.loadOlder}>{history.loading?'Loading earlier…':'Load earlier history'}</button>}<button onClick={()=>{setSelected('');onSelected?.('');setPanel(null)}}>Clear selection</button></div>}</div>
     <CommunicationTimeline snapshot={snapshot} channel={channel} member={member} through={through} onThrough={setThrough} selected={picked?picked.channel+':'+picked.id:''} onSelect={choose} history={history}/>
     {panel&&<aside className="agent-world-panel" aria-label="Observation details"><header><strong>{panel==='member'?'Member':panel==='list'?'Recorded exchanges':panel==='coverage'?'Evidence coverage':'Exchange evidence'}</strong><button aria-label="Close details" onClick={()=>setPanel(null)}>×</button></header>

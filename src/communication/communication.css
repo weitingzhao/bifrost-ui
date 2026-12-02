@@ -120,3 +120,5 @@
 /* 390 walk (World, 2026-11-25): the "no domain" badge sat on top of the department heading in the phone's directory
    strip. The heading lays its badge and words out side by side and wraps, so neither covers the other. */
 @container(max-width:650px){.agent-directory h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.3}.agent-directory h2 .agent-domain-glyph{margin-right:0;flex:none}}
+/* The note that the world shows the latest letter while a requested one is out of reach wraps instead of being cut. */
+.agent-world-caption>small.agent-stand-in{white-space:normal}

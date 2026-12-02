@@ -112,3 +112,7 @@ Where it has none, the letter's kind stays (note, ask…). The letter's body is 
 - when the member last read a letter: the latest ACK it gave in the loaded letters;
 - "Doorbell listening now: Not recorded by the platform". The doorbell's presence record is the same for every start of one thread, so no time of the last listen exists. Nothing is made up.
 A member the roster does not know says "Not known: not in the seat roster"; a roster seat that leaves the field out says "Not known: the seat roster does not say". A person (`human`) shows "None (a person)" as the tool.
+
+## A requested letter out of reach (0.84.3)
+
+When the letter a link asks for is not loaded at all (older than the history loaded, or outside the kept history), the request stands: `data-selection-state` stays `missing`, nothing is resolved in its place and `onSelected` is not called. The world is not left an empty grid: it draws the latest letter in scope, and the caption line says "Showing the latest meanwhile: A → B". A letter that is loaded but after the time looked at, or hidden by the filter, keeps drawing itself as before.
