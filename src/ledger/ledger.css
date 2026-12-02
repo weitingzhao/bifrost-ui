@@ -23,10 +23,38 @@
   --ledger-info: #38bdf8;
 }
 
+.ledger-grid { container-type: inline-size; }
 .ledger-grid > p { margin: 4px 0; color: var(--ledger-mute); }
-.ledger-grid .ledger-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 6px 0; }
-.ledger-grid .ledger-controls label { display: inline-flex; align-items: center; gap: 6px; }
-.ledger-grid nav { display: flex; gap: 8px; margin-top: 6px; }
+
+/* One toolbar row: filter, sort, direction, the count; what the table is and how it sorts sits behind "?". */
+.ledger-grid .ledger-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; position: relative; }
+.ledger-grid :is(.ledger-filter, .ledger-sort, .ledger-dir, nav button, .ledger-help > summary) {
+  box-sizing: border-box; height: 30px; min-height: 0; margin: 0; padding: 0 10px; font: inherit; font-size: 12px; line-height: 1;
+  color: inherit; background: transparent; border: 1px solid var(--ledger-rule); border-radius: 6px; appearance: none;
+}
+.ledger-grid .ledger-filter { flex: 1 1 12rem; min-width: 8rem; max-width: 20rem; }
+.ledger-grid .ledger-filter::placeholder { color: var(--ledger-mute); }
+.ledger-grid .ledger-sort {
+  padding-right: 24px; max-width: 14rem; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 12px center, right 8px center; background-size: 4px 4px; background-repeat: no-repeat;
+}
+.ledger-grid .ledger-sort option { color: initial; }
+.ledger-grid :is(.ledger-dir, nav button) { cursor: pointer; }
+.ledger-grid :is(.ledger-dir, nav button):disabled { opacity: .4; cursor: default; }
+.ledger-grid .ledger-dir[aria-pressed="true"] { background: var(--ledger-rule); font-weight: 600; }
+.ledger-grid :is(.ledger-filter, .ledger-sort, .ledger-dir, nav button, .ledger-help > summary):focus-visible { outline: 2px solid var(--ledger-info); outline-offset: 1px; }
+.ledger-grid .ledger-count { margin-left: auto; color: var(--ledger-mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ledger-grid .ledger-help > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; padding: 0; cursor: pointer; color: var(--ledger-mute); }
+.ledger-grid .ledger-help > summary::-webkit-details-marker { display: none; }
+.ledger-grid .ledger-help[open] > summary { background: var(--ledger-rule); }
+.ledger-grid .ledger-help > p { margin: 6px 0 0; color: var(--ledger-mute); flex-basis: 100%; }
+.ledger-grid .ledger-help[open] { display: contents; }
+.ledger-grid nav { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--ledger-mute); }
+@media (pointer: coarse) {
+  .ledger-grid :is(.ledger-filter, .ledger-sort, .ledger-dir, nav button, .ledger-help > summary) { height: 40px; font-size: 14px; }
+  .ledger-grid .ledger-help > summary { width: 40px; }
+}
 
 .ledger-grid .g2-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .ledger-grid .g2-table th {
@@ -54,3 +82,24 @@
 /* The picked row opened (LedgerGrid detail): under the table, set off by a rule, its title the row's first cell. */
 .ledger-grid .ledger-detail { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ledger-rule); }
 .ledger-grid .ledger-detail-title { margin: 0 0 4px; font-weight: 600; }
+
+/*
+ * Narrow (the grid's own width under 560 px, a phone): one row is one card, no sideways scroll. The first cell is the
+ * card's title; every other cell stands under it with its column's name (CardView puts it in data-label).
+ */
+@container (max-width: 560px) {
+  .ledger-grid .ledger-scroll { overflow-x: visible !important; }
+  .ledger-grid .g2-table:has(thead) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ledger-grid .g2-table:has(thead), .ledger-grid .g2-table:has(thead) :is(tbody, tr) { display: block; }
+  .ledger-grid .g2-table:has(thead) tr { padding: 8px 2px; border-bottom: 1px solid var(--ledger-rule); }
+  .ledger-grid .g2-table:has(thead) tr:last-child { border-bottom: 0; }
+  .ledger-grid .g2-table:has(thead) td { display: block; position: relative; min-width: 0; padding: 1px 0 1px 7.5rem; border: 0; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+  .ledger-grid .g2-table:has(thead) td:first-child { padding: 0 0 4px; font-weight: 600; }
+  .ledger-grid .g2-table:has(thead) td[data-label]::before {
+    content: attr(data-label); position: absolute; left: 0; top: 1px; width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--ledger-boundary); font-weight: 400; font-style: normal;
+  }
+  .ledger-grid .g2-table:has(thead) .g2-link { white-space: normal; overflow-wrap: anywhere; }
+  .ledger-grid .g2-selected td:first-child { box-shadow: none; }
+  .ledger-grid .g2-table:has(thead) tr.g2-selected { box-shadow: inset 2px 0 0 currentColor; padding-left: 10px; }
+}

@@ -40,18 +40,24 @@ export function LedgerGrid({ table, selected, onSelect, scope, detail }: LedgerG
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
   const current = Math.min(page, pages - 1)
   const shown = rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE)
+  const first = rows.length ? current * PAGE_SIZE + 1 : 0
+  const last = Math.min((current + 1) * PAGE_SIZE, rows.length)
+  const count = rows.length === table.rows.length ? `${rows.length} rows` : `${rows.length} of ${table.rows.length} rows`
   return <section aria-label="Ledger grid" className="ledger-grid" style={{ minWidth: 0 }}>
-    <p>Scope: {scope}. Supplied rows: {table.rows.length}. Source completeness is not asserted.</p>
     <div className="ledger-controls">
-      <label>Filter supplied rows <input value={filter} onChange={e => { setFilter(e.target.value); setPage(0) }} /></label>
-      <label>Sort column <select value={sort} onChange={e => { setSort(Number(e.target.value)); setPage(0) }}><option value={-1}>Source order</option>{table.head?.map((head, i) => <option key={i} value={i}>{head.label}</option>)}</select></label>
-      <button disabled={sort < 0} aria-pressed={descending} onClick={() => setDescending(!descending)}>Descending</button>
+      <input type="search" className="ledger-filter" aria-label="Filter supplied rows" placeholder="Filter rows" value={filter} onChange={e => { setFilter(e.target.value); setPage(0) }} />
+      <select className="ledger-sort" aria-label="Sort column" value={sort} onChange={e => { setSort(Number(e.target.value)); setPage(0) }}><option value={-1}>Source order</option>{table.head?.map((head, i) => <option key={i} value={i}>{`Sort: ${head.label}`}</option>)}</select>
+      <button type="button" className="ledger-dir" disabled={sort < 0} aria-pressed={descending} onClick={() => setDescending(!descending)}>Descending</button>
+      <span className="ledger-count" role="status">{pages > 1 ? `${count} · ${first}–${last}` : count}</span>
+      <details className="ledger-help">
+        <summary aria-label="About this table">?</summary>
+        <p>Scope: {scope}. Supplied rows: {table.rows.length}. Source completeness is not asserted.</p>
+        <p>Filter and sort work on the supplied rows only, by the displayed values; no unit conversion or aggregation. At most {PAGE_SIZE} rows are drawn per page.</p>
+      </details>
     </div>
-    <p>Sort uses displayed values; no unit conversion or aggregation.</p>
-    <p role="status">Showing {rows.length ? current * PAGE_SIZE + 1 : 0}–{Math.min((current + 1) * PAGE_SIZE, rows.length)} of {rows.length} matching rows · Page {current + 1} of {pages} · At most {PAGE_SIZE} rendered rows.</p>
     {selected && !shown.some(row => row.key === selected) && <p>Selected object is outside this page or filter. Selection retained: {selected}</p>}
     <div role="region" aria-label="Scrollable ledger table" tabIndex={0} className="ledger-scroll" style={{ overflowX: 'auto', maxWidth: '100%' }}><CardView body={[{ ...table, rows: shown, selected }]} open={onSelect} /></div>
-    <nav aria-label="Ledger pages"><button disabled={current === 0} onClick={() => setPage(current - 1)}>Previous page</button><button disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>Next page</button></nav>
+    {pages > 1 && <nav aria-label="Ledger pages"><button type="button" disabled={current === 0} onClick={() => setPage(current - 1)}>Previous page</button><span>{`Page ${current + 1} of ${pages}`}</span><button type="button" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>Next page</button></nav>}
     {selected && detail && (() => {
       const blocks = detail(selected)
       const label = table.rows.find(row => row.key === selected)?.cells[0]
