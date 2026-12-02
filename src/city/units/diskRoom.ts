@@ -289,15 +289,8 @@ function volumeLine(g: Draw, x: number, y: number, v: VolumeReading) {
   g.floor(x, y, 3, svg)
 }
 
-/** @deprecated The red zone is the readings' fullFrom (the alert rule's line). Until the Console passes fullFrom, a
- * reading without the field keeps this line; it goes when the Console does (written-in facts scan 2026-12-02, item 36). */
-export const WARN_FROM = 0.85
-/** The red zone: the last places of a volume, past the rule's line (fullFrom), red; null: no rule watches it, no red
- * zone; absent: the deprecated WARN_FROM, for a host not yet passing it. */
-const inRed = (b: number, total: number, fullFrom: number | null | undefined) => {
-  const line = fullFrom === undefined ? WARN_FROM : fullFrom
-  return line != null && (b + 1) / total > line + 1e-9
-}
+/** The red zone: the last places of a volume, past the rule's line (fullFrom), red; no line read, no red zone. */
+const inRed = (b: number, total: number, fullFrom: number | null | undefined) => fullFrom != null && (b + 1) / total > fullFrom + 1e-9
 const HOLE = '#353a45', HOLE_RED = '#6b2a2a', BARE = '#565d6a', NO_PLACE = '#9aa3b0'
 const CARTON_RED = faces('#f39a84', '#e0533d', '#c4432f')
 
