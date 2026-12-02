@@ -17,6 +17,8 @@ export {
 } from './layout/PageHead'
 export { SectionBand } from './layout/SectionBand'
 export { PanelHead } from './layout/PanelHead'
+// design-keep: the Console's page content container (layout rules v0 §4.2); added before the Console wraps its pages in it
+export { PageBody, type PageBodyProps } from './layout/PageBody'
 // design-keep: the Console's L0 page answer (layout rules v0 §4.1); added before the Console adopts it in place of its verdict strips
 export {
   PageAnswer,

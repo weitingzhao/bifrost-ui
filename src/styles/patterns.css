@@ -864,3 +864,26 @@ div:has(> [data-sr-kpi='hero']) {
 }
 [data-sr-chip-hit]:hover { background: color-mix(in srgb, var(--sr-tone) 28%, transparent); }
 [data-sr-chip-hit]:focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 2px; }
+
+/* ── Page body (0.87.0, Console layout rules v0 §4.2) ────────────────────
+ * `PageBody` writes it: content at most 1280px wide and centred, side padding
+ * 16 / 20 / 24 by the width the body has (container query, not the viewport,
+ * so the sidebar counts). Children are held to its width; a wide one scrolls
+ * in its own box (`overflow-x: auto`, or `data-sr-scroll-x` below). Nothing
+ * else about the content changes. */
+[data-sr-page-body] {
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
+}
+[data-sr-page-body-inner] {
+  box-sizing: content-box;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  min-width: 0;
+}
+[data-sr-page-body-inner] > * { min-width: 0; max-width: 100%; }
+@container (max-width: 1279px) { [data-sr-page-body-inner] { padding-inline: 20px; } }
+@container (max-width: 767px) { [data-sr-page-body-inner] { padding-inline: 16px; } }
+[data-sr-page-body] [data-sr-scroll-x] { max-width: 100%; overflow-x: auto; }
