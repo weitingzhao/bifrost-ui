@@ -173,6 +173,8 @@
    City and Agents); two landmarks whose detail is lost at that size are drawn larger. A quiet room dims it too. */
 .agent-room-landmark{position:absolute;top:0;right:2%;width:34%;pointer-events:none}
 .agent-room-landmark.is-large{width:44%;top:-6%}
+/* The selected letter's label sits at the scene's centre top; a room left of centre keeps its landmark on its outer corner so the label never covers it. */
+.agent-room-landmark.is-west{right:auto;left:2%}
 .agent-room-landmark>img{display:block;width:100%;height:auto}
 .agent-city-station.is-quiet .agent-room-landmark{filter:grayscale(.75) brightness(.8);opacity:.85}
 :root[data-ops-theme="dark"] .agent-room-landmark>img{filter:brightness(.74) saturate(.8)}
