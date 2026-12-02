@@ -249,12 +249,21 @@ export class PlaceScene extends Phaser.Scene {
   /** Back to the whole page (the minimap's frame, tapped while zoomed in). */
   fitAll() { this.tweenFit() }
 
+  private miniVisible = true
+
+  /** Phone overview is opt-in; keep its canvas camera and HTML control in sync. */
+  setMiniVisible(visible: boolean) {
+    this.miniVisible = visible
+    if (this.ready) this.syncMini()
+  }
+
   /** What the minimap shows: the level above (the place you are in blinking), or, zoomed in, this level and the part on screen. */
   private syncMini() {
     const mini = this.mini
     if (!mini) return
     const zin = this.zoomedTold
-    const show = zin || !!this.away
+    const portraitPhone = this.layout.device === 'phone' && !this.layout.landscape
+    const show = this.miniVisible && (zin || !!this.away || portraitPhone)
     mini.setVisible(show)
     if (!show || !this.main) return
     const { mini: r, miniTitle } = this.layout
@@ -264,10 +273,11 @@ export class PlaceScene extends Phaser.Scene {
       const f = o as unknown as { cameraFilter: number }
       f.cameraFilter = on ? f.cameraFilter & ~mini.id : f.cameraFilter | mini.id
     }
-    see(this.main, zin); see(this.away, !zin); see(this.viewBox, zin)
-    const g = this.groundBox(zin ? this.geo : (this.awayGeo ?? this.geo))
+    const current = zin || !this.away
+    see(this.main, current); see(this.away, !current); see(this.viewBox, zin)
+    const g = this.groundBox(current ? this.geo : (this.awayGeo ?? this.geo))
     mini.setZoom(Math.min((r.w - 8) / g.w, (r.h - miniTitle - 4) / g.h))
-    mini.centerOn((zin ? 0 : AWAY) + g.x + g.w / 2, g.y + g.h / 2)
+    mini.centerOn((current ? 0 : AWAY) + g.x + g.w / 2, g.y + g.h / 2)
   }
 
   /** Show a place; `parent` goes to the corner with the child we are inside lit. */
@@ -716,10 +726,11 @@ export class PlaceScene extends Phaser.Scene {
     return { ...world, vw: this.scale.width, vh: this.scale.height }
   }
 
-  /** The zoom that fits the whole ground into its area; on the full screen never so small that a 2×2 is under a finger. */
+  /** Phone portrait fits the whole ground; other full-screen layouts retain the touch-size floor. */
   private fit() {
     const a = this.area()
     const fits = Math.min(a.w / this.content.w, a.h / this.content.h)
+    if (this.layout.device === 'phone' && !this.layout.landscape) return Math.min(fits, 1.6)
     if (this.stage) return Phaser.Math.Clamp(fits, 0.05, 1.6)
     const touchable = this.layout.tap / ((2 - 2 * INSET) * CW)
     return Phaser.Math.Clamp(Math.max(fits, touchable), 0.25, 1.6)
@@ -789,7 +800,8 @@ export class PlaceScene extends Phaser.Scene {
     const cam = this.cameras.main
     const inMini = (p: Phaser.Input.Pointer) => {
       const r = this.layout.mini
-      return !!this.away && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h
+      const active = this.layout.device === 'phone' && !this.layout.landscape ? !!this.mini?.visible : !!this.away
+      return active && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h
     }
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const a = this.input.pointer1, b = this.input.pointer2

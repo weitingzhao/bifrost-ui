@@ -43,6 +43,12 @@
 .g2-hint { margin: var(--s2) 0 0 !important; font-size: 12px !important; color: var(--g2-soft) !important; }
 .g2-inline-trail { font-size: 12px; margin: var(--s1) 0 var(--s2); white-space: nowrap; overflow-x: auto; }
 .g2-inline-trail a, .g2-bl a { color: var(--g2-link); text-decoration: none; }
+.g2-phone-trail { display: flex; align-items: center; min-width: 0; }
+.g2-phone-trail > span { display: flex; align-items: center; min-width: 0; }
+.g2-phone-trail > span:first-child { flex: none; }
+.g2-phone-trail button { min-width: 44px; min-height: 44px; padding: 0 var(--s1); border: 0; background: none; color: var(--g2-link); font: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.g2-phone-trail button[aria-current] { color: var(--g2-ink); font-weight: 700; }
+.g2[data-device='phone']:not([data-landscape]) .g2-searchicon { border-radius: 50%; }
 
 /* Minimap */
 .g2-tr { background: transparent; padding: 0; cursor: pointer; text-align: left; overflow: hidden;
@@ -150,6 +156,10 @@
 .g2-rail .g2-panelbox + .g2-panelbox { border-top: 1px solid var(--g2-line); padding-top: var(--s4); }
 .g2-grip-btn { align-self: stretch; height: 24px; margin: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none; }
 .g2-grip-btn span { width: 40px; height: 4px; border-radius: 2px; background: var(--g2-line); }
+.g2[data-device='phone']:not([data-landscape]) .g2-rail { gap: var(--s3); }
+.g2[data-device='phone']:not([data-landscape]) .g2-rail > .g2-panelbox { flex: none; }
+.g2[data-device='phone']:not([data-landscape]) .g2-grip-btn + .g2-panelbox { padding-top: 0; }
+.g2[data-device='phone']:not([data-landscape]) .g2-grip-btn + .g2-panelbox > header > h3 { align-self: flex-start; }
 .g2-peek { display: flex; align-items: center; justify-content: center; gap: var(--s2); font: inherit; font-family: var(--g2-mono); font-size: 13px; font-weight: 600; color: var(--g2-ink); cursor: pointer; }
 
 /* The middle: a panel there, the map in a medium card where the panel was */

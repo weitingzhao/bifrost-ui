@@ -27,7 +27,7 @@ import './cityGen2.css'
  * is laid out like the Console, so the two looks can swap.
  *
  *   Menu      → the bar along the bottom: the Console's functions (one way in)
- *   Levels    → town, district, building: the framework's own control under the minimap (the other
+ *   Levels    → town, district, building: under the minimap, or in the phone portrait summary (the other
  *               way in, by domain; both kept, ISSUE-9)
  *   Page      → the place on screen; entering a building is opening a page
  *   Summary   → the top-left corner (on a phone, one line; tap it for more)
@@ -196,6 +196,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
   const [arranging, setArranging] = useState(false)
   // The drawer (phone, tablet upright): closed to its handle until opened or a room is picked.
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [miniOpen, setMiniOpen] = useState(false)
   // The panel that has the middle (by its id; null: the map has it), and the search box.
   const [focused, setFocused] = useState<string | null>(null)
   const [dockOrder, setDockOrder] = useState<Record<'left' | 'right', string[]>>({ left: [], right: [] })
@@ -282,7 +283,10 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
   const probe = useRef<HTMLDivElement>(null)
   const scene = useRef<PlaceScene | null>(null)
   const [size, setSize] = useState({ w: 1280, h: 800, safe: NO_INSETS })
-  const f = useMemo(() => frameOf(size.w, size.h, size.safe), [size])
+  const phoneDrawerOpen = size.w <= size.h && size.w < 500 && drawerOpen
+  const f = useMemo(() => frameOf(size.w, size.h, size.safe, phoneDrawerOpen), [size, phoneDrawerOpen])
+  const portraitPhone = f.device === 'phone' && !f.landscape
+  const miniVisible = !portraitPhone || miniOpen
   const last = useRef<Path>(path)
   const goRef = useRef(go)
   goRef.current = go
@@ -301,6 +305,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
   }, [])
 
   useEffect(() => { scene.current?.setLayout(f) }, [f])
+  useEffect(() => { scene.current?.setMiniVisible(miniVisible) }, [miniVisible])
   useEffect(() => { scene.current?.setLight(light) }, [light])
   useEffect(() => { scene.current?.setLabels(labels) }, [labels])
   // The traffic: each new trip is driven once (traffic.ts); a trip seen before the scene is up is let go.
@@ -346,6 +351,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
       go: to => { setSelected(null); goRef.current(to) },
     })
     s.setLayout(f)
+    s.setMiniVisible(miniVisible)
     s.setLight(light)
     s.setLabels(labels)
     scene.current = s
@@ -372,6 +378,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
     const pick = place.children.find(x => x.id === picked && x.kind === 'room') ?? null
     setSelected(pick)
     setOpen(false)
+    setMiniOpen(false)
     setArranging(false)
     setDrawerOpen(false)
     setFocused(null)
@@ -439,6 +446,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
       if ((e.key === '[' || e.key === ']') && !typing) { setSheetRef.current(sheetRef.current + (e.key === ']' ? 1 : -1)); return }
       if (e.key !== 'Escape') return
       if (searching) { setSearching(false); setQuery(''); searchBox.current?.blur(); return }
+      if (miniOpen) { setMiniOpen(false); return }
       if (treeOpen) { setTreeOpen(null); return }
       if (focused) { setFocused(null); return }
       if (arranging) setArranging(false)
@@ -447,7 +455,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
     }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
-  }, [selected, arranging, focused, searching, treeOpen])
+  }, [selected, arranging, focused, searching, treeOpen, miniOpen])
 
   // The levels (ISSUE-9: three — town, district, building — moved between by a control
   // of their own). Going up is always there; going down goes back to the district and building
@@ -487,6 +495,9 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
   // The off-contract list goes last (2026-11-25, PROD at 390: it came first, 33 rows, and the drawer's Inside and Lines
   // sat ten screens down): what the city holds and what its lines did first, what stands nowhere after.
   const panels: Panel[] = [...(alertsCard ? [alertsCard] : []), ...(pickedCard ? [pickedCard] : []), ...(v2 ? builtinPanels(place, openChild) : []), ...(content.panels?.(place, openChild) ?? (v2 ? [] : builtinPanels(place, openChild))), ...(offCard ? [offCard] : [])]
+  // Phone data first; preserve the relative order within data and reference cards.
+  const reference = (p: Panel) => p.id === 'key' || p.id === 'rulers'
+  const drawerPanels = portraitPhone ? [...panels.filter(p => !reference(p)), ...panels.filter(reference)] : panels
   // A card row that opens a place names the child by id.
   const openId = (id: string) => {
     // An alert's row goes to its place wherever it is ('@' and its path); any other row opens a child here.
@@ -588,19 +599,26 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
         <p className="g2-about-remedy"><b>When something does not fit:</b> {PRINCIPLE.remedy}</p>
       </section>}
 
-      {/* Summary. On a phone one line; tap it to read the question. */}
+      {/* Phone portrait keeps level navigation in the summary; tap outside it for more. */}
       <section className={`g2-corner g2-tl${f.summary.compact ? ' compact' : ''}${open ? ' open' : ''}`} aria-label="Summary"
         style={{ left: f.summary.x, top: f.summary.y, width: f.summary.w, minHeight: f.summary.h }}
         onClick={f.summary.compact ? () => setOpen(o => !o) : undefined}>
         <div className="g2-kicker">{KIND[place.kind]}{!isWired(place) && <span className="g2-chip">not wired</span>}{f.summary.compact && <span className="g2-more">{open ? '▴' : '▾'}</span>}</div>
         {notice && <p className="g2-hint g2-warn" role="status">{notice}</p>}
-        <h1>{place.label}</h1>
+        {portraitPhone && <nav className="g2-phone-trail" aria-label="Levels" onClick={e => e.stopPropagation()}>
+          {levelRows.filter(r => r.to).map((r, i) => <span key={r.name}>
+            {i > 0 && <span aria-hidden>›</span>}
+            <button aria-current={i === depth ? 'location' : undefined} title={`${r.name}: ${r.label}`}
+              onClick={() => { setSelected(null); if (r.to) go(r.to) }}>{r.name === 'City' ? 'City' : r.label}</button>
+          </span>)}
+        </nav>}
+        {(!portraitPhone || open) && <h1>{place.label}</h1>}
         {(!f.summary.compact || open) && <p>{place.question}</p>}
-        <dl>
+        {(!portraitPhone || open) && <dl>
           <div><dt>Inside</dt><dd className={place.inside ? 'g2-unknown' : ''}>{insideCount(place)}</dd></div>
           {sheets > 1 && <div><dt>Sheets</dt><dd>{sheet + 1} of {sheets}</dd></div>}
           <div><dt>Readings</dt><dd className={place.state === 'online' || (!place.state && isWired(place)) ? '' : 'g2-unknown'}>{place.meter ? meterText(place.meter) : place.state ?? (isWired(place) ? 'read inside' : 'not wired')}</dd></div>
-        </dl>
+        </dl>}
         {/* On a phone the tools live here (the top bar has no room); elsewhere they sit beside the search. */}
         {f.search.mode === 'icon' && (!f.summary.compact || open || arranging) && <div className="g2-actions" onClick={e => e.stopPropagation()}>{tools}</div>}
         {arranging && f.search.mode === 'icon' && <p className={`g2-hint${refusal ? ' g2-refusal' : ''}`}>{refusal ?? TOOL_HINT[tool]}</p>}
@@ -609,13 +627,17 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
       </section>
 
       {/* The minimap: where you came from, shrunk. Tapping it goes back up. */}
-      {(parent || zoomed) && (
+      {portraitPhone && <button className="g2-corner g2-searchicon g2-mapicon"
+        style={{ left: f.search.x + f.search.w + 8, top: f.search.y, width: f.search.w, height: f.search.h }}
+        aria-label="Toggle minimap" aria-expanded={miniOpen} aria-controls="g2-minimap"
+        onClick={() => setMiniOpen(o => !o)}>◎</button>}
+      {miniVisible && (parent || zoomed || portraitPhone) && (
         zoomed
-          ? <button className="g2-corner g2-tr" style={at(f.mini)} onClick={() => scene.current?.fitAll()} aria-label={`Back to the whole of ${place.label}`}>
+          ? <button id="g2-minimap" className="g2-corner g2-tr" style={at(f.mini)} onClick={() => { scene.current?.fitAll(); setMiniOpen(false) }} aria-label={`Back to the whole of ${place.label}`}>
               <span style={{ height: f.miniTitle, lineHeight: `${f.miniTitle}px` }}>◎ {place.label}</span>
             </button>
-          : <button className="g2-corner g2-tr" style={at(f.mini)} onClick={() => go(path.slice(0, -1))} aria-label={`Back to ${parent!.label}`}>
-              <span style={{ height: f.miniTitle, lineHeight: `${f.miniTitle}px` }}>↑ {parent!.label}</span>
+          : <button id="g2-minimap" className="g2-corner g2-tr" style={at(f.mini)} onClick={() => { if (parent) go(path.slice(0, -1)); setMiniOpen(false) }} aria-label={parent ? `Back to ${parent.label}` : 'Close minimap'}>
+              <span style={{ height: f.miniTitle, lineHeight: `${f.miniTitle}px` }}>{parent ? `↑ ${parent.label}` : `◎ ${place.label}`}</span>
             </button>
       )}
 
@@ -636,7 +658,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
         </aside>
       )}
 
-      <nav className="g2-corner g2-levels" aria-label="Levels" style={at(f.levels)}>
+      {!portraitPhone && <nav className="g2-corner g2-levels" aria-label="Levels" style={at(f.levels)}>
         {levelRows.map((r, i) => (
           <div key={r.name} className={`g2-lv-row${i === depth ? ' on' : ''}`} style={{ height: f.levels.row }}>
             <button disabled={!r.to || i === depth}
@@ -653,7 +675,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
             ) })()}
           </div>
         ))}
-      </nav>
+      </nav>}
 
       {shownTree && (
         <section className="g2-corner g2-treebox" aria-label="Tech tree"
@@ -734,7 +756,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
         <aside className="g2-rail drawer" aria-label="Tables and charts"
           style={{ left: f.rail.x, bottom: size.h - (f.rail.y + f.rail.h), width: f.rail.w, height: f.rail.h }}>
           <button className="g2-grip-btn" onClick={() => { setDrawerOpen(false); setSelected(null) }} aria-label="Close tables and charts"><span /></button>
-          {panels.filter(p => p.id.startsWith('picked-') || !panelPrefs.folded[p.id]).map(p => card(p, false))}
+          {drawerPanels.filter(p => p.id.startsWith('picked-') || !panelPrefs.folded[p.id]).map(p => card(p, false))}
           {panels.some(p => !p.id.startsWith('picked-') && panelPrefs.folded[p.id]) && (
             <div className="g2-tabs" role="group" aria-label="Folded panels">
               {panels.filter(p => !p.id.startsWith('picked-') && panelPrefs.folded[p.id]).map(p => (

@@ -42,7 +42,8 @@ export type Frame = {
   miniTitle: number
   /**
    * The levels (ISSUE-9: three levels, town, district, building, and a control of their
-   * own to move between them, not mixed into the district menu): three rows under the minimap.
+   * own to move between them, not mixed into the district menu): three rows under the minimap,
+   * replaced by the summary's trail on a portrait phone.
    */
   levels: Rect & { row: number }
   /** The menu along the bottom: the Console's functions, a second way in beside the levels (ISSUE-9). */
@@ -86,11 +87,12 @@ const MINI: Record<Device, { w: number; h: number }> = {
   phone: { w: 132, h: 92 },
 }
 
-export function frameOf(width: number, height: number, safe: Insets = NO_INSETS): Frame {
+export function frameOf(width: number, height: number, safe: Insets = NO_INSETS, drawerOpen = false): Frame {
   const device = deviceOf(width, height)
   const landscape = width > height
   const phone = device === 'phone'
   const flat = phone && landscape
+  const portraitPhone = phone && !landscape
   const m = phone ? 10 : 14
   const gap = 8
   const tap = device === 'desktop' ? 28 : 44
@@ -101,16 +103,18 @@ export function frameOf(width: number, height: number, safe: Insets = NO_INSETS)
   const menu = { x: phone ? L : Math.round((width - menuW) / 2), y: B - menuH, w: menuW, h: menuH }
 
   const mm = flat ? { w: 120, h: 80 } : MINI[device]
-  const mini = { x: R - mm.w, y: T, w: mm.w, h: mm.h }
+  const mini = { x: R - mm.w, y: portraitPhone ? T + tap * 2 + gap * 3 : T, w: mm.w, h: mm.h }
   const miniTitle = flat ? 20 : 22
   const levelRow = device === 'desktop' ? 30 : flat ? 36 : 40
   const levels = { x: mini.x, y: mini.y + mini.h + gap, w: mini.w, h: levelRow * 3, row: levelRow }
 
-  const alerts = { x: levels.x, y: levels.y + levels.h + gap, w: levels.w, h: levelRow, badge: false }
+  const alerts = portraitPhone
+    ? { x: R - tap, y: T + tap + gap, w: tap, h: tap, badge: true }
+    : { x: levels.x, y: levels.y + levels.h + gap, w: levels.w, h: levelRow, badge: false }
 
   // Search: a bar at the top centre between the summary and the minimap; on a phone a round button.
   const searchIcon = phone
-  const iconSearch = { x: mini.x - gap - tap, y: T, w: tap, h: tap }
+  const iconSearch = { x: portraitPhone ? R - tap * 2 - gap : mini.x - gap - tap, y: T, w: tap, h: tap }
 
   const compact = phone
   // Room for the search: as a button beside the minimap when the bar would not fit (decided below, from the same numbers).
@@ -119,7 +123,7 @@ export function frameOf(width: number, height: number, safe: Insets = NO_INSETS)
   const summary = {
     x: L, y: T,
     w: Math.max(120, Math.min(device === 'desktop' ? 320 : 300, summaryRight - L)),
-    h: compact ? (flat ? 52 : 60) : device === 'desktop' ? 136 : 124,
+    h: compact ? (flat ? 52 : 84) : device === 'desktop' ? 136 : 124,
     compact,
   }
 
@@ -142,16 +146,23 @@ export function frameOf(width: number, height: number, safe: Insets = NO_INSETS)
         return { left: { x: L, y: bottom - lh, w: dockW, h: lh }, right: { x: R - dockW, y: bottom - rh, w: dockW, h: rh } }
       })()
     : null
+  // Reserve the phone's header before sizing its drawer, even on a very short screen.
+  const top = portraitPhone ? Math.max(summary.y + summary.h, alerts.y + alerts.h) + gap
+    : phone || (device === 'tablet' && !landscape) ? summary.y + summary.h + gap : docks ? search.y + search.h + gap : T
   const rail = docks
     ? { ...docks.right, mode: 'dock' as const }
-    : (() => { const h = Math.round((bottomRow - gap - T) * (flat ? 0.75 : phone ? 0.55 : 0.45)); return { x: L, y: bottomRow - gap - h, w: R - L, h, mode: 'drawer' as const } })()
+    : (() => {
+        const desired = Math.round((bottomRow - gap - T) * (flat ? 0.75 : phone ? 0.55 : 0.45))
+        // Keep one pixel of scene plus its gap above the drawer; its contents scroll inside.
+        const h = portraitPhone ? Math.max(0, Math.min(desired, bottomRow - gap - top - gap - 1)) : desired
+        return { x: L, y: bottomRow - gap - h, w: R - L, h, mode: 'drawer' as const }
+      })()
   const peek = docks ? null : { x: L, y: bottomRow - gap - peekH, w: R - L, h: peekH }
 
   // The map: on a phone and a tablet in portrait it starts below the summary; elsewhere the corners float over its edges.
-  // It ends above the drawer's handle; the docks sit in the corners the diamond leaves empty.
-  const top = phone || (device === 'tablet' && !landscape) ? summary.y + summary.h + gap : docks ? search.y + search.h + gap : T
-  const bottom = peek ? peek.y - gap : bottomRow - gap
-  const world = { x: safe.left, y: top, w: width - safe.right - safe.left, h: Math.max(80, bottom - top) }
+  // It ends above the drawer's handle (or its open top on a portrait phone); docks occupy the diamond's empty corners.
+  const bottom = portraitPhone && drawerOpen ? rail.y - gap : peek ? peek.y - gap : bottomRow - gap
+  const world = { x: safe.left, y: top, w: width - safe.right - safe.left, h: portraitPhone ? bottom - top : Math.max(80, bottom - top) }
 
   // A card opened large: centred, most of the screen on a computer, all of it on a phone.
   const fw = phone ? R - L : Math.min(920, R - L - 80), fh = phone ? bottomRow - gap - T : Math.min(660, bottomRow - gap - T - 40)
@@ -180,7 +191,7 @@ export function swapRects(f: Frame, side: 'left' | 'right'): { map: Rect; panel:
   const mh = Math.round(f.world.h * 0.4)
   // A rectangle beside the right column (levels, alerts under the minimap) stops short of it; below it runs full width.
   const colBottom = f.alerts.y + f.alerts.h
-  const clear = (r: Rect): Rect => r.y < colBottom + gap && r.y + r.h > f.levels.y ? { ...r, w: Math.min(r.w, f.levels.x - gap - r.x) } : r
+  const clear = (r: Rect): Rect => !(f.device === 'phone' && !f.landscape) && r.y < colBottom + gap && r.y + r.h > f.levels.y ? { ...r, w: Math.min(r.w, f.levels.x - gap - r.x) } : r
   const map = clear({ x, y: f.world.y, w, h: mh })
   return { map, panel: clear({ x, y: map.y + mh + gap, w, h: f.world.y + f.world.h - (map.y + mh + gap) }) }
 }
