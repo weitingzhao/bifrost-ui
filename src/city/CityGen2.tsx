@@ -679,7 +679,9 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
 
       {shownTree && (
         <section className="g2-corner g2-treebox" aria-label="Tech tree"
-          style={f.device === 'phone'
+          style={portraitPhone
+            ? { left: f.summary.x, right: size.w - (f.mini.x + f.mini.w), top: f.world.y, maxHeight: f.menu.y - f.world.y - 8 }
+            : f.device === 'phone'
             ? { left: f.summary.x, right: size.w - (f.levels.x + f.levels.w), top: f.levels.y + f.levels.h + 8, maxHeight: f.menu.y - (f.levels.y + f.levels.h) - 16 }
             : { right: size.w - (f.levels.x + f.levels.w), top: f.levels.y + f.levels.h + 8, maxWidth: f.levels.x + f.levels.w - f.summary.x, maxHeight: f.menu.y - (f.levels.y + f.levels.h) - 16 }}>
           <header>

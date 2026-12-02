@@ -43,7 +43,7 @@ export type Frame = {
   /**
    * The levels (ISSUE-9: three levels, town, district, building, and a control of their
    * own to move between them, not mixed into the district menu): three rows under the minimap,
-   * replaced by the summary's trail on a portrait phone.
+   * replaced by the summary's trail on a portrait phone, where this rectangle has zero area.
    */
   levels: Rect & { row: number }
   /** The menu along the bottom: the Console's functions, a second way in beside the levels (ISSUE-9). */
@@ -126,6 +126,8 @@ export function frameOf(width: number, height: number, safe: Insets = NO_INSETS,
     h: compact ? (flat ? 52 : 84) : device === 'desktop' ? 136 : 124,
     compact,
   }
+  // The portrait phone's levels live inside the summary, so no separate card reserves scene space.
+  if (portraitPhone) Object.assign(levels, { x: summary.x, y: summary.y + summary.h, w: 0, h: 0 })
 
   const barL = summary.x + summary.w + gap * 2, barR = mini.x - gap * 2
   const barW = Math.min(480, barR - barL)
