@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { memberHue, workstation } from './cityArt'
 import { spriteUrl } from '../city/sprites'
 import { lastAt, type CommunicationSnapshot, type Exchange } from './model'
+import { shortName } from './names'
 type Props={snapshot:CommunicationSnapshot; selected?:Exchange; pending?:Exchange; focusedMember:string; historical:boolean; onMember:(id:string)=>void; onSelect:(id:string)=>void}
 /** A local collaboration lens, using City's existing drawing kit, never a simulated workflow. */
 // A letter always shows both parties and the line between them: the selected
@@ -12,7 +13,7 @@ export function CollaborationScene({snapshot,selected,pending,focusedMember,hist
  const letter=selected??pending
  const pair=letter?[letter.from||UNKNOWN_FROM,letter.to||UNKNOWN_TO]:[]
  const ids=[...new Set([...pair,focusedMember].filter((id):id is string=>Boolean(id)))].slice(0,3)
- const members=ids.flatMap(id=>{if(id===UNKNOWN_FROM||id===UNKNOWN_TO)return [{id,label:id===UNKNOWN_FROM?'Unknown sender':'Unknown recipient',memberships:[]}];const m=snapshot.members.find(m=>m.id===id);return m?[m]:[{id,label:id,memberships:[]}]})
+ const members=ids.flatMap(id=>{if(id===UNKNOWN_FROM||id===UNKNOWN_TO)return [{id,label:id===UNKNOWN_FROM?'Unknown sender':'Unknown recipient',memberships:[]}];const m=snapshot.members.find(m=>m.id===id);return m?[m]:[{id,label:shortName(id),memberships:[]}]})
  const seen=useRef(new Set<string>()),initialized=useRef(false)
  const [pulse,setPulse]=useState('')
  useEffect(()=>{const keys=new Set(snapshot.exchanges.map(x=>x.channel+x.id+lastAt(x)));const key=selected?selected.channel+selected.id+lastAt(selected):'';if(initialized.current&&key&&!seen.current.has(key)&&!historical)setPulse(key);seen.current=keys;initialized.current=true},[snapshot.exchanges,selected,historical])

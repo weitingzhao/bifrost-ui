@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { STAGE_LABEL, type CommunicationSnapshot, type Stage } from './model'
+import { shortName } from './names'
 export type HistoryControl = { loadOlder: () => void; loading: boolean; hasOlder: boolean; error?: string; note?: string }
 type Props = { snapshot: CommunicationSnapshot; channel: 'message'|'event'; member: string; through: string; onThrough: (at: string) => void; selected: string; onSelect: (id: string) => void; history?: HistoryControl }
 /** The clock selects recorded evidence. Playback never simulates missing transitions. */
@@ -9,7 +10,7 @@ export function CommunicationTimeline({snapshot,channel,member,through,onThrough
   const times=[...new Set(rows.map(r=>r.time))]
   const start=times[0]??0, end=times.at(-1)??0, current=through?Date.parse(through):end
   const position=times.filter(t=>t<=current).length-1
-  const label=(id?:string,role:'sender'|'recipient'='sender')=>snapshot.members.find(m=>m.id===id)?.label??id??'Unknown '+role
+  const label=(id?:string,role:'sender'|'recipient'='sender')=>snapshot.members.find(m=>m.id===id)?.label??(id?shortName(id):'Unknown '+role)
   const date=(t:number)=>new Date(t).toLocaleString()
   const seek=(t:number)=>{setPlaying(false);onThrough(new Date(t).toISOString())}
   useEffect(()=>{if(!playing)return;const next=times.find(t=>t>current);if(next===undefined){setPlaying(false);return}const timer=setTimeout(()=>onThrough(new Date(next).toISOString()),1000);return()=>clearTimeout(timer)},[playing,current,times,onThrough])

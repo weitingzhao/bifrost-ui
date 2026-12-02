@@ -116,3 +116,7 @@ A member the roster does not know says "Not known: not in the seat roster"; a ro
 ## A requested letter out of reach (0.84.3)
 
 When the letter a link asks for is not loaded at all (older than the history loaded, or outside the kept history), the request stands: `data-selection-state` stays `missing`, nothing is resolved in its place and `onSelected` is not called. The world is not left an empty grid: it draws the latest letter in scope, and the caption line says "Showing the latest meanwhile: A → B". A letter that is loaded but after the time looked at, or hidden by the filter, keeps drawing itself as before.
+
+## Short names for sessions nobody named (0.84.4)
+
+A member whose label is its raw id (a session not in the seat roster) shows a short name everywhere Agents names it: `thread:local_ff908947-…` and `thread:ff908947-…` become "Session ff908947", `seat:x` becomes "x"; any other id stays as it is. `shortName` (exported from `@bifrost/ui/communication`) is the one rule; the Console's crumbs use it too. The full id stays on the member and shows under its name in the member panel. A party the member list leaves out still gets a panel (short name, no memberships) instead of an empty one.
