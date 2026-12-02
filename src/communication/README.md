@@ -136,3 +136,7 @@ At 650px and below the directory is not drawn as a strip. One button in the scop
 ## Stations differ by what is recorded of each member (0.84.8)
 
 Each station card says, from what the sources record and nothing else: the member's domain with its City glyph (`glyphOf`), its role and tool, and how recently the member itself did something: "Seen 12 min ago", or "Quiet · last seen 5 h ago", or "Nothing of its own recorded". Recency counts only the member's own records up to the time looked at: its activity and work reports, letters it sent, ACKs it gave; never letters sent to it. A station with nothing of its own in the last 3 hours (`QUIET_AFTER_MS`) is drawn dim and its dot is hollow; the legend says so. Colour still identifies the member, never status. "Unresolved role" and "Current work not reported" are no longer printed: a line with nothing to say is left out.
+
+## Times on the operator's clock (0.84.11)
+
+Every time Agents shows (timeline cards and range, last read, the member panel's evidence and dossier, a letter's stage times, replies, issues, coverage) reads in America/Chicago in one format, `chicagoTime` in `names.ts`: "Nov 22, 4:42 PM CST", with seconds where two stages of one letter can share a minute. An unreadable time is shown as it came. The scene's legend is one short line ("Solid: delivered · Dashed: not observed · Color = member · Dim = quiet 3 h"); its full wording is in its title.

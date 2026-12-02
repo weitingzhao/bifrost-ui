@@ -11,3 +11,13 @@ export function shortName(id: string): string {
 
 /** The tool a session runs in, as people call it (the roster's harness word otherwise; a person has none). */
 export const toolName = (t?: string) => t === 'claude' ? 'Claude Code' : t === 'codex' ? 'Codex' : t === 'human' ? 'None (a person)' : t || ''
+
+/**
+ * A time as the operator's clock reads it: America/Chicago, one format everywhere in Agents ("Nov 22, 4:42 PM CST";
+ * with seconds where two stages can share a minute). An unreadable time is shown as it came.
+ */
+export function chicagoTime(at: string | number, opts: { seconds?: boolean } = {}): string {
+  const t = new Date(at)
+  if (Number.isNaN(t.getTime())) return String(at)
+  return t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', ...(opts.seconds ? { second: '2-digit' } : {}), timeZoneName: 'short' })
+}

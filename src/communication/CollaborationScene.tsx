@@ -46,6 +46,6 @@ export function CollaborationScene({snapshot,selected,pending,focusedMember,hist
   {selected?<button className="agent-scene-exchange" onClick={()=>onSelect(selected.channel+':'+selected.id)}><strong>{selected.issue?'! '+selected.issue.label:selected.summary??selected.label}</strong><span>Inspect communication →</span></button>
    :pending&&<div className="agent-scene-exchange is-pending"><strong>{pending.summary??pending.label??'letter'}</strong><span>Not at this time yet</span></div>}
   {!members.length&&<p className="agent-scene-empty">Select a member to explore their work and collaborations.</p>}
-  <p className="agent-scene-legend">Solid path: {selected?.channel==='event'?'consumer receipt':'inbox evidence'} · Dashed: delivery not observed · Color identifies a member, not status · A dim room: nothing of its own recorded in the last 3 h</p>
+  <p className="agent-scene-legend" title={'Solid path: '+(selected?.channel==='event'?'consumer receipt':'inbox evidence')+'. Dashed: delivery not observed. Color identifies a member, never status. A dim room: nothing of its own recorded in the last 3 h.'}>Solid: {selected?.channel==='event'?'receipt':'delivered'} · Dashed: not observed · Color = member · Dim = quiet 3 h</p>
  </section>
 }

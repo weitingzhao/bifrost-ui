@@ -167,3 +167,5 @@
 .agent-station-seen.is-recent::before{background:currentColor}
 .agent-station-seen.is-recent{color:var(--foreground)!important}
 .agent-city-station.is-quiet>img{filter:grayscale(.75) brightness(.8);opacity:.85}
+/* The legend is one short line; its full wording is in its title. */
+.agent-scene-legend{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
