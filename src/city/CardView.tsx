@@ -15,6 +15,11 @@ function WordView({ w }: { w: Word }) {
 
 const isLines = (c: Cell): c is { lines: Word[]; more?: number; empty?: string } => typeof c === 'object' && 'lines' in c
 const cellTone = (c: Cell) => (typeof c === 'object' && !isLines(c) ? c.tone : undefined)
+const wordText = (w: Word) => (typeof w === 'object' ? `${w.text}` : `${w}`)
+/** A cell holding a long unbroken run (a route, a package path) may break anywhere; a short word never breaks inside. */
+const LONG_RUN = /\S{18,}/
+const isLong = (c: Cell) => (isLines(c) ? c.lines.some(w => LONG_RUN.test(wordText(w))) : LONG_RUN.test(wordText(c)))
+const cx = (...names: (string | undefined | false)[]) => names.filter(Boolean).join(' ') || undefined
 
 function CellView({ c }: { c: Cell }) {
   if (!isLines(c)) return <WordView w={c} />
@@ -33,8 +38,8 @@ function BlockView({ b, open }: { b: Block; open?: (id: string) => void }) {
   if (b.kind === 'facts') return <table className="g2-table">
     <tbody>{b.rows.map(r => <tr key={r.label}>
       <th>{r.label}</th>
-      <td className={toneClass(r.tone ?? cellTone(r.value))}><CellView c={r.value} /></td>
-      {r.note !== undefined && <td className="g2-unknown"><CellView c={r.note} /></td>}
+      <td className={cx(toneClass(r.tone ?? cellTone(r.value)), isLong(r.value) && 'g2-long')}><CellView c={r.value} /></td>
+      {r.note !== undefined && <td className={cx('g2-unknown', isLong(r.note) && 'g2-long')}><CellView c={r.note} /></td>}
     </tr>)}</tbody>
   </table>
   const nums = (b.head ?? []).map(h => !!h.num)
@@ -44,8 +49,8 @@ function BlockView({ b, open }: { b: Block; open?: (id: string) => void }) {
       {b.rows.length === 0 && <tr><td className="g2-unknown" colSpan={Math.max(1, b.head?.length ?? 1)}>{b.empty ?? 'Nothing'}</td></tr>}
       {b.rows.map(r => <tr key={r.key} className={[r.ghost ? 'g2-ghost-row' : '', b.selected !== undefined && b.selected === r.key ? 'g2-selected' : ''].filter(Boolean).join(' ') || undefined} title={r.title} aria-selected={b.selected !== undefined ? b.selected === r.key : undefined}>
         {r.cells.map((c, i) => {
-          const cls = [nums[i] ? 'num' : '', toneClass(cellTone(c) ?? (i === 0 ? r.tone : undefined))].filter(Boolean).join(' ') || undefined
-          return <td key={i} className={cls} data-label={i > 0 ? b.head?.[i]?.label : undefined}>
+          const cls = cx(nums[i] && 'num', toneClass(cellTone(c) ?? (i === 0 ? r.tone : undefined)), isLong(c) && 'g2-long')
+          return <td key={i} className={cls}>
             {i === 0 && r.open && open ? <button className="g2-link" onClick={() => open(r.open!)} aria-pressed={b.selected !== undefined ? b.selected === r.key : undefined}><CellView c={c} /></button>
               : i === 0 && !r.open && r.href && isInApp(r.href) ? <a className="g2-link" href={r.href}><CellView c={c} /></a>
               : <CellView c={c} />}
