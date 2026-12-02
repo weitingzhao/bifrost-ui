@@ -22,6 +22,8 @@ type Props = {
   framed?: boolean;
   /** Which world glyph stands for a domain (the host's one table, e.g. DOMAIN_GLYPH); a department with no domain or no glyph is marked unknown. */
   glyphOf?: (domain: string) => string | undefined;
+  /** The City landmark each domain stands as (a TOWN_LANDMARKS key); a member's room shows it. */
+  landmarkOf?: (domain: string) => string | undefined;
   onSelected?: (id: string) => void; controls?: ReactNode; notice?: string; history?: HistoryControl;
 }
 /** The earliest recorded time of an exchange: when it first shows up on the clock. */
@@ -33,7 +35,7 @@ const notKnown=(m:{memberships:readonly unknown[]})=>m.memberships.length?'Not k
 const lastAckBy=(exchanges:readonly Exchange[],id:string)=>exchanges.filter(x=>x.to===id).flatMap(x=>x.stages.acknowledged??[]).map(e=>e.at).filter(at=>Number.isFinite(Date.parse(at))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]
 const clock=(at:string)=>chicagoTime(at)
 /** Peer observation mode: the world is the screen; records are opened on demand. */
-export function AgentWorld({snapshot: given, cityHref, consoleHref, selectedId, onSelected, controls, notice, history, through: controlledThrough, onThrough, scope: controlledScope, onScopeChange, onProjection, framed, glyphOf}: Props) {
+export function AgentWorld({snapshot: given, cityHref, consoleHref, selectedId, onSelected, controls, notice, history, through: controlledThrough, onThrough, scope: controlledScope, onScopeChange, onProjection, framed, glyphOf, landmarkOf}: Props) {
   // A member nobody named shows a short name (Session ff908947), never its raw id; the id stays in its panel.
   const snapshot=useMemo(()=>({...given,members:given.members.map(m=>m.label===m.id?{...m,label:shortName(m.id)}:m)}),[given])
   const [selected,setSelected]=useState(selectedId ?? '')
@@ -81,7 +83,7 @@ export function AgentWorld({snapshot: given, cityHref, consoleHref, selectedId, 
   // Unknown says why: a seat with no domain in the roster, or a domain with no glyph chosen yet.
   const mark=(domain?:string|null)=>{if(!glyphOf)return null;const g=domain?glyphOf(domain):undefined;return g?<span className="agent-domain-glyph"><Glyph name={g} size={14} title={domain+' domain'}/></span>:<span className="agent-domain-glyph is-unknown" title={domain?'No glyph is chosen for the '+domain+' domain yet':'The seat roster places this seat in no domain'}>{domain?'no glyph':'no domain'}</span>}
   return <main className={'agent-world'+(framed?' is-framed':'')} style={worldVars()} aria-label="Agents observation mode" data-requested-exchange={selected||undefined} data-resolved-exchange={picked?picked.channel+':'+picked.id:undefined} data-selection-state={selected&&!picked?'missing':picked?'resolved':'empty'}>
-    <div className="agent-world-space"><CollaborationScene snapshot={scene} selected={picked??standIn} pending={pending} focusedMember={member} historical={Boolean(through)} asOf={through||snapshot.coverage.updatedAt} glyphOf={glyphOf} onSelect={choose} onMember={focus}/></div>
+    <div className="agent-world-space"><CollaborationScene snapshot={scene} selected={picked??standIn} pending={pending} focusedMember={member} historical={Boolean(through)} asOf={through||snapshot.coverage.updatedAt} glyphOf={glyphOf} landmarkOf={landmarkOf} onSelect={choose} onMember={focus}/></div>
     <header className="agent-world-top"><div className="agent-world-title">{!framed&&<span>BIFROST / AGENTS</span>}<strong>Who is working with whom?</strong></div>{!framed&&<nav aria-label="Observation mode"><span aria-current="page">Agents</span><a href={cityHref}>City</a><a href={consoleHref}>Console</a></nav>}</header>
     <section className="agent-world-observer" aria-label="Observation scope">
       <button className={'agent-coverage '+(snapshot.coverage.state==='error'?'is-error':'')} onClick={()=>setPanel('coverage')}>{notice??(snapshot.coverage.state==='ready'?'Recorded observations':snapshot.coverage.state==='error'?'Unknown · the ledger read failed':'Reading evidence…')}</button>

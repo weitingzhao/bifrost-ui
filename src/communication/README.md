@@ -140,3 +140,7 @@ Each station card says, from what the sources record and nothing else: the membe
 ## Times on the operator's clock (0.84.11)
 
 Every time Agents shows (timeline cards and range, last read, the member panel's evidence and dossier, a letter's stage times, replies, issues, coverage) reads in America/Chicago in one format, `chicagoTime` in `names.ts`: "Nov 22, 4:42 PM CST", with seconds where two stages of one letter can share a minute. An unreadable time is shown as it came. The scene's legend is one short line ("Solid: delivered · Dashed: not observed · Color = member · Dim = quiet 3 h"); its full wording is in its title.
+
+## A room shows its domain's City landmark
+
+`AgentWorld` takes `landmarkOf(domain)`, which returns a `TOWN_LANDMARKS` key. A member's room then shows that City landmark, small on its back corner, so a domain wears the same picture in City and in Agents. Nothing new is drawn. The host decides which landmark each domain gets; the Console reads it from the ownership table's `facilities` plus a short sharing table, which keeps it to eight styles. measuring-office and payload-hangar are drawn larger (`is-large`) because their detail is lost at the usual size. A member with no domain keeps the plain room. A quiet room dims its landmark too. Colours are unchanged: the landmark is the engine's own sprite.

@@ -169,3 +169,10 @@
 .agent-city-station.is-quiet>img{filter:grayscale(.75) brightness(.8);opacity:.85}
 /* The legend is one short line; its full wording is in its title. */
 .agent-scene-legend{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* A member's room shows the City landmark its domain stands as, small on the back corner (one picture per domain in
+   City and Agents); two landmarks whose detail is lost at that size are drawn larger. A quiet room dims it too. */
+.agent-room-landmark{position:absolute;top:0;right:2%;width:34%;pointer-events:none}
+.agent-room-landmark.is-large{width:44%;top:-6%}
+.agent-room-landmark>img{display:block;width:100%;height:auto}
+.agent-city-station.is-quiet .agent-room-landmark{filter:grayscale(.75) brightness(.8);opacity:.85}
+:root[data-ops-theme="dark"] .agent-room-landmark>img{filter:brightness(.74) saturate(.8)}
