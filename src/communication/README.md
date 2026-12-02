@@ -120,3 +120,7 @@ When the letter a link asks for is not loaded at all (older than the history loa
 ## Short names for sessions nobody named (0.84.4)
 
 A member whose label is its raw id (a session not in the seat roster) shows a short name everywhere Agents names it: `thread:local_ff908947-…` and `thread:ff908947-…` become "Session ff908947", `seat:x` becomes "x"; any other id stays as it is. `shortName` (exported from `@bifrost/ui/communication`) is the one rule; the Console's crumbs use it too. The full id stays on the member and shows under its name in the member panel. A party the member list leaves out still gets a panel (short name, no memberships) instead of an empty one.
+
+## One timeline card per letter (0.84.5)
+
+The timeline shows each letter once: one card with its parties, its line, and the stages seen by the time looked at, in stage order (`Sent · Inbox delivery · ACK · Completed`), the latest in ink and the earlier ones muted (`.agent-time-stages`, `b.is-latest`). The card sits at the time of its latest stage seen; choosing it moves there. The 40 cards are the latest 40 letters, not the latest 40 stage events.
