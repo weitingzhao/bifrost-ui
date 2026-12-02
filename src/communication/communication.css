@@ -182,3 +182,6 @@
 /* With a letter summary the caption is one line taller than the space above the scene; the line note gives way
    (its text stays on the sender → recipient button's title) so the caption ends above the scene. */
 .agent-world-caption:has(.agent-letter-summary) .agent-line-note{display:none}
+/* The caption's summary is one line on every screen, as on the phone: a two-line summary ran the caption into the scene
+   (PROD 12-02, 1280 with the drawer open). The whole text is on its title and in the letter's panel. */
+.agent-letter-summary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
