@@ -727,14 +727,70 @@ export class PlaceScene extends Phaser.Scene {
     return { ...world, vw: this.scale.width, vh: this.scale.height }
   }
 
-  /** Phone portrait fits the whole ground; other full-screen layouts retain the touch-size floor. */
-  private fit() {
+  /** The original fit, before keeping the children's silhouettes clear of the docks. */
+  private baseFit() {
     const a = this.area()
     const fits = Math.min(a.w / this.content.w, a.h / this.content.h)
     if (this.layout.device === 'phone' && !this.layout.landscape) return Math.min(fits, 1.6)
     if (this.stage) return Phaser.Math.Clamp(fits, 0.05, 1.6)
     const touchable = this.layout.tap / ((2 - 2 * INSET) * CW)
     return Phaser.Math.Clamp(Math.max(fits, touchable), 0.25, 1.6)
+  }
+
+  /** Child bounds in world pixels: the full footprint up to the roof, including any larger sprite. */
+  private dockBoxes() {
+    const children = new Map(this.shown?.place.children.map(p => [p.id, p]))
+    const P = projOf(this.geo)
+    return this.drawn.flatMap(({ id, r, parts }) => {
+      const child = children.get(id)
+      if (!child) return []
+      const points = [...quadOf(P, r), ...quadOf(P, r, heightOf(child, Math.min(r.w, r.h)))]
+      // Local image bounds exclude the main container's temporary zoom-through transform.
+      for (const part of parts) if (part instanceof Phaser.GameObjects.Image) {
+        const x = part.x - part.displayOriginX * part.scaleX, y = part.y - part.displayOriginY * part.scaleY
+        points.push(new Phaser.Math.Vector2(x, y), new Phaser.Math.Vector2(x + part.displayWidth, y + part.displayHeight))
+      }
+      const xs = points.map(p => p.x), ys = points.map(p => p.y)
+      return [{ id, x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }]
+    })
+  }
+
+  /** Intersect the horizontal shifts allowed by every vertically overlapping child and dock. */
+  private dockShift(z: number, boxes: ReturnType<PlaceScene['dockBoxes']>) {
+    const a = this.area(), c = this.contentCentre(), docks = this.layout.docks!
+    const mx = a.x + a.w / 2, my = a.y + a.h / 2
+    // Keep the fitted ground on screen; preserve the original overhang if the touch floor already clips it.
+    const min = Math.min(0, (this.content.w * z - a.w) / 2), max = Math.max(0, (a.w - this.content.w * z) / 2)
+    let lo = min, hi = max
+    const projected = boxes.map(b => ({ ...b, x: mx + (b.x - c.x) * z, y: my + (b.y - c.y) * z, w: b.w * z, h: b.h * z }))
+    const blockedAt = (dx: number) => projected.filter(b => [docks.left, docks.right].some(d => b.x + dx < d.x + d.w && b.x + dx + b.w > d.x && b.y < d.y + d.h && b.y + b.h > d.y))
+    if (!blockedAt(0).length) return { dx: 0, blocked: [] }
+    for (const b of projected) {
+      if (b.y < docks.left.y + docks.left.h && b.y + b.h > docks.left.y) lo = Math.max(lo, docks.left.x + docks.left.w + 1 - b.x)
+      if (b.y < docks.right.y + docks.right.h && b.y + b.h > docks.right.y) hi = Math.min(hi, docks.right.x - 1 - b.x - b.w)
+    }
+    const dx = lo <= hi ? Phaser.Math.Clamp(0, lo, hi) : Phaser.Math.Clamp((lo + hi) / 2, min, max)
+    return { dx, blocked: blockedAt(dx) }
+  }
+
+  private dockFitCache?: { content: Rect; layout: Frame; drawn: PlaceScene['drawn']; base: number; z: number; boxes: ReturnType<PlaceScene['dockBoxes']> }
+
+  /** Try a sideways shift first, then reduce the original fit by at most 30% (2026-12-02 dock overlap). */
+  private fit() {
+    const base = this.baseFit()
+    if (this.stage || !this.layout.docks) return base
+    const cached = this.dockFitCache
+    if (cached && cached.content === this.content && cached.layout === this.layout && cached.drawn === this.drawn && cached.base === base) return cached.z
+    const boxes = this.dockBoxes()
+    let z = base, result = this.dockShift(z, boxes)
+    // Bounded work on a new frame only; zoomedIn() also asks for the fit on every animation frame.
+    for (let step = 1; result.blocked.length && step <= 60; step++) {
+      z = base * (1 - step * 0.005)
+      result = this.dockShift(z, boxes)
+    }
+    if (result.blocked.length) console.debug('[City] Dock overlap at minimum fit', { place: this.shown?.place.id, zoom: z, buildings: result.blocked.map(b => b.id) })
+    this.dockFitCache = { content: this.content, layout: this.layout, drawn: this.drawn, base, z, boxes }
+    return z
   }
 
   /** Never smaller than the fitted page (the stage stays whole); up to three times closer to read details. */
@@ -756,7 +812,8 @@ export class PlaceScene extends Phaser.Scene {
   private aim(z: number) {
     const a = this.area()
     const c = this.contentCentre()
-    return { x: c.x - (a.x + a.w / 2 - a.vw / 2) / z, y: c.y - (a.y + a.h / 2 - a.vh / 2) / z }
+    const dx = !this.stage && this.layout.docks && z <= this.fit() * 1.02 ? this.dockShift(z, this.dockFitCache!.boxes).dx : 0
+    return { x: c.x - (a.x + a.w / 2 + dx - a.vw / 2) / z, y: c.y - (a.y + a.h / 2 - a.vh / 2) / z }
   }
 
   /** Keep the ground on screen: panning can never lose the place. */
