@@ -133,3 +133,5 @@ line on a phone: `BifrostIBGatewayDisconnected` reads `IBGateway / Disconnected`
 0.83.3 (look only): the evidence panel groups reads by source (the path once, then each read's outcome, HTTP status when given, and its times on the operator's clock, ISO in the title).
 
 0.83.4 (look only): in the evidence panel each lamp's name sits on its own line with its word and detail under it; the source's own words are folded when lamps already say them; on a phone every group label is 8px.
+
+0.84.2 (look only): on screens 1100px and wider the control room leaves room on its right while evidence is open, so the panel sits beside the board and trends instead of over them.

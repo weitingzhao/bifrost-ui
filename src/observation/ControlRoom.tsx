@@ -62,7 +62,8 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
   const lit = lampOrder(model.items)
   const attention = lit.filter(needsAttention), unread = lit.filter(cannotRead)
   const byId = new Map(model.items.map(i => [i.id, i]))
-  return <section className="cr" aria-label="Control room">
+  // 0.83.5: on a wide screen the open evidence sits beside the board, not over its right edge and the trends.
+  return <section className={open ? 'cr cr-has-panel' : 'cr'} aria-label="Control room">
     <style>{STYLE}</style>
     <header className="cr-head">
       <h2 className={attention.length ? '' : 'cr-calm'}><b>{attention.length}</b> need attention</h2>
@@ -178,6 +179,7 @@ const STYLE = `
 .cr-trend small{grid-column:1/-1}
 .cr-empty{margin:0;padding:6px 8px;border:1px dashed var(--border,#2a3646);border-radius:6px;font-size:11px;color:var(--muted-foreground,#9aa7b8)}
 .cr-ev{border-top:1px solid var(--border,#2a3646);padding:10px 0}.cr-ev-src{display:flex;gap:8px;align-items:baseline;margin:0 0 6px}.cr-ev-src span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground,#9aa7b8);flex:none}.cr-ev-src code{font-size:11px;overflow-wrap:anywhere}.cr-ev details{padding:4px 0;border:0}.cr-ev summary{cursor:pointer;font-size:11px}.cr-ev-out{font-weight:600;margin-right:4px}.cr-ev-read{color:var(--w-ok-ink)}.cr-ev-error{color:var(--w-fail-ink)}.cr-ev-missing{color:var(--w-unknown-ink)}.cr-ev-times{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0;font-size:11px}.cr-ev-times dt{color:var(--muted-foreground,#9aa7b8)}.cr-ev-times dd{margin:0}
+@media(min-width:1100px){.cr.cr-has-panel{padding-right:468px}}
 .cr-notes,.cr-quiet{margin:0;font-size:10px;color:var(--muted-foreground,#9aa7b8)}
 .cr-word.cr-fail{color:var(--w-fail-ink)}.cr-word.cr-warn{color:var(--w-warn-ink)}.cr-word.cr-unknown{color:var(--w-unknown-ink)}
 @media(max-width:700px){
