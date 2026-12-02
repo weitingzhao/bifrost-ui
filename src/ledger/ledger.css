@@ -14,7 +14,7 @@
   --ledger-boundary: #475569;
   --ledger-info: #0369a1;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .dark .ledger-grid {
   --ledger-warn: #facc15;
@@ -53,12 +53,14 @@
 .ledger-grid nav { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--ledger-mute); }
 @media (pointer: coarse) {
   .ledger-grid :is(.ledger-filter, .ledger-sort, .ledger-dir, nav button, .ledger-help > summary) { height: 40px; font-size: 14px; }
+  /* A finger needs a target: the row's opener keeps its link look and gets 44 px of height. */
+  .ledger-grid .g2-table .g2-link { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 44px; }
   .ledger-grid .ledger-help > summary { width: 40px; }
 }
 
 .ledger-grid .g2-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .ledger-grid .g2-table th {
-  text-align: left; font-weight: 600; color: var(--ledger-mute); padding: 6px 8px; white-space: nowrap;
+  text-align: left; font-weight: 600; font-size: 12px; color: var(--ledger-mute); padding: 6px 8px; white-space: nowrap;
   border-bottom: 1px solid var(--ledger-rule);
 }
 .ledger-grid .g2-table td { padding: 6px 8px; vertical-align: top; border-bottom: 1px solid var(--ledger-rule); white-space: nowrap; }
@@ -67,7 +69,14 @@
 .ledger-grid .g2-table tr:last-child td { border-bottom: 0; }
 .ledger-grid .g2-table .num { text-align: right; }
 /* One step more specific than a host's phone rule for every button (Console: .ops-workspace :is(button, …)). */
-.ledger-grid .g2-table .g2-link { text-align: left; overflow-wrap: normal; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.ledger-grid .g2-table .g2-link {
+  /* A row's opener reads as a link, not a button: no box, no fill, the row's own type (a host's button styles stop here). */
+  appearance: none; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0; min-height: 0; height: auto;
+  font: inherit; font-weight: 600; color: inherit; cursor: pointer;
+  text-align: left; overflow-wrap: normal; white-space: nowrap; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px;
+}
+.ledger-grid .g2-table .g2-link:hover { text-decoration-color: currentColor; }
+.ledger-grid .g2-table .g2-link:focus-visible { outline: 2px solid var(--ledger-info); outline-offset: 2px; }
 /* The picked row (Engine 0.51.0 marks it g2-selected): weight and a thin left rule, never a status colour. */
 .ledger-grid .g2-selected td { font-weight: 600; }
 .ledger-grid .g2-selected td:first-child { box-shadow: inset 2px 0 0 currentColor; }
@@ -80,8 +89,10 @@
 .ledger-grid .g2-unknown { color: var(--ledger-mute); font-style: italic; }
 
 /* The picked row opened (LedgerGrid detail): under the table, set off by a rule, its title the row's first cell. */
-.ledger-grid .ledger-detail { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--ledger-rule); }
-.ledger-grid .ledger-detail-title { margin: 0 0 4px; font-weight: 600; }
+.ledger-grid .ledger-detail { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--ledger-rule); }
+.ledger-grid .ledger-detail-title { margin: 0 0 8px; font-weight: 600; font-size: 14px; }
+/* The opened row's blocks (facts, then tables) stand apart from each other. */
+.ledger-grid .ledger-detail .g2-table + .g2-table, .ledger-grid .ledger-detail .g2-table + .g2-card-note, .ledger-grid .ledger-detail .g2-card-note + .g2-table { margin-top: 20px; }
 
 /*
  * Narrow (the grid's own width under 560 px, a phone): one row is one card, no sideways scroll. The first cell is the

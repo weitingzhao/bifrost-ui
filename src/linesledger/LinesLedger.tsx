@@ -63,10 +63,12 @@ export function LinesLedger({ lines, selected, onSelect, detail, errors = [], ev
     empty: lines ? 'No line has written its ledger yet' : 'Reading…',
     rows: list.map(l => {
       const word = lineWord(l.counts ?? {})
+      // The line's name takes a colour only when something stopped (fail, warn); otherwise it reads as plain text.
+      const loud = word === 'fail' || word === 'warn' ? word : undefined
       return {
-        key: l.id, open: l.id, tone: word,
+        key: l.id, open: l.id, tone: loud,
         cells: [
-          { lines: [{ text: l.id, tone: word }, ...(l.thread_title ? [{ text: l.thread_title, tone: 'pending' as const }] : [])] },
+          { lines: [{ text: l.id, ...(loud ? { tone: loud } : {}) }, ...(l.thread_title ? [{ text: l.thread_title, tone: 'pending' as const }] : [])] },
           l.goal || { text: 'no goal written', tone: 'unknown' },
           counts(l.counts ?? {}),
           l.last_evidence_at ? operatorTime(l.last_evidence_at) : { text: 'none', tone: 'unknown' },
