@@ -17,6 +17,15 @@ export {
 } from './layout/PageHead'
 export { SectionBand } from './layout/SectionBand'
 export { PanelHead } from './layout/PanelHead'
+// design-keep: the Console's L0 page answer (layout rules v0 §4.1); added before the Console adopts it in place of its verdict strips
+export {
+  PageAnswer,
+  type PageAnswerProps,
+  type PageAnswerAction,
+  type PageAnswerCause,
+  type PageAnswerStatus,
+  type PageAnswerView,
+} from './layout/PageAnswer'
 
 // ── Layout layer (0.15.0; its own entry is @bifrost/ui/layout) ──────────
 

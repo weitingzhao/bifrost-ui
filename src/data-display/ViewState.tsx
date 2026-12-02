@@ -4,6 +4,7 @@ import { Skeleton } from '../ui/skeleton'
 import { cn } from '../lib/cn'
 import { EmptyState } from './EmptyState'
 import { HealthLamp } from './HealthLamp'
+import { VIEW_STATE_KINDS, type ViewStateKind } from './viewStateKinds'
 
 /**
  * Every non-ready state a data region can be in (design `_Part State`,
@@ -25,7 +26,7 @@ import { HealthLamp } from './HealthLamp'
  * too, but defaults to a block that replaces the region.
  */
 
-export type ViewStateKind = 'loading' | 'failed' | 'stale' | 'empty' | 'filtered' | 'signedout' | 'notwired'
+export type { ViewStateKind }
 
 /**
  * The shell's one hook into every failed region (design Rev .96, K5's owed
@@ -47,15 +48,7 @@ export function setViewStateReportHandler(fn: ((report: ViewStateReport) => void
   reportHandler = fn
 }
 
-const KINDS: Record<ViewStateKind, { lamp: 'red' | 'yellow' | 'gray'; title: string; action: string }> = {
-  loading: { lamp: 'gray', title: 'Loading', action: '' },
-  failed: { lamp: 'red', title: 'Couldn’t load', action: 'Retry' },
-  stale: { lamp: 'yellow', title: 'Couldn’t refresh', action: 'Retry' },
-  empty: { lamp: 'gray', title: 'Nothing here yet', action: '' },
-  filtered: { lamp: 'gray', title: 'No rows match these filters', action: 'Clear filters' },
-  signedout: { lamp: 'gray', title: 'Research user not set', action: 'Set user' },
-  notwired: { lamp: 'gray', title: 'Not wired yet', action: '' },
-}
+const KINDS = VIEW_STATE_KINDS
 
 /** Skeleton cell widths, the design's own, so a skeleton reads like a table. */
 const WIDTHS = ['28%', '12%', '10%', '14%', '9%', '11%', '8%', '10%']
