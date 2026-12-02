@@ -108,7 +108,11 @@ test('as of, source, actions and folded causes', () => {
   assert.match(html, /<p data-sr-answer-reason="">Release window held by stg<\/p>/)
   assert.match(html, /<span>As of 10:42 CST<\/span><span>GET \/api\/v1\/status<\/span>/)
   assert.match(html, /<button[^>]*data-slot="button"[^>]*>Refresh<\/button>/)
-  assert.match(html, /<a href="#releases"[^>]*data-variant="default"[^>]*>Open Releases<\/a>/)
+  // 2026-12-02, design fix: the primary action was the glass default variant with a glow; every action is now the
+  // same outline capsule and only the primary carries the accent marker.
+  assert.doesNotMatch(html, /data-variant="default"/)
+  assert.doesNotMatch(html, /data-sr-answer-primary=""[^>]*>Refresh</)
+  assert.match(html, /<a href="#releases"[^>]*data-variant="outline"[^>]*data-sr-answer-primary=""[^>]*>Open Releases<\/a>/)
   assert.equal((html.match(/data-sr-answer-cause="degraded"/g) ?? []).length, 3)
   assert.match(html, /aria-expanded="false"[^>]*>1 more<\/button>/)
 })

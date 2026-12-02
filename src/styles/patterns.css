@@ -745,6 +745,16 @@ div:has(> [data-sr-kpi='hero']) {
   padding-inline: 16px;
   font-size: var(--text-dense-body, 13px);
 }
+/* The primary action: the same capsule, the accent token as ink and a light tint; no glow, no shadow. The ink is the
+   accent pulled toward the page ink, so it reads on both themes even where the host keeps the dark accent in light. */
+[data-sr-answer-actions] > [data-sr-answer-primary] {
+  color: color-mix(in srgb, var(--sk-accent, var(--foreground)) 60%, var(--foreground));
+  background: color-mix(in srgb, var(--sk-accent, var(--foreground)) 14%, transparent);
+  box-shadow: none;
+}
+[data-sr-answer-actions] > [data-sr-answer-primary]:hover {
+  background: color-mix(in srgb, var(--sk-accent, var(--foreground)) 22%, transparent);
+}
 [data-sr-answer-causes] {
   margin-top: 12px;
   padding-top: 8px;
@@ -767,13 +777,20 @@ div:has(> [data-sr-kpi='hero']) {
   line-height: 1.4;
   color: var(--foreground);
 }
-[data-sr-answer-cause] > .status-lamp--filled { font-size: 10px; }
+/* The lamp and the plain bullet share one 10px column, so every cause's text starts at the same edge. */
+[data-sr-answer-cause] > .status-lamp--filled { flex: none; width: 10px; font-size: 10px; text-align: center; }
 [data-sr-answer-bullet] {
   flex: none;
+  width: 10px;
+  align-self: center;
+  display: inline-flex;
+  justify-content: center;
+}
+[data-sr-answer-bullet]::before {
+  content: '';
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  transform: translateY(-2px);
   background: var(--muted-foreground);
 }
 [data-sr-answer-cause-text] { min-width: 0; overflow-wrap: anywhere; }

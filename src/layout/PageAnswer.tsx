@@ -41,7 +41,7 @@ export interface PageAnswerAction {
   /** Hover text; defaults to the label. */
   title?: string
   disabled?: boolean
-  /** The filled look; one per answer at most. */
+  /** Emphasised with the accent colour (same capsule, no glow); one per answer at most. */
   primary?: boolean
 }
 
@@ -78,17 +78,27 @@ export interface PageAnswerProps {
 }
 
 function ActionButton({ action }: { action: PageAnswerAction }) {
-  const variant = action.primary ? 'default' : 'outline'
+  // Every action is the library's plain capsule; the primary one is told apart by the accent ink and tint alone
+  // (`data-sr-answer-primary` in styles/patterns), not by the tinted-glass default variant with its glow.
   const title = action.title || action.label
+  const primary = action.primary ? '' : undefined
   if (action.href != null && !action.disabled) {
     return (
-      <Button asChild variant={variant} size="sm" title={title}>
+      <Button asChild variant="outline" size="sm" title={title} data-sr-answer-primary={primary}>
         <a href={action.href}>{action.label}</a>
       </Button>
     )
   }
   return (
-    <Button type="button" variant={variant} size="sm" title={title} disabled={action.disabled} onClick={action.onClick}>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      title={title}
+      disabled={action.disabled}
+      onClick={action.onClick}
+      data-sr-answer-primary={primary}
+    >
       {action.label}
     </Button>
   )
