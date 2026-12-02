@@ -198,6 +198,7 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
   const [drawerOpen, setDrawerOpen] = useState(false)
   // The panel that has the middle (by its id; null: the map has it), and the search box.
   const [focused, setFocused] = useState<string | null>(null)
+  const [dockOrder, setDockOrder] = useState<Record<'left' | 'right', string[]>>({ left: [], right: [] })
   // Zoomed closer than the whole page: the minimap shows this level and the part on screen.
   const [zoomed, setZoomed] = useState(false)
   const [panelPrefs, setPanelPrefs] = useState<PanelPrefs>(readPanels)
@@ -556,17 +557,19 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
     if (p.cards) return <CardView body={typeof p.cards === 'function' ? p.cards({ size }) : p.cards} open={openId} />
     return typeof p.body === 'function' ? p.body({ size }) : p.body
   }
-  const card = (p: Panel, docked: boolean, collapsed = false) => (
+  const card = (p: Panel, docked: boolean, collapsed = false, promote?: () => void) => (
     <section key={p.id} data-panel-id={p.id} className={`g2-panelbox${p.id.startsWith('picked-') ? ' picked' : ''}${docked ? ' docked' : ''}${collapsed ? ' collapsed' : ''}`} aria-label={p.title}>
       <header>
-        <h3 title={p.title}>{collapsed ? <button className="g2-paneltitle" onClick={() => setFocused(p.id)} aria-label={`Open ${p.title}`}>{p.title}</button> : p.title}</h3>
+        <h3 title={p.title}>{collapsed ? <button className="g2-paneltitle" onClick={promote} aria-label={`Open ${p.title}`}>{p.title}</button> : p.title}</h3>
         <span className="g2-grow" />
         {p.menu && p.menu.length > 0 && <Menu items={p.menu} label={`More for ${p.title}`} />}
         {!p.id.startsWith('picked-') && <button className="g2-icon" onClick={() => fold(p.id, true)} aria-label={`Fold ${p.title}`} title="Fold to a tab">–</button>}
         <button className="g2-icon" onClick={() => { setDrawerOpen(false); setFocused(p.id) }} aria-label={`Put ${p.title} in the middle`} title="Put in the middle">⤢</button>
         {p.id.startsWith('picked-') && <button className="g2-icon" onClick={() => setSelected(null)} aria-label="Close">×</button>}
       </header>
-      <div className="g2-panelbody" inert={collapsed} aria-hidden={collapsed || undefined}>{bodyOf(p, docked ? 'card' : 'drawer')}</div>
+      <div className="g2-panelbody" inert={collapsed} aria-hidden={collapsed || undefined}>{docked
+        ? <div className="g2-panelcontent">{bodyOf(p, 'card')}</div>
+        : bodyOf(p, 'drawer')}</div>
     </section>
   )
 
@@ -706,9 +709,17 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
         const mine = panels.filter(p => p.dock === side && p.id !== focused)
         const isFolded = (p: Panel) => !p.id.startsWith('picked-') && !!panelPrefs.folded[p.id]
         const tabs = mine.filter(isFolded)
+        const rank = (p: Panel) => {
+          const index = dockOrder[side].indexOf(p.id)
+          return index < 0 ? dockOrder[side].length : index
+        }
+        const shown = mine.filter(p => !isFolded(p)).sort((a, b) => rank(a) - rank(b))
+        const collectionKey = JSON.stringify([shown.map(p => p.id), tabs.map(p => p.id)])
         return mine.length > 0 && (
-          <PanelDock key={side} side={side} style={at(f.docks![side])}>{collapsed => <>
-            {mine.filter(p => !isFolded(p)).map(p => card(p, true, collapsed.has(p.id)))}
+          <PanelDock key={side} side={side} style={at(f.docks![side])} collectionKey={collectionKey}>{collapsed => <>
+            {shown.map((p, index) => card(p, true, index > 0 && collapsed.has(p.id), () => {
+              setDockOrder(previous => ({ ...previous, [side]: [p.id, ...shown.filter(other => other.id !== p.id).map(other => other.id)] }))
+            }))}
             {tabs.length > 0 && (
               <div className="g2-tabs" role="group" aria-label="Folded panels">
                 {tabs.map(p => <button key={p.id} className="g2-tab" onClick={() => fold(p.id, false)} title={`Open ${p.title}`}>{p.title} <span aria-hidden>▴</span></button>)}

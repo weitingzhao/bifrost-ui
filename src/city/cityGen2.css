@@ -97,7 +97,7 @@
 .g2-hits span { color: var(--g2-mute); font-size: 11.5px; }
 
 /* ---- Panels: a card per panel in the docks, the drawer, or the middle ---- */
-.g2-dock { position: absolute; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s3); pointer-events: none; overflow-y: auto; scrollbar-width: none; }
+.g2-dock { position: absolute; z-index: 3; display: flex; flex-direction: column; justify-content: safe flex-end; gap: var(--s3); pointer-events: none; overflow-y: auto; scrollbar-width: none; }
 .g2-dock > * { pointer-events: auto; }
 .g2-dock > .g2-tabs { flex: none; }
 .g2-panelbox { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
@@ -105,6 +105,10 @@
 .g2-panelbox h3, .g2-centre h3 { margin: 0; font-family: var(--g2-mono); font-size: 13px; font-weight: 700; }
 .g2-panelbox.docked { background: var(--g2-card); border: var(--ink-outline); border-radius: 10px; box-shadow: var(--ink-shadow);
   padding: var(--s3) var(--s4); flex: none; }
+.g2-dock > .g2-panelbox:first-child { box-sizing: border-box; max-height: var(--g2-top-height, 100%); }
+.g2-panelbox.docked > header { flex: none; }
+.g2-panelbox.docked > .g2-panelbody { min-height: 0; overflow-y: auto; }
+.g2-panelcontent { display: flex; flex-direction: column; flex: none; gap: var(--s3); }
 .g2-panelbox.docked .g2-chart { max-height: 140px; }
 .g2-panelbox.docked h3 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Keep one mounted body measurable as its data loads, but remove collapsed content from interaction and paint. */

@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
-/** Keep complete bodies that fit after reserving every title and the folded tabs. */
-export function PanelDock({ side, style, children }: {
+/** Keep the first body open and scrollable; fit other bodies around the reserved titles and tabs. */
+export function PanelDock({ side, style, collectionKey, children }: {
   side: 'left' | 'right'
   style: CSSProperties
+  collectionKey: string
   children: (collapsed: ReadonlySet<string>) => ReactNode
 }) {
   const root = useRef<HTMLElement>(null)
@@ -20,13 +21,23 @@ export function PanelDock({ side, style, children }: {
         const css = getComputedStyle(card)
         const header = card.querySelector<HTMLElement>(':scope > header')!
         const body = card.querySelector<HTMLElement>(':scope > .g2-panelbody')!
-        room -= header.getBoundingClientRect().height + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom)
+        const chrome = header.getBoundingClientRect().height + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom)
           + parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth)
-        return { id: card.dataset.panelId!, extra: body.getBoundingClientRect().height + (parseFloat(css.rowGap) || 0) }
+        const bodyGap = parseFloat(css.rowGap) || 0
+        room -= chrome
+        return { id: card.dataset.panelId!, chrome, bodyGap,
+          extra: body.firstElementChild!.getBoundingClientRect().height + bodyGap }
       })
-      // Small bodies stay readable even when a neighbouring table is too tall.
+      const first = measured[0]
+      if (first) {
+        // Even when the titles alone overflow, retain a readable body and let the dock scroll.
+        const height = Math.min(dock.clientHeight, Math.max(first.chrome + first.bodyGap + 32, first.chrome + room))
+        dock.style.setProperty('--g2-top-height', `${height}px`)
+        room -= Math.min(first.extra, height - first.chrome)
+      }
+      // The top card never enters the collapsed set. Small remaining bodies still get a chance to fit.
       const next = new Set<string>()
-      for (const card of measured.sort((a, b) => a.extra - b.extra)) {
+      for (const card of measured.slice(1).sort((a, b) => a.extra - b.extra)) {
         if (card.extra <= room) room -= card.extra
         else next.add(card.id)
       }
@@ -37,11 +48,11 @@ export function PanelDock({ side, style, children }: {
     observer.observe(dock)
     for (const card of cards) {
       observer.observe(card.querySelector(':scope > header')!)
-      observer.observe(card.querySelector(':scope > .g2-panelbody')!)
+      observer.observe(card.querySelector(':scope > .g2-panelbody > .g2-panelcontent')!)
     }
     if (tabs) observer.observe(tabs)
     return () => observer.disconnect()
-  })
+  }, [side, collectionKey])
   return <aside ref={root} className={`g2-dock ${side}`} aria-label={side === 'left' ? 'Charts' : 'Tables'} style={style}>
     {children(collapsed)}
   </aside>
