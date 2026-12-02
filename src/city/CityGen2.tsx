@@ -18,6 +18,7 @@ import { frameOf, NO_INSETS, swapRects, type Insets, type Rect } from './viewpor
 import { depthTag, layoutTree } from './techTree'
 import { TechTreeView } from './TechTreeView'
 import { CardView } from './CardView'
+import { PanelDock } from './PanelDock'
 import { builtinPanels, builtinPicked } from './builtinPanels'
 import './cityGen2.css'
 
@@ -555,17 +556,17 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
     if (p.cards) return <CardView body={typeof p.cards === 'function' ? p.cards({ size }) : p.cards} open={openId} />
     return typeof p.body === 'function' ? p.body({ size }) : p.body
   }
-  const card = (p: Panel, docked: boolean) => (
-    <section key={p.id} className={`g2-panelbox${p.id.startsWith('picked-') ? ' picked' : ''}${docked ? ' docked' : ''}`} aria-label={p.title}>
+  const card = (p: Panel, docked: boolean, collapsed = false) => (
+    <section key={p.id} data-panel-id={p.id} className={`g2-panelbox${p.id.startsWith('picked-') ? ' picked' : ''}${docked ? ' docked' : ''}${collapsed ? ' collapsed' : ''}`} aria-label={p.title}>
       <header>
-        <h3>{p.title}</h3>
+        <h3 title={p.title}>{collapsed ? <button className="g2-paneltitle" onClick={() => setFocused(p.id)} aria-label={`Open ${p.title}`}>{p.title}</button> : p.title}</h3>
         <span className="g2-grow" />
         {p.menu && p.menu.length > 0 && <Menu items={p.menu} label={`More for ${p.title}`} />}
         {!p.id.startsWith('picked-') && <button className="g2-icon" onClick={() => fold(p.id, true)} aria-label={`Fold ${p.title}`} title="Fold to a tab">–</button>}
         <button className="g2-icon" onClick={() => { setDrawerOpen(false); setFocused(p.id) }} aria-label={`Put ${p.title} in the middle`} title="Put in the middle">⤢</button>
         {p.id.startsWith('picked-') && <button className="g2-icon" onClick={() => setSelected(null)} aria-label="Close">×</button>}
       </header>
-      <div className="g2-panelbody">{bodyOf(p, docked ? 'card' : 'drawer')}</div>
+      <div className="g2-panelbody" inert={collapsed} aria-hidden={collapsed || undefined}>{bodyOf(p, docked ? 'card' : 'drawer')}</div>
     </section>
   )
 
@@ -706,14 +707,14 @@ function CityFrame({ path: asked, go, consoleHref = p => p.dashboard, picked, ti
         const isFolded = (p: Panel) => !p.id.startsWith('picked-') && !!panelPrefs.folded[p.id]
         const tabs = mine.filter(isFolded)
         return mine.length > 0 && (
-          <aside key={side} className={`g2-dock ${side}`} aria-label={side === 'left' ? 'Charts' : 'Tables'} style={at(f.docks![side])}>
-            {mine.filter(p => !isFolded(p)).map(p => card(p, true))}
+          <PanelDock key={side} side={side} style={at(f.docks![side])}>{collapsed => <>
+            {mine.filter(p => !isFolded(p)).map(p => card(p, true, collapsed.has(p.id)))}
             {tabs.length > 0 && (
               <div className="g2-tabs" role="group" aria-label="Folded panels">
                 {tabs.map(p => <button key={p.id} className="g2-tab" onClick={() => fold(p.id, false)} title={`Open ${p.title}`}>{p.title} <span aria-hidden>▴</span></button>)}
               </div>
             )}
-          </aside>
+          </>}</PanelDock>
         )
       })}
 
