@@ -21,7 +21,12 @@ export type AdministrationTicketsProps = {
 }
 
 const statusVars = Object.fromEntries(STATUS_WORDS.flatMap(w => [[`--adm-${w}`, STATUS[w].fill], [`--adm-ink-${w}`, STATUS[w].ink], [`--adm-paper-${w}`, STATUS[w].paper]]))
-const fullTime = (at?: string | null) => (at ? at.replace('T', ' ').slice(0, 16) + 'Z' : '')
+/** A time on the operator's clock (America/Chicago, the zone's own abbreviation); the ISO time goes in titles. */
+const fullTime = (at?: string | null) => {
+  if (!at) return ''
+  const t = new Date(at)
+  return Number.isNaN(t.getTime()) ? at : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' })
+}
 const thread = (card: TicketCard) => card.requester_thread ?? card.requester ?? 'Not recorded'
 
 /** One table of cards by number: the card's own words where it was read, the number alone where it was not. */
@@ -67,6 +72,16 @@ export function AdministrationTickets({ readings, cards, errors = [], cardHref, 
     blocks.push({ title: `Daily cards · ${to.daily.length}`, body: to.daily.length === 0
       ? [{ kind: 'note', text: 'None today.', tone: 'ok' }]
       : [{ kind: 'table', head: CARD_HEAD, rows: cardRows(to.daily, byNumber, now, cardHref, undeclared) }] })
+  }
+  const open = Array.isArray(readings?.open) ? readings.open : []
+  blocks.push({ title: `Open cards · ${open.length}`, body: open.length === 0
+    ? [{ kind: 'note', text: readings ? 'None open.' : 'Not read.', tone: readings ? 'ok' : 'unknown' }]
+    : [{ kind: 'table', head: [{ label: 'Card' }, { label: 'Action' }, { label: 'Whose turn' }, { label: 'Since' }], rows: open.map(o => ({
+        key: String(o.number), href: cardHref?.(o.number),
+        cells: [`#${o.number}`, o.action, { text: HOLDER_LABEL[o.holder] ?? o.holder, tone: o.holder === 'owner' ? 'info' : 'pending' }, { text: shortAgo(o.since, now) || '—', title: fullTime(o.since) }] as Cell[],
+      })) }] })
+
+  if (to) {
     const byClass = to.six_by_class
     blocks.push({ title: `Six classes · ${to.six.length}`, body: to.six.length === 0
       ? [{ kind: 'note', text: 'None today.', tone: 'boundary' }]
@@ -80,13 +95,6 @@ export function AdministrationTickets({ readings, cards, errors = [], cardHref, 
       ? [{ kind: 'note', text: 'None today.', tone: 'boundary' }]
       : [{ kind: 'table', head: CARD_HEAD, rows: cardRows(lawNumbers, byNumber, now, cardHref) }] })
   }
-  const open = Array.isArray(readings?.open) ? readings.open : []
-  blocks.push({ title: `Open cards · ${open.length}`, body: open.length === 0
-    ? [{ kind: 'note', text: readings ? 'None open.' : 'Not read.', tone: readings ? 'ok' : 'unknown' }]
-    : [{ kind: 'table', head: [{ label: 'Card' }, { label: 'Action' }, { label: 'Whose turn' }, { label: 'Since' }], rows: open.map(o => ({
-        key: String(o.number), href: cardHref?.(o.number),
-        cells: [`#${o.number}`, o.action, { text: HOLDER_LABEL[o.holder] ?? o.holder, tone: o.holder === 'owner' ? 'info' : 'pending' }, { text: shortAgo(o.since, now) || '—', title: fullTime(o.since) }] as Cell[],
-      })) }] })
 
   return <section className="admin-tickets" aria-label="What reaches the Owner" style={statusVars}>
     {errors.map(e => <p key={e} className="adm-error" role="alert">{e}</p>)}
@@ -94,7 +102,7 @@ export function AdministrationTickets({ readings, cards, errors = [], cardHref, 
       <span className="adm-day">{today ? `Today ${today.day}` : readings ? 'No day recorded' : 'Reading…'}</span>
       <details className="adm-help">
         <summary aria-label="About these numbers">?</summary>
-        <p>Cards pushed to the Owner today, by channel: law tickets, the six classes (as each card's maker declared), and everything else, daily, whose target is 0; each daily card is listed. A card made before {fullTime(CLASSES_DECLARED_FROM)} carries no class and counts as daily. Read from the platform's approval records{readings ? ` as of ${fullTime(readings.as_of)}, days in ${readings.zone}` : ''}.</p>
+        <p>Cards pushed to the Owner today, by channel: law tickets, the six classes (as each card's maker declared), and everything else, daily, whose target is 0; each daily card is listed. A card made before {fullTime(CLASSES_DECLARED_FROM)} carries no class and counts as daily. Read from the platform's approval records{readings ? ` as of ${fullTime(readings.as_of)}, days counted in ${readings.zone}` : ''}.</p>
       </details>
       <div className="adm-counters">
         <Counter label="Law" n={to ? lawNumbers.length : null} />
@@ -102,9 +110,12 @@ export function AdministrationTickets({ readings, cards, errors = [], cardHref, 
         <Counter label="Daily · target 0" n={to ? to.daily.length : null} word={to ? (to.daily.length > 0 ? 'fail' : 'ok') : undefined} />
       </div>
     </div>
-    {blocks.map(b => <section key={b.title} className="adm-block" aria-label={b.title}>
-      <h3 className="adm-title">{b.title}</h3>
-      <CardView body={b.body} />
-    </section>)}
+    {/* Desktop: two columns, what reached the Owner beside what is still open, the six beside the law tickets. */}
+    <div className="adm-grid">
+      {blocks.map(b => <section key={b.title} className="adm-block" aria-label={b.title}>
+        <h3 className="adm-title">{b.title}</h3>
+        <CardView body={b.body} />
+      </section>)}
+    </div>
   </section>
 }

@@ -21,7 +21,12 @@ export type DeliveryLanesProps = {
   now?: number
 }
 
-const fullTime = (at?: string | null) => (at ? at.replace('T', ' ').slice(0, 16) + 'Z' : '')
+/** A time on the operator's clock (America/Chicago, the zone's own abbreviation). */
+const fullTime = (at?: string | null) => {
+  if (!at) return ''
+  const t = new Date(at)
+  return Number.isNaN(t.getTime()) ? at : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' })
+}
 /** Short times (World D4): <1h, 3h, 2d; the full time goes in the title. */
 export function shortAgo(at: string | null | undefined, now: number): string {
   const t = at ? Date.parse(at) : NaN

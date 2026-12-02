@@ -7,7 +7,7 @@
   --adm-rule: color-mix(in srgb, currentColor 14%, transparent);
   --adm-mute: color-mix(in srgb, currentColor 62%, transparent);
   --adm-say-fail: var(--adm-paper-fail); --adm-say-ok: var(--adm-paper-ok); --adm-say-info: var(--adm-paper-info);
-  min-width: 0; font-size: 12px;
+  min-width: 0; font-size: 12px; container-type: inline-size;
 }
 .dark .admin-tickets { --adm-say-fail: var(--adm-ink-fail); --adm-say-ok: var(--adm-ink-ok); --adm-say-info: var(--adm-ink-info); }
 .admin-tickets .adm-error { margin: 0 0 8px; color: var(--adm-say-fail); }
@@ -25,9 +25,11 @@
 .admin-tickets .adm-help { margin-left: auto; }
 .admin-tickets .adm-help[open] { flex-basis: 100%; margin-left: 0; order: 2; }
 .admin-tickets .adm-help > p { margin: 6px 0 0; color: var(--adm-mute); max-width: 60rem; }
-.admin-tickets .adm-block { margin: 0 0 12px; padding-top: 8px; border-top: 1px solid var(--adm-rule); }
+.admin-tickets .adm-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 24px; }
+@container (min-width: 760px) { .admin-tickets .adm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.admin-tickets .adm-block { margin: 0 0 12px; padding-top: 8px; border-top: 1px solid var(--adm-rule); min-width: 0; }
 .admin-tickets .adm-title { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
-.admin-tickets .g2-table { width: auto; min-width: min(100%, 44rem); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.admin-tickets .g2-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .admin-tickets .g2-table td:first-child, .admin-tickets .g2-table th:first-child { width: 4.5rem; }
 .admin-tickets .g2-table th { text-align: left; color: var(--adm-mute); font-weight: 600; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--adm-rule); white-space: nowrap; }
 .admin-tickets .g2-table td { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--adm-rule); vertical-align: top; overflow-wrap: break-word; }
