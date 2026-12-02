@@ -755,27 +755,55 @@ export class PlaceScene extends Phaser.Scene {
     })
   }
 
-  /** Intersect the horizontal shifts allowed by every vertically overlapping child and dock. */
+  /** Minimise obscured children, then |dx|, over the allowed horizontal shifts. */
   private dockShift(z: number, boxes: ReturnType<PlaceScene['dockBoxes']>) {
     const a = this.area(), c = this.contentCentre(), docks = this.layout.docks!
     const mx = a.x + a.w / 2, my = a.y + a.h / 2
     // Keep the fitted ground on screen; preserve the original overhang if the touch floor already clips it.
     const min = Math.min(0, (this.content.w * z - a.w) / 2), max = Math.max(0, (a.w - this.content.w * z) / 2)
-    let lo = min, hi = max
-    const projected = boxes.map(b => ({ ...b, x: mx + (b.x - c.x) * z, y: my + (b.y - c.y) * z, w: b.w * z, h: b.h * z }))
-    const blockedAt = (dx: number) => projected.filter(b => [docks.left, docks.right].some(d => b.x + dx < d.x + d.w && b.x + dx + b.w > d.x && b.y < d.y + d.h && b.y + b.h > d.y))
-    if (!blockedAt(0).length) return { dx: 0, blocked: [] }
-    for (const b of projected) {
-      if (b.y < docks.left.y + docks.left.h && b.y + b.h > docks.left.y) lo = Math.max(lo, docks.left.x + docks.left.w + 1 - b.x)
-      if (b.y < docks.right.y + docks.right.h && b.y + b.h > docks.right.y) hi = Math.min(hi, docks.right.x - 1 - b.x - b.w)
+    // A dock forbids an open interval of dx for each vertically overlapping child. Touching is clear;
+    // the subpixel tolerance only absorbs round-off at the analytically calculated contact points.
+    const eps = 1e-7
+    const intervals = boxes.map(b => ({ id: b.id, spans: [docks.left, docks.right].flatMap(d => {
+      const x = mx + (b.x - c.x) * z, y = my + (b.y - c.y) * z
+      return y < d.y + d.h - eps && y + b.h * z > d.y + eps ? [[d.x - x - b.w * z, d.x + d.w - x]] : []
+    }) }))
+    const blockedAt = (dx: number) => intervals.filter(b => b.spans.some(([lo, hi]) => dx > lo + eps && dx < hi - eps))
+    const original = blockedAt(0)
+    let best = { dx: 0, blocked: original, original }
+    if (!original.length) return best
+    // Counts only change at interval ends. Include zero to choose the least movement in a clear span.
+    const candidates = [min, max, ...intervals.flatMap(b => b.spans.flat()).filter(dx => dx >= min && dx <= max)]
+    for (const dx of candidates) {
+      const blocked = blockedAt(dx)
+      if (blocked.length < best.blocked.length || (blocked.length === best.blocked.length && Math.abs(dx) < Math.abs(best.dx))) best = { dx, blocked, original }
     }
-    const dx = lo <= hi ? Phaser.Math.Clamp(0, lo, hi) : Phaser.Math.Clamp((lo + hi) / 2, min, max)
-    return { dx, blocked: blockedAt(dx) }
+    return best
   }
 
-  private dockFitCache?: { content: Rect; layout: Frame; drawn: PlaceScene['drawn']; base: number; z: number; boxes: ReturnType<PlaceScene['dockBoxes']> }
+  /** Exact scale events: vertical contacts and crossings of horizontal interval/viewport boundaries. */
+  private dockZooms(base: number, boxes: ReturnType<PlaceScene['dockBoxes']>) {
+    const a = this.area(), c = this.contentCentre(), docks = this.layout.docks!
+    const mx = a.x + a.w / 2, my = a.y + a.h / 2
+    const zooms = new Set([base, base * 0.7])
+    const add = (z: number) => { if (Number.isFinite(z) && z >= base * 0.7 && z <= base) zooms.add(z) }
+    // Each boundary is dx = intercept + slope*z. Zero and both viewport edges cover the
+    // piecewise limit max(0, (world.w-content.w*z)/2), including where that limit becomes zero.
+    const lines = [[0, 0], [-a.w / 2, this.content.w / 2], [a.w / 2, -this.content.w / 2]]
+    for (const b of boxes) for (const d of [docks.left, docks.right]) {
+      add((d.y + d.h - my) / (b.y - c.y))
+      add((d.y - my) / (b.y + b.h - c.y))
+      lines.push([d.x - mx, c.x - b.x - b.w], [d.x + d.w - mx, c.x - b.x])
+    }
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) add((lines[j][0] - lines[i][0]) / (lines[i][1] - lines[j][1]))
+    // Between events the active intervals and their order are unchanged, so no better count can
+    // appear there. Descending order makes equal counts keep the largest scale, without a zoom grid.
+    return [...zooms].sort((a, b) => b - a)
+  }
 
-  /** Try a sideways shift first, then reduce the original fit by at most 30% (2026-12-02 dock overlap). */
+  private dockFitCache?: { content: Rect; layout: Frame; drawn: PlaceScene['drawn']; base: number; z: number; dx: number; improved: boolean; boxes: ReturnType<PlaceScene['dockBoxes']> }
+
+  /** Minimise obscured children, keeping the largest scale; no improvement preserves the original view. */
   private fit() {
     const base = this.baseFit()
     if (this.stage || !this.layout.docks) return base
@@ -783,13 +811,17 @@ export class PlaceScene extends Phaser.Scene {
     if (cached && cached.content === this.content && cached.layout === this.layout && cached.drawn === this.drawn && cached.base === base) return cached.z
     const boxes = this.dockBoxes()
     let z = base, result = this.dockShift(z, boxes)
-    // Bounded work on a new frame only; zoomedIn() also asks for the fit on every animation frame.
-    for (let step = 1; result.blocked.length && step <= 60; step++) {
-      z = base * (1 - step * 0.005)
-      result = this.dockShift(z, boxes)
+    const original = result.original
+    // Solve only on a new frame; zoomedIn() also asks for the fit on every animation frame.
+    if (result.blocked.length) for (const candidate of this.dockZooms(base, boxes)) {
+      const next = this.dockShift(candidate, boxes)
+      if (next.blocked.length < result.blocked.length) { z = candidate; result = next }
+      if (!result.blocked.length) break
     }
-    if (result.blocked.length) console.debug('[City] Dock overlap at minimum fit', { place: this.shown?.place.id, zoom: z, buildings: result.blocked.map(b => b.id) })
-    this.dockFitCache = { content: this.content, layout: this.layout, drawn: this.drawn, base, z, boxes }
+    const improved = result.blocked.length < original.length
+    if (!improved) { z = base; result = { dx: 0, blocked: original, original } }
+    if (result.blocked.length) console.debug('[City] Dock overlap after fit', { place: this.shown?.place.id, zoom: z, buildings: result.blocked.map(b => b.id) })
+    this.dockFitCache = { content: this.content, layout: this.layout, drawn: this.drawn, base, z, dx: result.dx, improved, boxes }
     return z
   }
 
@@ -812,7 +844,11 @@ export class PlaceScene extends Phaser.Scene {
   private aim(z: number) {
     const a = this.area()
     const c = this.contentCentre()
-    const dx = !this.stage && this.layout.docks && z <= this.fit() * 1.02 ? this.dockShift(z, this.dockFitCache!.boxes).dx : 0
+    let dx = 0
+    if (!this.stage && this.layout.docks && z <= this.fit() * 1.02) {
+      const fitted = this.dockFitCache!
+      if (fitted.improved) dx = z === fitted.z ? fitted.dx : this.dockShift(z, fitted.boxes).dx
+    }
     return { x: c.x - (a.x + a.w / 2 + dx - a.vw / 2) / z, y: c.y - (a.y + a.h / 2 - a.vh / 2) / z }
   }
 
