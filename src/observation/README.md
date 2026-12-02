@@ -125,3 +125,5 @@ line on a phone: `BifrostIBGatewayDisconnected` reads `IBGateway / Disconnected`
 0.77.0: a signal item may carry `links` (label and address the source names, such as its dashboards); the evidence panel lists them, each opening in a new tab.
 
 0.79.0 (additive): `ObservationSnapshot.flows` is an optional second board (the same `ControlRoomModel`); when the host projects it, RuntimeWorld shows a Readings | Flows switch and draws one board at a time. A stage may be `folded`: drawn closed, its group count on the summary.
+
+0.83.1 (look only): a stage whose groups all share a prefix up to `-` or `/` (bifrost-ci-) drops it from the labels; the capture time reads in America/Chicago (the ISO time stays in its title); the control room's actions never wrap their labels and move under the heading on a phone; the Readings | Flows switch uses the Signals tab's selected tokens (--w-accent) at the height of the buttons beside it; a stage with nothing read says so; on a phone the trend labels take two lines of the same height; a trend's label and value keep a gap.

@@ -26,7 +26,17 @@ export function lampOrder(items: readonly SignalItem[]): SignalItem[] {
  */
 const words = (name: string) => name.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+/g) ?? [name]
 const camel = (name: string) => /^[A-Za-z0-9]+$/.test(name) && words(name).join('') === name
+/** 0.83.1: a prefix every group of the stage shares up to a '-' or '/' (bifrost-ci-), when something stays after it. */
+function sharedPrefix(names: readonly string[]): string {
+  if (names.length < 2) return ''
+  let p = names[0]
+  for (const n of names) while (!n.startsWith(p)) p = p.slice(0, -1)
+  const cut = Math.max(p.lastIndexOf('-'), p.lastIndexOf('/')) + 1
+  return cut > 0 && names.every(n => n.length - cut >= 3) ? p.slice(0, cut) : ''
+}
 function groupLabels(names: readonly string[]): string[][] {
+  const pre = sharedPrefix(names)
+  if (pre) return names.map(n => [n.slice(pre.length)])
   const ws = names.map(n => camel(n) ? words(n) : [n])
   // only the first word goes, and only when another group of the stage starts with it (a vendor's word: Bifrost,
   // Kube) and at least two words stay: "IBGateway Disconnected" says what disconnected, "Disconnected" alone does not
@@ -65,7 +75,8 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
           // The legend names each lamp only when every group of the stage has the same lamps (an alert's lamps are its instances).
           const kinds = [...new Set(xs.filter(i => i.lamps?.length).map(i => i.lamps!.map(l => l.label).join(' · ')))]
           const legend = kinds.length === 1 ? kinds[0] : undefined
-          const groups = <div className="cr-groups">{xs.map((i, n) => {
+          // 0.83.1: a stage with nothing read says so instead of leaving a bare heading.
+          const groups = !xs.length ? <p className="cr-empty">Nothing read for this stage</p> : <div className="cr-groups">{xs.map((i, n) => {
               const lamps = i.lamps?.length ? i.lamps : [{ label: 'state', word: i.word }]
               return <button key={i.id} className={'cr-group cr-' + i.word + (i.id === openId ? ' cr-focus' : '')} title={`${i.name}: ${lamps.map(l => `${l.label} ${l.word}`).join(', ')}`} aria-label={`${i.name}: ${i.word}`} onClick={() => setOpen(i)}>
                 <span className={camel(i.name) && words(i.name).length > 1 ? 'cr-gname cr-gname2' : 'cr-gname'}>{labels[n].map((w, k) => <span key={k}>{k ? <wbr/> : null}{w}</span>)}</span><span className="cr-glamps">{lamps.map((l, k) => <i key={k} className={'cr-l cr-' + l.word}/>)}</span></button>
@@ -120,7 +131,7 @@ const STYLE = `
 .cr{display:grid;grid-template-rows:auto auto 1fr auto auto;gap:10px;min-height:calc(100vh - 150px)}
 .cr-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
 .cr-head h2{margin:0;font-size:28px;letter-spacing:-.5px}.cr-head h2 b{color:var(--w-warn-ink)}.cr-head h2.cr-calm b{color:var(--w-ok-ink)}
-.cr-head p,.cr-sub{margin:0;color:var(--muted-foreground,#9aa7b8)}.cr-sub{font-size:11px;margin-top:-6px}.cr-actions{margin-left:auto;display:flex;gap:6px}
+.cr-head p,.cr-sub{margin:0;color:var(--muted-foreground,#9aa7b8)}.cr-sub{font-size:11px;margin-top:-6px}.cr-actions{margin-left:auto;display:flex;gap:6px}.cr-actions button{white-space:nowrap}
 .cr-unread{color:var(--w-unknown-ink)}
 .cr-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);gap:12px;min-height:0;align-items:start}
 .cr-board{display:grid;gap:10px;border:1px solid var(--border,#2a3646);border-radius:8px;padding:10px;background:color-mix(in srgb,var(--background,#0d1117) 70%,#000)}
@@ -153,24 +164,25 @@ const STYLE = `
 .rw-body .cr-tile.cr-unknown{border-color:color-mix(in srgb,var(--w-unknown) 60%,transparent);opacity:.8}.cr-tile.cr-unknown i{color:var(--w-unknown-ink)}
 .cr-trends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cr-links{display:flex;flex-wrap:wrap;gap:12px}.cr-links a{color:var(--accent,#7fb4ff);min-height:44px;display:inline-flex;align-items:center}
-.cr-trend{display:grid;grid-template-columns:1fr auto;align-items:baseline;border:1px solid var(--border,#2a3646);border-radius:8px;padding:6px 10px}
+.cr-trend{display:grid;grid-template-columns:1fr auto;column-gap:6px;align-items:baseline;border:1px solid var(--border,#2a3646);border-radius:8px;padding:6px 10px}
 .cr-trend span,.cr-trend small{font-size:10px;color:var(--muted-foreground,#9aa7b8)}.cr-trend b{font-size:14px}
 .cr-trend svg{grid-column:1/-1;width:100%;height:30px}.cr-trend polyline{fill:none;stroke:var(--w-ok-ink);stroke-width:1.5}
 .cr-trend small{grid-column:1/-1}
+.cr-empty{margin:0;padding:6px 8px;border:1px dashed var(--border,#2a3646);border-radius:6px;font-size:11px;color:var(--muted-foreground,#9aa7b8)}
 .cr-notes,.cr-quiet{margin:0;font-size:10px;color:var(--muted-foreground,#9aa7b8)}
 .cr-word.cr-fail{color:var(--w-fail-ink)}.cr-word.cr-warn{color:var(--w-warn-ink)}.cr-word.cr-unknown{color:var(--w-unknown-ink)}
 @media(max-width:700px){
   .cr{min-height:0;gap:8px}.cr-head h2{font-size:22px}.cr-head{gap:4px 10px}
   .cr-main{grid-template-columns:1fr;gap:8px}
-  .cr-head{flex-wrap:nowrap}.cr-actions button{padding:4px 7px;font-size:10px}
+  .cr-head{flex-wrap:wrap}.cr-actions{margin-left:0}.cr-actions button{padding:4px 8px;font-size:10px;min-height:28px}
   .cr-board{padding:6px;gap:5px}.cr-groups{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
   .rw-body .cr-group{flex-direction:column;align-items:stretch;padding:2px 3px 3px;gap:2px}.cr-glamps{max-width:none;justify-content:flex-start}.cr-gname{font-size:8.5px}.cr-gname2{font-size:8px;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}.cr-l{width:8px;height:8px}.cr-glamps{gap:2px}
-  .cr-stage h3{margin-bottom:3px;font-size:9px}
+  .cr-stage h3{margin-bottom:3px;font-size:9px}.cr-empty{font-size:9px;padding:4px 6px}
   /* the board already shows what is unread; the list keeps what needs attention */
   /* on a phone the board is the list: a lit group names its module; tapping it says why (one screen) */
   .cr-ann{display:none}.cr-head h2{font-size:20px;white-space:nowrap}
   .rw-body .cr-tile{padding:3px 8px;display:flex;gap:8px;align-items:baseline;white-space:nowrap;overflow:hidden}
   .cr-tile i{flex:none;min-width:52px}.cr-tile b{flex:none;font-size:11px;max-width:55%;overflow:hidden;text-overflow:ellipsis}.cr-tile b span{display:none}
   .cr-tile small{flex:1;min-width:0;font-size:10px;margin:0;overflow:hidden;text-overflow:ellipsis}
-  .cr-trends{gap:6px}.cr-trend{padding:4px 6px}.cr-trend svg{height:22px}.cr-trend b{font-size:12px}
+  .cr-trends{gap:6px;align-items:stretch}.cr-trend{padding:4px 6px;grid-template-rows:auto auto auto}.cr-trend>span{min-height:2.4em;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.cr-trend svg{height:22px}.cr-trend b{font-size:12px}
 }`
