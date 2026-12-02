@@ -88,6 +88,7 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
       <p>{open.plain}</p>
       {open.lamps?.length ? <ul className="cr-lamplist">{open.lamps.map((l, k) => <li key={k}><i className={'cr-l cr-' + l.word}/><b>{l.label}</b> {l.word}{l.detail ? ' · ' + l.detail : ''}</li>)}</ul> : null}
       {open.source && <><p className="rw-eyebrow">SOURCE SAYS</p><p>{open.source}</p></>}
+      {open.links?.length ? <p className="cr-links">{open.links.map(l => <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>)}</p> : null}
       {open.meters?.map(m => <p key={m.label}>{m.label}: {m.share == null ? 'not read' : Math.round(m.share * 100) + '%'}</p>)}
       {open.uses?.length ? <p>Uses: {open.uses.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
       {open.usedBy?.length ? <p>Used by: {open.usedBy.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
@@ -149,6 +150,7 @@ const STYLE = `
 .rw-body .cr-tile.cr-warn{border-color:var(--w-warn);background:color-mix(in srgb,var(--w-warn) 12%,transparent)}.cr-tile.cr-warn i{color:var(--w-warn-ink)}
 .rw-body .cr-tile.cr-unknown{border-color:color-mix(in srgb,var(--w-unknown) 60%,transparent);opacity:.8}.cr-tile.cr-unknown i{color:var(--w-unknown-ink)}
 .cr-trends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cr-links{display:flex;flex-wrap:wrap;gap:12px}.cr-links a{color:var(--accent,#7fb4ff);min-height:44px;display:inline-flex;align-items:center}
 .cr-trend{display:grid;grid-template-columns:1fr auto;align-items:baseline;border:1px solid var(--border,#2a3646);border-radius:8px;padding:6px 10px}
 .cr-trend span,.cr-trend small{font-size:10px;color:var(--muted-foreground,#9aa7b8)}.cr-trend b{font-size:14px}
 .cr-trend svg{grid-column:1/-1;width:100%;height:30px}.cr-trend polyline{fill:none;stroke:var(--w-ok-ink);stroke-width:1.5}

@@ -129,3 +129,5 @@ keep their order. A CamelCase group name (an alert rule) drops its first word wh
 with it (the vendor's word, e.g. Bifrost, Kube) and at least two words stay, and breaks between words onto a second
 line on a phone: `BifrostIBGatewayDisconnected` reads `IBGateway / Disconnected`. Names with separators
 (devices, pipelines) keep every word. The full name stays in the title, the aria-label, the drawer and the list.
+
+0.77.0: a signal item may carry `links` (label and address the source names, such as its dashboards); the evidence panel lists them, each opening in a new tab.

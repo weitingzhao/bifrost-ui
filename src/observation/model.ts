@@ -50,6 +50,8 @@ export type SignalItem = {
   lamps?: { label: string; word: StatusWord; detail?: string }[]
   /** Small meters the host read (e.g. CPU, memory as a 0–1 share), null when not read. */
   meters?: { label: string; share: number | null }[]
+  /** 0.77.0: places the source names for deeper reading (e.g. its dashboards), opened in a new tab from the evidence panel. */
+  links?: { label: string; href: string }[]
   evidence: readonly ReadEvidence[]
 }
 /** A trend: real history only. A null point is not read (never interpolated); all null draws no line. */
