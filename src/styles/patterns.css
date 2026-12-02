@@ -734,11 +734,15 @@ div:has(> [data-sr-kpi='hero']) {
   min-height: 40px;
   padding-inline: 16px;
   font-size: var(--text-dense-body, 13px);
+  /* The outline pill's edge: a 1px rule of the page ink, so the pill reads on any card fill (its own fill alone
+     measured 1.07-1.25:1 against the card). */
+  border: 1px solid color-mix(in srgb, var(--foreground) 60%, transparent);
 }
 /* The primary action: the same capsule, the accent token as ink and a light tint; no glow, no shadow. The ink is the
    accent pulled toward the page ink, so it reads on both themes even where the host keeps the dark accent in light. */
 [data-sr-answer-actions] > [data-sr-answer-primary] {
   color: color-mix(in srgb, var(--sk-accent, var(--foreground)) 60%, var(--foreground));
+  border-color: color-mix(in srgb, var(--sk-accent, var(--foreground)) 60%, var(--foreground));
   background: color-mix(in srgb, var(--sk-accent, var(--foreground)) 14%, transparent);
   box-shadow: none;
 }

@@ -18,6 +18,18 @@ const PULSE_STYLES: Record<string, string> = {
   gray: 'text-lamp-gray',
 }
 
+/**
+ * The lamp colour itself, read from the token. The `bg-lamp-*` / `text-lamp-*` classes above need `--color-lamp-*`
+ * as Tailwind theme variables, which only some apps declare; where they are missing the dot was transparent and the
+ * icon took the text colour. The inline token always paints.
+ */
+const LAMP_TOKEN: Record<string, string> = {
+  green: 'var(--color-lamp-green)',
+  yellow: 'var(--color-lamp-yellow)',
+  red: 'var(--color-lamp-red)',
+  gray: 'var(--color-lamp-gray)',
+}
+
 function normalizeLamp(lamp: string): string {
   if (lamp === 'none') return 'gray'
   return lamp in DOT_BG ? lamp : 'gray'
@@ -44,6 +56,7 @@ export function HealthLamp({ lamp, className, title, variant = 'pulse' }: Health
           DOT_BG[key] ?? DOT_BG.gray,
           className,
         )}
+        style={{ backgroundColor: LAMP_TOKEN[key] ?? LAMP_TOKEN.gray }}
         title={title}
         role={title ? 'img' : undefined}
         aria-label={title}
@@ -61,6 +74,7 @@ export function HealthLamp({ lamp, className, title, variant = 'pulse' }: Health
     >
       <Activity
         className={cn('size-3.5 shrink-0', PULSE_STYLES[key] ?? PULSE_STYLES.gray)}
+        style={{ color: LAMP_TOKEN[key] ?? LAMP_TOKEN.gray }}
         strokeWidth={2}
         aria-hidden
       />

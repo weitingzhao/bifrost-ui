@@ -144,3 +144,26 @@ test('as of, source, actions and folded causes', () => {
   assert.equal((html.match(/data-sr-answer-cause="unknown"/g) ?? []).length, 3)
   assert.match(html, /aria-expanded="false"[^>]*>1 more<\/button>/)
 })
+
+// 2026-12-02, measured in headless Chrome on the Console theme: every ViewState strip lamp was transparent (1:1),
+// because HealthLamp painted its dot with bg-lamp-* classes that need --color-lamp-* as Tailwind theme variables,
+// which the Console does not declare. The dot now paints the lamp token inline (grey 5.91:1 dark, 4.63:1 light).
+test('a HealthLamp dot paints its lamp token inline', async () => {
+  const { HealthLamp } = await import(pathToFileURL(join(out, 'data-display/HealthLamp.js')).href)
+  const dot = (lamp) => renderToStaticMarkup(React.createElement(HealthLamp, { lamp, variant: 'dot', title: lamp }))
+  assert.match(dot('gray'), /style="background-color:var\(--color-lamp-gray\)"/)
+  assert.match(dot('red'), /style="background-color:var\(--color-lamp-red\)"/)
+  assert.match(dot('none'), /style="background-color:var\(--color-lamp-gray\)"/)
+})
+
+// 2026-12-02, same measurement: the outline action pill had a transparent border and a fill 1.07-1.25:1 against the
+// card, so it had no visible edge. It now has a 1px rule of the page ink at 60% (3.55:1 light, 5.15:1 dark).
+test('PageAnswer actions carry a visible 1px edge and no shadow', async () => {
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(join(repoRoot, 'src/styles/patterns.css'), 'utf8')
+  const pill = css.match(/\[data-sr-answer-actions\] > \[data-slot='button'\] \{([^}]*)\}/)[1]
+  assert.match(pill, /border: 1px solid color-mix\(in srgb, var\(--foreground\) 60%, transparent\);/)
+  const primary = css.match(/\[data-sr-answer-actions\] > \[data-sr-answer-primary\] \{([^}]*)\}/)[1]
+  assert.match(primary, /border-color:/)
+  assert.match(primary, /box-shadow: none;/)
+})
