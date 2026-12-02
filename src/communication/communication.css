@@ -159,3 +159,11 @@
 .agent-world.is-framed .agent-world-space{top:176px}
 .agent-world.is-framed:has(.agent-missing-actions) .agent-world-space{top:236px}
 }
+/* Telling people apart by what is recorded of them (Agents design list item 2): the domain with its City glyph, the
+   tool, and how recently the member itself did something. A room with nothing of its own in 3 h is drawn dim. */
+.agent-station-name small.agent-station-domain{display:flex;align-items:center;justify-content:center;gap:4px}
+.agent-station-name small.agent-station-seen{display:flex;align-items:center;justify-content:center;gap:5px}
+.agent-station-seen::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
+.agent-station-seen.is-recent::before{background:currentColor}
+.agent-station-seen.is-recent{color:var(--foreground)!important}
+.agent-city-station.is-quiet>img{filter:grayscale(.75) brightness(.8);opacity:.85}

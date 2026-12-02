@@ -8,3 +8,6 @@ export function shortName(id: string): string {
   if (id.startsWith('seat:') && id.length > 5) return id.slice(5)
   return id
 }
+
+/** The tool a session runs in, as people call it (the roster's harness word otherwise; a person has none). */
+export const toolName = (t?: string) => t === 'claude' ? 'Claude Code' : t === 'codex' ? 'Codex' : t === 'human' ? 'None (a person)' : t || ''

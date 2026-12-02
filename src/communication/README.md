@@ -132,3 +132,7 @@ Wider than 1000px, the open panel (member, letter, list, coverage) is a full-hei
 ## People on a phone (0.84.7)
 
 At 650px and below the directory is not drawn as a strip. One button in the scope row, "Find a person or department…" (it names the person in focus once one is picked), opens the directory as a full-screen sheet with a close button; picking a person closes it and opens their panel. The caption and the scene move up by the height the strip took. Wider screens keep the directory column as before.
+
+## Stations differ by what is recorded of each member (0.84.8)
+
+Each station card says, from what the sources record and nothing else: the member's domain with its City glyph (`glyphOf`), its role and tool, and how recently the member itself did something: "Seen 12 min ago", or "Quiet · last seen 5 h ago", or "Nothing of its own recorded". Recency counts only the member's own records up to the time looked at: its activity and work reports, letters it sent, ACKs it gave; never letters sent to it. A station with nothing of its own in the last 3 hours (`QUIET_AFTER_MS`) is drawn dim and its dot is hollow; the legend says so. Colour still identifies the member, never status. "Unresolved role" and "Current work not reported" are no longer printed: a line with nothing to say is left out.

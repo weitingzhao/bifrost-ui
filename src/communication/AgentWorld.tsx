@@ -6,7 +6,7 @@ import { MemberDossier } from './MemberDossier'
 import { worldVars } from '../city/world'
 import { Glyph } from '../city/worldGlyphs'
 import { STAGES, STAGE_LABEL, evidenceThrough, projectCommunication, projectionKey, scopeFor, type CommunicationProjection, type CommunicationScope, type CommunicationSnapshot, type Exchange } from './model'
-import { shortName } from './names'
+import { shortName, toolName } from './names'
 import { CommunicationTimeline, type HistoryControl } from './CommunicationTimeline'
 import './communication.css'
 
@@ -27,7 +27,6 @@ type Props = {
 /** The earliest recorded time of an exchange: when it first shows up on the clock. */
 const firstAt=(x:Exchange)=>Object.values(x.stages).flat().map(e=>e.at).filter(at=>Number.isFinite(Date.parse(at))).sort((a,b)=>Date.parse(a)-Date.parse(b))[0]??''
 /** A tool's name for people (the roster's harness word otherwise as written). */
-const toolName=(t?:string)=>t==='claude'?'Claude Code':t==='codex'?'Codex':t==='human'?'None (a person)':t||''
 /** Why a member's tool or mailbox is not known: off the roster, or on it with that field left out. */
 const notKnown=(m:{memberships:readonly unknown[]})=>m.memberships.length?'Not known: the seat roster does not say':'Not known: not in the seat roster'
 /** The latest ACK a member gave: when it last read a letter, from the loaded evidence. */
@@ -82,7 +81,7 @@ export function AgentWorld({snapshot: given, cityHref, consoleHref, selectedId, 
   // Unknown says why: a seat with no domain in the roster, or a domain with no glyph chosen yet.
   const mark=(domain?:string|null)=>{if(!glyphOf)return null;const g=domain?glyphOf(domain):undefined;return g?<span className="agent-domain-glyph"><Glyph name={g} size={14} title={domain+' domain'}/></span>:<span className="agent-domain-glyph is-unknown" title={domain?'No glyph is chosen for the '+domain+' domain yet':'The seat roster places this seat in no domain'}>{domain?'no glyph':'no domain'}</span>}
   return <main className={'agent-world'+(framed?' is-framed':'')} style={worldVars()} aria-label="Agents observation mode" data-requested-exchange={selected||undefined} data-resolved-exchange={picked?picked.channel+':'+picked.id:undefined} data-selection-state={selected&&!picked?'missing':picked?'resolved':'empty'}>
-    <div className="agent-world-space"><CollaborationScene snapshot={scene} selected={picked??standIn} pending={pending} focusedMember={member} historical={Boolean(through)} onSelect={choose} onMember={focus}/></div>
+    <div className="agent-world-space"><CollaborationScene snapshot={scene} selected={picked??standIn} pending={pending} focusedMember={member} historical={Boolean(through)} asOf={through||snapshot.coverage.updatedAt} glyphOf={glyphOf} onSelect={choose} onMember={focus}/></div>
     <header className="agent-world-top"><div className="agent-world-title">{!framed&&<span>BIFROST / AGENTS</span>}<strong>Who is working with whom?</strong></div>{!framed&&<nav aria-label="Observation mode"><span aria-current="page">Agents</span><a href={cityHref}>City</a><a href={consoleHref}>Console</a></nav>}</header>
     <section className="agent-world-observer" aria-label="Observation scope">
       <button className={'agent-coverage '+(snapshot.coverage.state==='error'?'is-error':'')} onClick={()=>setPanel('coverage')}>{notice??(snapshot.coverage.state==='ready'?'Recorded observations':snapshot.coverage.state==='error'?'Unknown · the ledger read failed':'Reading evidence…')}</button>
