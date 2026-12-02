@@ -39,6 +39,9 @@ export function build({ root, compile = compileWithTsc }) {
     // The delivery lanes' own stylesheet beside their module (DeliveryLanes.tsx imports it).
     mkdirSync(join(tmp, 'lanes'), { recursive: true });
     cpSync(join(root, 'src/lanes/lanes.css'), join(tmp, 'lanes/lanes.css'));
+    // What reaches the Owner: its own stylesheet beside its module (AdministrationTickets.tsx imports it).
+    mkdirSync(join(tmp, 'administration'), { recursive: true });
+    cpSync(join(root, 'src/administration/administration.css'), join(tmp, 'administration/administration.css'));
     // The City world's own stylesheet sits beside its module (its components import it).
     for (const name of CITY_STYLES) {
       const from = join(root, 'src', 'city', name);

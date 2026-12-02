@@ -23,6 +23,9 @@ function fixtureRoot({ source }) {
   // 2026-11-24, Ledger line: the build copies the delivery lanes' own stylesheet beside its module.
   mkdirSync(join(root, 'src', 'lanes'), { recursive: true });
   writeFileSync(join(root, 'src', 'lanes', 'lanes.css'), '/* lanes */\n');
+  // 2026-12-02, Ledger line: and the administration tickets' stylesheet beside its module.
+  mkdirSync(join(root, 'src', 'administration'), { recursive: true });
+  writeFileSync(join(root, 'src', 'administration', 'administration.css'), '/* administration */\n');
   writeFileSync(join(root, 'src', 'index.ts'), source);
   writeFileSync(
     join(root, 'tsconfig.build.json'),

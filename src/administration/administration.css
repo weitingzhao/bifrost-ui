@@ -1,0 +1,47 @@
+/*
+ * What reaches the Owner (Ledger line, 2026-12-02). Colours are the engine's status words (world.ts STATUS) and say
+ * severity only: the daily counter is fail while any daily card reached the Owner, ok at 0. Scoped under
+ * .admin-tickets.
+ */
+.admin-tickets {
+  --adm-rule: color-mix(in srgb, currentColor 14%, transparent);
+  --adm-mute: color-mix(in srgb, currentColor 62%, transparent);
+  --adm-say-fail: var(--adm-paper-fail); --adm-say-ok: var(--adm-paper-ok); --adm-say-info: var(--adm-paper-info);
+  min-width: 0; font-size: 12px;
+}
+.dark .admin-tickets { --adm-say-fail: var(--adm-ink-fail); --adm-say-ok: var(--adm-ink-ok); --adm-say-info: var(--adm-ink-info); }
+.admin-tickets .adm-error { margin: 0 0 8px; color: var(--adm-say-fail); }
+.admin-tickets .adm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.admin-tickets .adm-day { color: var(--adm-mute); font-variant-numeric: tabular-nums; }
+.admin-tickets .adm-counters { display: flex; gap: 8px; flex-basis: 100%; order: 3; }
+.admin-tickets .adm-counter { display: flex; flex-direction: column; min-width: 84px; padding: 8px 12px; border: 1px solid var(--adm-rule); border-radius: 8px; }
+.admin-tickets .adm-counter-n { font-size: 22px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.admin-tickets .adm-counter-label { color: var(--adm-mute); }
+.admin-tickets .adm-counter-fail { border-color: var(--adm-fail); }
+.admin-tickets .adm-counter-fail .adm-counter-n { color: var(--adm-say-fail); }
+.admin-tickets .adm-counter-ok .adm-counter-n { color: var(--adm-say-ok); }
+.admin-tickets .adm-help > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1px solid var(--adm-rule); border-radius: 6px; cursor: pointer; color: var(--adm-mute); }
+.admin-tickets .adm-help > summary::-webkit-details-marker { display: none; }
+.admin-tickets .adm-help { margin-left: auto; }
+.admin-tickets .adm-help[open] { flex-basis: 100%; margin-left: 0; order: 2; }
+.admin-tickets .adm-help > p { margin: 6px 0 0; color: var(--adm-mute); max-width: 60rem; }
+.admin-tickets .adm-block { margin: 0 0 12px; padding-top: 8px; border-top: 1px solid var(--adm-rule); }
+.admin-tickets .adm-title { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
+.admin-tickets .g2-table { width: auto; min-width: min(100%, 44rem); border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.admin-tickets .g2-table td:first-child, .admin-tickets .g2-table th:first-child { width: 4.5rem; }
+.admin-tickets .g2-table th { text-align: left; color: var(--adm-mute); font-weight: 600; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--adm-rule); white-space: nowrap; }
+.admin-tickets .g2-table td { padding: 4px 12px 4px 0; border-bottom: 1px solid var(--adm-rule); vertical-align: top; overflow-wrap: break-word; }
+/* Number, status and time stay whole; the action and who asked take the wrapping. */
+.admin-tickets .g2-table td:first-child, .admin-tickets .g2-table td:nth-last-child(-n+2) { white-space: nowrap; }
+.admin-tickets .g2-table td:nth-child(2) { word-break: break-word; }
+.admin-tickets .g2-table tr:last-child td { border-bottom: 0; }
+.admin-tickets .g2-link { text-decoration: underline; text-underline-offset: 3px; color: inherit; }
+.admin-tickets .g2-card-note { margin: 0; }
+.admin-tickets .g2-fail { color: var(--adm-say-fail); }
+.admin-tickets .g2-info { color: var(--adm-say-info); }
+.admin-tickets :is(.g2-pending, .g2-boundary, .g2-unknown) { color: var(--adm-mute); }
+.admin-tickets .g2-ok { color: inherit; }
+/* A phone: the three counters share one row; every column stays, the long ones wrap. */
+@media (max-width: 600px) {
+  .admin-tickets .adm-counter { flex: 1 1 0; min-width: 0; padding: 8px; }
+}
