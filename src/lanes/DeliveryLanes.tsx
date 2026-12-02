@@ -1,4 +1,5 @@
 import './lanes.css'
+import { operatorTime } from '../city/clock'
 import { CardView } from '../city/CardView'
 import type { Block } from '../city/cards'
 import { STATUS, STATUS_WORDS } from '../city/world'
@@ -21,12 +22,7 @@ export type DeliveryLanesProps = {
   now?: number
 }
 
-/** A time on the operator's clock (America/Chicago, the zone's own abbreviation). */
-const fullTime = (at?: string | null) => {
-  if (!at) return ''
-  const t = new Date(at)
-  return Number.isNaN(t.getTime()) ? at : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' })
-}
+const fullTime = (at?: string | null) => operatorTime(at)
 /** Short times (World D4): <1h, 3h, 2d; the full time goes in the title. */
 export function shortAgo(at: string | null | undefined, now: number): string {
   const t = at ? Date.parse(at) : NaN

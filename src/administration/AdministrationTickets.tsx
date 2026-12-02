@@ -1,4 +1,5 @@
 import './administration.css'
+import { operatorTime } from '../city/clock'
 import { CardView } from '../city/CardView'
 import type { Block, Cell } from '../city/cards'
 import { STATUS, STATUS_WORDS } from '../city/world'
@@ -21,12 +22,7 @@ export type AdministrationTicketsProps = {
 }
 
 const statusVars = Object.fromEntries(STATUS_WORDS.flatMap(w => [[`--adm-${w}`, STATUS[w].fill], [`--adm-ink-${w}`, STATUS[w].ink], [`--adm-paper-${w}`, STATUS[w].paper]]))
-/** A time on the operator's clock (America/Chicago, the zone's own abbreviation); the ISO time goes in titles. */
-const fullTime = (at?: string | null) => {
-  if (!at) return ''
-  const t = new Date(at)
-  return Number.isNaN(t.getTime()) ? at : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' })
-}
+const fullTime = (at?: string | null) => operatorTime(at)
 const thread = (card: TicketCard) => card.requester_thread ?? card.requester ?? 'Not recorded'
 
 /** One table of cards by number: the card's own words where it was read, the number alone where it was not. */
