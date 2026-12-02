@@ -2,8 +2,8 @@
  * PageAnswer (Console layout rules v0 §4.1, level L0): the top of a page —
  * one sentence that answers the page's question, its lamp and status word,
  * an optional one-line reason, an optional "As of … · source" line, up to a
- * few primary actions, and a short list of causes (three open, the rest
- * folded). One per page; it replaces the hand-made verdict strips.
+ * few primary actions, and a short list of causes (every failing and
+ * degraded one open, the rest filling three open slots, then folded). One per page; it replaces the hand-made verdict strips.
  *
  * - The sentence is the page's heading (`h1` by default, `level` to change).
  * - The status word is a `StatusChip` (lamp dot + word), with a visually
@@ -68,7 +68,7 @@ export interface PageAnswerProps {
   source?: ReactNode
   actions?: readonly PageAnswerAction[]
   causes?: readonly PageAnswerCause[]
-  /** Causes shown before the fold (default 3). */
+  /** Open causes at most (default 3); failing and degraded causes are always open, only the others fold. */
   maxCauses?: number
   /** Heading level of the sentence (default 1). */
   level?: 1 | 2 | 3

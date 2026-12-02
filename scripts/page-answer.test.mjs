@@ -69,11 +69,36 @@ test('status words, the alert bar and stale', () => {
   assert.equal(stale.staleNote, 'Couldn’t refresh')
 })
 
-test('causes: three open, the rest folded', () => {
-  const { shown, folded } = splitCauses([1, 2, 3, 4, 5])
-  assert.deepEqual(shown, [1, 2, 3])
-  assert.deepEqual(folded, [4, 5])
+// 2026-12-02, UI department folding rule: a failing or degraded cause is never folded; only unknown, info and plain
+// causes beyond the open slots fold.
+test('causes: failing and degraded always open, the lighter ones fill three slots and fold', () => {
+  const c = (status, i) => ({ status, text: `${status} ${i}` })
+  const five = [0, 1, 2, 3, 4].map((i) => c('degraded', i))
+  assert.deepEqual(splitCauses(five), { shown: five, folded: [] })
+  const mixed = [c('unknown', 0), c('failing', 1), c('unknown', 2), c('failing', 3), c('unknown', 4), c('unknown', 5)]
+  const { shown, folded } = splitCauses(mixed)
+  assert.deepEqual(shown.map((x) => x.text), ['unknown 0', 'failing 1', 'failing 3'])
+  assert.deepEqual(folded.map((x) => x.text), ['unknown 2', 'unknown 4', 'unknown 5'])
+  const plain = [1, 2, 3, 4, 5].map((i) => ({ text: String(i) }))
+  assert.deepEqual(splitCauses(plain).shown.length, 3)
   assert.deepEqual(splitCauses(undefined), { shown: [], folded: [] })
+})
+
+test('the fold as drawn: 5 degraded all open; 2 failing + 4 unknown → 3 open, "3 more"', () => {
+  const degraded = render({ answer: 'x', status: 'degraded', causes: [0, 1, 2, 3, 4].map((i) => ({ status: 'degraded', text: `d${i}` })) })
+  assert.equal((degraded.match(/data-sr-answer-cause="degraded"/g) ?? []).length, 5)
+  assert.doesNotMatch(degraded, /data-sr-answer-fold/)
+  const mixed = render({
+    answer: 'x',
+    status: 'failing',
+    causes: [
+      { status: 'failing', text: 'f0' }, { status: 'failing', text: 'f1' },
+      ...[0, 1, 2, 3].map((i) => ({ status: 'unknown', text: `u${i}` })),
+    ],
+  })
+  assert.equal((mixed.match(/data-sr-answer-cause="failing"/g) ?? []).length, 2)
+  assert.equal((mixed.match(/data-sr-answer-cause="unknown"/g) ?? []).length, 1)
+  assert.match(mixed, /aria-expanded="false"[^>]*>3 more<\/button>/)
 })
 
 // 2026-12-02, §4.1: the sentence is the page's h1 (level configurable) and the section is named by it; the lamp's text
@@ -106,7 +131,7 @@ test('as of, source, actions and folded causes', () => {
     asOf: '10:42 CST',
     source: 'GET /api/v1/status',
     actions: [{ label: 'Refresh', onClick: () => {} }, { label: 'Open Releases', href: '#releases', primary: true }],
-    causes: ['a', 'b', 'c', 'd'].map((t) => ({ text: t, status: 'degraded' })),
+    causes: ['a', 'b', 'c', 'd'].map((t) => ({ text: t, status: 'unknown' })),
   })
   assert.match(html, /<p data-sr-answer-reason="">Release window held by stg<\/p>/)
   assert.match(html, /<span>As of 10:42 CST<\/span><span>GET \/api\/v1\/status<\/span>/)
@@ -116,6 +141,6 @@ test('as of, source, actions and folded causes', () => {
   assert.doesNotMatch(html, /data-variant="default"/)
   assert.doesNotMatch(html, /data-sr-answer-primary=""[^>]*>Refresh</)
   assert.match(html, /<a href="#releases"[^>]*data-variant="outline"[^>]*data-sr-answer-primary=""[^>]*>Open Releases<\/a>/)
-  assert.equal((html.match(/data-sr-answer-cause="degraded"/g) ?? []).length, 3)
+  assert.equal((html.match(/data-sr-answer-cause="unknown"/g) ?? []).length, 3)
   assert.match(html, /aria-expanded="false"[^>]*>1 more<\/button>/)
 })

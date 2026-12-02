@@ -72,9 +72,26 @@ export function pageAnswerState({
   }
 }
 
-/** The causes shown open (at most `max`) and how many fold behind "N more". */
-export function splitCauses<T>(causes: readonly T[] | undefined, max = 3): { shown: T[]; folded: T[] } {
+/**
+ * Which causes stay open and which fold behind "N more". A failing or degraded cause is never folded; the others
+ * (unknown, info, no status) fill the open slots up to `max` counting the severe ones, in order, and only they fold.
+ * The open ones keep their given order.
+ */
+export function splitCauses<T extends { status?: string }>(
+  causes: readonly T[] | undefined,
+  max = 3,
+): { shown: T[]; folded: T[] } {
   const all = causes ?? []
-  const n = Math.max(0, Math.floor(max))
-  return { shown: all.slice(0, n), folded: all.slice(n) }
+  const severe = (c: T) => c.status === 'failing' || c.status === 'degraded'
+  let room = Math.max(0, Math.floor(max)) - all.filter(severe).length
+  const shown: T[] = []
+  const folded: T[] = []
+  for (const c of all) {
+    if (severe(c)) shown.push(c)
+    else if (room > 0) {
+      shown.push(c)
+      room -= 1
+    } else folded.push(c)
+  }
+  return { shown, folded }
 }
