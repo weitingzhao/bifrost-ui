@@ -59,7 +59,7 @@
   --look-shine-peak: rgb(255 255 255 / 0.13);
   --look-popper-solid: #222630;
 
-  --card-radius: 16px;
+  --card-radius: 18px;
   --card-fill: rgb(124 136 166 / 0.13);
   --card-fill-hover: rgb(124 136 166 / 0.19);
   /* Faint, not none: pages that mark a card only by its outline keep their edges. */
@@ -87,7 +87,7 @@
   --chart-3: #00a888;
 
   /* The Console's own surface names, flattened. */
-  --ops-canvas: radial-gradient(60rem 36rem at 0% 0%, rgb(41 92 168 / 0.22), transparent 70%) #07090e;
+  --ops-canvas: radial-gradient(60rem 36rem at 0% 0%, rgb(41 92 168 / 0.22), transparent 70%), radial-gradient(44rem 36rem at 18% 106%, rgb(133 96 232 / 0.14), transparent 70%) #07090e;
   --ops-panel: linear-gradient(#14171e, #14171e);
   --ops-control: linear-gradient(rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.09));
   --ops-selection: rgb(255 255 255 / 0.1);
@@ -157,7 +157,7 @@
   --look-shine-peak: rgb(108 118 152 / 0.22);
   --look-popper-solid: #fff;
 
-  --card-radius: 16px;
+  --card-radius: 18px;
   --card-fill: rgb(255 255 255 / 0.9);
   --card-fill-hover: #fff;
   --card-border: rgb(22 32 62 / 0.1);
@@ -182,7 +182,7 @@
   --chart-2: #c93a76;
   --chart-3: #00866d;
 
-  --ops-canvas: radial-gradient(60rem 36rem at 0% 0%, rgb(70 150 255 / 0.16), transparent 70%) #eef0f5;
+  --ops-canvas: radial-gradient(60rem 36rem at 0% 0%, rgb(70 150 255 / 0.16), transparent 70%), radial-gradient(44rem 36rem at 18% 106%, rgb(150 115 240 / 0.12), transparent 70%) #eef0f5;
   --ops-panel: linear-gradient(#fff, #fff);
   --ops-control: linear-gradient(rgb(108 118 152 / 0.15), rgb(108 118 152 / 0.15));
   --ops-selection: rgb(108 118 152 / 0.16);
@@ -431,7 +431,7 @@
 /* ── Menus and popovers: floating glass, rounded rows, one hairline between groups ── */
 :root[data-ops-theme][data-ops-style] :is([data-slot='context-menu-content'], [data-slot='context-menu-sub-content'], [data-slot='popover-content']) {
   border: 0;
-  border-radius: 20px;
+  border-radius: 22px;
   background: var(--popper-bg);
   -webkit-backdrop-filter: var(--popper-filter);
   backdrop-filter: var(--popper-filter);
@@ -439,7 +439,8 @@
   --tw-ring-color: transparent;
 }
 :root[data-ops-theme][data-ops-style] :is([data-slot='context-menu-content'], [data-slot='context-menu-sub-content']) {
-  padding: 6px;
+  /* 22 outside, 8 in: the rows at 14 share the menu's centre of curve. */
+  padding: 8px;
 }
 :root[data-ops-theme][data-ops-style] :is([data-slot='context-menu-item'], [data-slot='context-menu-checkbox-item'], [data-slot='context-menu-sub-trigger']) {
   min-height: 30px;

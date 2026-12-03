@@ -166,3 +166,16 @@ test('the standard hover follows a mouse, fades on leaving, ignores a finger, an
   assert.equal(bare.length, 1)
   assert.match(bare[0], /:hover:not\(\[aria-current='true'\]/)
 })
+
+// 决定 2026-12-03, LANE-UILOOK: a lean pass that squared the sidebar to 8px corners lost the family resemblance. Shapes
+// are capsule, fixed or concentric: the slab is 22, its content is set in by 8, rows are 14, and a finger keeps 40px.
+test('the sidebar rows are concentric with their slab, unruled, and 40px under a finger', () => {
+  const css = readFileSync(join(repoRoot, 'src', 'styles', 'frame.css'), 'utf8')
+  const block = css.slice(css.indexOf('/* ── Lean and concentric')).split("/* ── The reader's switches")[0]
+  const slab = Number(/\[data-frame='sidebar'\] \{[^}]*border-radius: (\d+)px/.exec(css)[1])
+  const inset = Number(/\[data-frame-part='scroll'\] \{ padding: 0 (\d+)px/.exec(block)[1])
+  const row = Number(/button\[data-frame='row'\] \{ min-height: 36px;[^}]*border-radius: (\d+)px/.exec(block)[1])
+  assert.equal(row, slab - inset)
+  assert.match(block, /row'\] \+ button\[data-frame='row'\]::before \{ display: none/)
+  assert.match(block, /pointer: coarse\) \{\s*:root button\[data-frame='row'\], :root button\[data-frame='row'\]\[data-plain\] \{ min-height: 40px/)
+})
