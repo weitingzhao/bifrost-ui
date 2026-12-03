@@ -119,6 +119,12 @@
 .g2-panelcontent { display: flex; flex-direction: column; flex: none; gap: var(--s3); }
 .g2-panelbox.docked .g2-chart { max-height: 140px; }
 .g2-panelbox.docked h3 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A dock is about 280px wide: a long title takes two lines, never an ellipsis; a table gives up side padding and lets
+   its first column break so every column header shows whole. */
+.g2-panelbox.docked h3, .g2-panelbox.docked .g2-paneltitle { white-space: normal; text-overflow: clip; }
+.g2-panelbox.docked .g2-table th, .g2-panelbox.docked .g2-table td { padding-left: 4px; padding-right: 4px; }
+.g2-panelbox.docked .g2-table th { letter-spacing: .02em; }
+.g2-panelbox.docked .g2-table td:first-child { overflow-wrap: anywhere; }
 /* Keep one mounted body measurable as its data loads, but remove collapsed content from interaction and paint. */
 .g2-panelbox.collapsed { position: relative; overflow: hidden; }
 .g2-panelbox.collapsed > .g2-panelbody { position: absolute; left: var(--s4); right: var(--s4); top: 0; visibility: hidden; pointer-events: none; }
