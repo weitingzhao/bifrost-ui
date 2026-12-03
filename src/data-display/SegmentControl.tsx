@@ -6,6 +6,7 @@ import {
   segmentGroupClass,
   type SegmentControlSize,
 } from './segmentClasses'
+import { useSegmentBead } from './useSegmentBead'
 
 export type SegmentOption = {
   value: string
@@ -39,8 +40,11 @@ export function SegmentControl({
   ariaLabel?: string
   role?: string
 }) {
+  const group = useSegmentBead()
   return (
     <div
+      ref={group}
+      data-slot="segment-control"
       className={cn(segmentGroupClass(size), className)}
       role={role}
       aria-label={ariaLabel}
