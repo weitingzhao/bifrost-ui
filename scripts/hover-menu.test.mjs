@@ -1,6 +1,6 @@
 // The hover menu's timing (LANE-UILOOK), compiled with the package's tsc and run against a mocked clock.
 import assert from 'node:assert/strict'
-import { rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { after, before, mock, test } from 'node:test'
 import { pathToFileURL } from 'node:url'
@@ -64,4 +64,14 @@ test('a slower item waits its own time', (t) => {
   assert.deepEqual(log, [])
   tick(1)
   assert.deepEqual(log, ['city'])
+})
+
+// 2026-12-03, LANE-UILOOK: the finer switcher pills landed in review at 36px on a coarse pointer, under the 40px floor
+// for a touch target.
+test('the switcher pills are at least 40px tall under a finger', () => {
+  const css = readFileSync(join(repoRoot, 'src', 'styles', 'frame.css'), 'utf8')
+  const block = css.slice(css.indexOf('@media (min-width: 768px) and (pointer: coarse)')).split('\n}')[0]
+  const heights = [...block.matchAll(/data-frame='(switch-\w+)'\] \{[^}]*?height: (\d+)px/g)].map((m) => [m[1], Number(m[2])])
+  assert.deepEqual(heights.map((h) => h[0]), ['switch-menu', 'switch-page'])
+  for (const [name, px] of heights) assert.ok(px >= 40, `${name} is ${px}px`)
 })
