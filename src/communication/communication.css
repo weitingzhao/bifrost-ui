@@ -185,3 +185,38 @@
 /* The caption's summary is one line on every screen, as on the phone: a two-line summary ran the caption into the scene
    (PROD 12-02, 1280 with the drawer open). The whole text is on its title and in the letter's panel. */
 .agent-letter-summary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Who is waiting on whom: the scope row's button says it at a glance; the list opens in the details panel. */
+.agent-waiting-button{background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.agent-waiting-button.is-owner{border:2px solid var(--w-accent);font-weight:600}
+.agent-waiting{display:flex;flex-direction:column;gap:8px}
+.agent-waiting-row{display:flex;flex-direction:column;gap:4px;text-align:left;padding:10px 12px;background:var(--muted);color:var(--foreground);border:1px solid var(--border);border-left:4px solid var(--border);border-radius:6px}
+.agent-waiting-row.is-owner{border-left-color:var(--w-accent)}
+.agent-waiting-row.is-long strong{color:var(--w-warn)}
+.agent-waiting-row strong{font-size:13px;overflow-wrap:anywhere}
+.agent-waiting-row span{font-size:12px;color:var(--muted-foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-waiting>small{font-size:11px;line-height:1.5;color:var(--muted-foreground)}
+/* A letter in the details panel: kind and wait, then the text as the letters read gives it. */
+.agent-letter{margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.agent-letter-meta{font-size:12px;color:var(--muted-foreground);margin:0}
+.agent-letter-text{margin:0;padding:10px 12px;background:var(--muted);border:1px solid var(--border);border-radius:6px;font-family:var(--w-sans,inherit);font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--foreground)}
+.agent-world .agent-world-panel button.agent-letter-more{align-self:flex-start;background:var(--foreground);color:var(--background);border:0;border-radius:5px;padding:7px 12px;font-size:12px;font-weight:600}
+.agent-letter-masked,.agent-letter-missing{font-size:12px;color:var(--muted-foreground)}
+/* The timeline's three listings. */
+.agent-time-views{display:flex;gap:6px;margin-right:auto;margin-left:16px}
+.agent-time-views button{background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:5px;padding:5px 10px;font-size:12px}
+.agent-time-views button[aria-pressed=true]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.agent-time-pick{font-size:12px;color:var(--muted-foreground);margin:0}
+.agent-time-threads{display:flex;overflow:auto;gap:8px;flex:1;min-height:86px;scrollbar-width:thin}
+.agent-time-threads article>*{flex-shrink:0}
+.agent-time-threads article{flex:0 0 260px;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:6px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.agent-time-threads h4{margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-time-threads ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.agent-time-threads li button{width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:4px;padding:2px 4px;color:var(--foreground);display:flex;flex-direction:column}
+.agent-time-threads li button[aria-pressed=true]{border-color:var(--foreground)}
+.agent-time-threads li span{font-size:12px}
+.agent-time-threads li small{font-size:10px;color:var(--muted-foreground)}
+.agent-time-threads article>p{margin:0;font-size:11px;color:var(--muted-foreground)}
+.agent-time-threads article>p.is-open{color:var(--w-warn);font-weight:600}
+/* On a phone the waiting button and Find a person share one row; the button says it in its short words. */
+.agent-waiting-button .is-short{display:none}
+@container(max-width:650px){.agent-waiting-button{flex:0 0 auto;padding:9px 10px}.agent-waiting-button .is-long{display:none}.agent-waiting-button .is-short{display:inline}.agent-world-observer:has(.agent-waiting-button) .agent-find{flex:1 1 0;min-width:0}.agent-time-views button{padding:4px 8px;font-size:11px}.agent-time-threads article{flex-basis:220px}}

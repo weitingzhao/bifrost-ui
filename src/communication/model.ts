@@ -22,11 +22,24 @@ export type Exchange = {
   stages: Partial<Record<Stage, Evidence[]>>;
   replyTo?: string; replies?: { id: string; evidence: Evidence }[];
   issue?: { label: string; evidence: Evidence }
+  /** From the letters read (letters.ts): the mailbox kind (ask, answer, help, handover, note) and the envelope type. */
+  kind?: string; type?: string
+  /** The letter's text as the letters read gives it, secrets already masked there; absent when that read has none. */
+  text?: string; redacted?: boolean
+  /** The topics the sender filed it under (the envelope's about); a thread on the page groups by the first. */
+  about?: string[]
+  /** When the first answer came, null when none came; absent when the letters read does not cover this letter. */
+  answeredAt?: string | null
+  /** How long an ask waited (to its answer, or to the read when none came); null when the read does not measure it. */
+  waitedSeconds?: number | null
 }
 export type CommunicationSnapshot = {
   version: 1; members: Member[]; exchanges: Exchange[];
   coverage: { state: 'loading' | 'ready' | 'error'; note: string; updatedAt?: string; truncated: boolean }
+  /** What the letters read covered (letters.ts); absent where the host does not read letters. */
+  letters?: LettersCoverage
 }
+export type LettersCoverage = { state: 'loading' | 'ready' | 'error'; note: string; readAt?: string; since?: string; limit: number; count: number }
 export const STAGES: readonly Stage[] = ['sent', 'delivered', 'opened', 'acknowledged', 'accepted', 'replied', 'completed', 'audited']
 export const STAGE_LABEL: Record<Stage, string> = { sent: 'Sent', delivered: 'Inbox delivery', opened: 'Opened by recipient', acknowledged: 'ACK', accepted: 'Accepted', replied: 'Reply', completed: 'Completed', audited: 'Audit' }
 /** Rebuild from retained facts, so an ACK arriving before its message remains visible and deduplicated. */
