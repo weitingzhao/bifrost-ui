@@ -77,3 +77,14 @@ test('every frame rule hangs on a data-frame attribute and the sheet stays opt-i
   assert.deepEqual(parts.filter((p) => !p.includes('data-frame')), [])
   assert.doesNotMatch(css('bifrost-ui.css'), /frame\.css/)
 })
+
+// 事故 2026-12-03, LANE-UILOOK: the reset hung on "any button under any [data-frame]", so it stripped a page's own
+// buttons inside a pane and under another element an app had marked data-frame. A bare [data-frame] may only name
+// the marked element itself, never reach through a combinator to whatever is inside.
+const reaching = /\[data-frame\](?:::?[a-z-]+)?(?:\s+|\s*[>+~]\s*)(?=[^\s,{>+~])/g
+test('no frame rule reaches through a bare data-frame to whatever is inside', () => {
+  const css = readFileSync(join(repoRoot, 'src', 'styles', 'frame.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  assert.deepEqual(css.match(reaching) ?? [], [])
+  // Positive control of the same pattern: both selectors that caused it are found.
+  assert.equal(':root [data-frame] button,\n:root [data-frame]::before > a {'.match(reaching).length, 2)
+})
