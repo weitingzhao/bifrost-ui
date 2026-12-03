@@ -73,7 +73,8 @@
   cursor: pointer; white-space: nowrap; min-height: 100%; }
 .g2-menu button:hover { background: color-mix(in srgb, var(--g2-menu-ink) 12%, transparent); }
 .g2-menu button.on { background: var(--ops-accent); color: var(--ops-accent-ink); font-weight: 700; }
-.g2[data-device='phone'] .g2-menu button { padding: 0 var(--s3); min-width: 44px; }
+/* Phone: five words fit a 375 screen with 8px sides (12px overflowed by 20px and cut the last); more still scroll. */
+.g2[data-device='phone'] .g2-menu button { padding: 0 var(--s2); min-width: 44px; }
 
 /* Search and tools */
 .g2-search { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s2) 0 var(--s4); z-index: 5; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
