@@ -195,7 +195,7 @@ const STYLE = `
   .cr-head{flex-wrap:wrap}.cr-actions{margin-left:0}.cr-actions [data-slot=button]{min-height:40px}
   .cr-board{padding:6px;gap:5px}.cr-groups{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
   .rw-body .cr-group{flex-direction:column;align-items:stretch;padding:2px 3px 3px;gap:2px}.cr-glamps{max-width:none;justify-content:flex-start}.cr-gname{font-size:8px}.cr-gname2{font-size:8px;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}.cr-l{width:8px;height:8px}.cr-glamps{gap:2px}
-  .cr-stage h3{margin-bottom:3px;font-size:9px}.cr-empty{font-size:9px;padding:4px 6px}
+  .cr-stage h3{margin-bottom:3px;font-size:12px}.cr-empty{font-size:9px;padding:4px 6px}
   /* the board already shows what is unread; the list keeps what needs attention */
   /* on a phone the board is the list: a lit group names its module; tapping it says why (one screen) */
   .cr-ann{display:none}.cr-head h2{font-size:20px;white-space:nowrap}
