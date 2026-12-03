@@ -115,14 +115,17 @@
 @container ledger (max-width: 959.98px) {
   .ledger-grid[data-beside][data-open] .ledger-list { display: none; }
   .ledger-grid[data-beside] .ledger-detail { margin-top: 0; padding-top: 0; border-top: 0; }
+  /* A pill with words, not a bare round arrow: the host's page already has a round back (STG Console, 2026-12-03, two
+     identical arrows stacked on a phone); this one says what it returns to. */
   .ledger-grid[data-beside] .ledger-back {
-    display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0 0 8px; padding: 0;
-    border: 0; border-radius: 50%; background: var(--ledger-rule); color: inherit; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; appearance: none;
+    display: inline-flex; align-items: center; gap: 4px; height: 32px; margin: 0 0 8px; padding: 0 12px 0 8px;
+    border: 0; border-radius: 999px; background: var(--ledger-rule); color: inherit; font: inherit; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; appearance: none;
   }
+  .ledger-grid[data-beside] .ledger-back > span { font-size: 18px; line-height: 1; margin-top: -2px; }
   .ledger-grid[data-beside] .ledger-back:focus-visible { outline: 2px solid var(--ledger-info); outline-offset: 2px; }
   .ledger-grid[data-beside] .ledger-detail-title { font-size: 20px; }
 }
-@media (pointer: coarse) { .ledger-grid[data-beside] .ledger-back { width: 44px; height: 44px; } }
+@media (pointer: coarse) { .ledger-grid[data-beside] .ledger-back { height: 44px; padding: 0 16px 0 12px; font-size: 15px; } }
 
 /*
  * Narrow (the grid's own width under 560 px, a phone): one row is one card, no sideways scroll. The first cell is the

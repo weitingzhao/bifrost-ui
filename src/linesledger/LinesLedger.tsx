@@ -126,7 +126,7 @@ export function LinesLedger({ lines, selected, onSelect, detail, errors = [], de
   const scope = `the lines' ledgers the platform keeps; each item's state computed from commits, PROD releases and audit conclusions${lines?.window ? ` (commits read: ${lines.window})` : ''}${lines?.computed_at ? `, at ${operatorTime(lines.computed_at)}` : ''}; nothing typed in`
   return <section aria-label="Lines' ledgers" style={{ minWidth: 0 }}>
     {errors.map(e => <p key={e} role="alert" style={{ margin: '0 0 8px' }}>{e}</p>)}
-    <LedgerGrid table={table} selected={selected} onSelect={onSelect} scope={scope} detailBeside
+    <LedgerGrid table={table} selected={selected} onSelect={onSelect} scope={scope} detailBeside backLabel="All lines"
       detail={key => key === detail?.id ? lineBlocks(detail, evidenceHref)
         : detailError && key === selected ? [{ kind: 'note', text: `This line could not be read: ${detailError}`, tone: 'fail' }]
         : [{ kind: 'note', text: 'Reading this line…', tone: 'pending' }]} />

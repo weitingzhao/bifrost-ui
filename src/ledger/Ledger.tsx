@@ -20,14 +20,16 @@ export type LedgerGridProps = {
   /**
    * Open the picked row beside the table instead of under it (opt-in; default under). From a grid 960 px wide the
    * table is a list on the left and the detail stays in view on the right; narrower, the opened row replaces the list
-   * and a round back button (onSelect('')) returns to it. Design system rule 31 (list → inspector / pushed page).
+   * and a back pill (onSelect('')) returns to it. Design system rule 31 (list → inspector / pushed page).
    */
   detailBeside?: boolean
+  /** The back pill's words, naming what it returns to ("All lines"); default "All rows". */
+  backLabel?: string
 }
 const PAGE_SIZE = 50
 
 /** Projection only: local filtering/paging over supplied rows; no acquisition or workflow commands. */
-export function LedgerGrid({ table, selected, onSelect, scope, detail, detailBeside = false }: LedgerGridProps) {
+export function LedgerGrid({ table, selected, onSelect, scope, detail, detailBeside = false, backLabel = 'All rows' }: LedgerGridProps) {
   const [filter, setFilter] = useState('')
   const [sort, setSort] = useState(-1)
   const [descending, setDescending] = useState(false)
@@ -68,7 +70,7 @@ export function LedgerGrid({ table, selected, onSelect, scope, detail, detailBes
     {pages > 1 && <nav aria-label="Ledger pages"><button type="button" disabled={current === 0} onClick={() => setPage(current - 1)}>Previous page</button><span>{`Page ${current + 1} of ${pages}`}</span><button type="button" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>Next page</button></nav>}
     </div>
     {open && <section aria-label="Selected row detail" className="ledger-detail" ref={detailRef}>
-      {detailBeside && <button type="button" className="ledger-back" aria-label="Back to all rows" onClick={() => onSelect('')}>‹</button>}
+      {detailBeside && <button type="button" className="ledger-back" onClick={() => onSelect('')}><span aria-hidden="true">‹</span>{backLabel}</button>}
       <p className="ledger-detail-title">{label !== undefined ? cellText(label) : selected}</p>
       <CardView body={blocks!} />
     </section>}
