@@ -70,6 +70,18 @@ export function waitText(seconds: number): string {
   return Math.max(m, 0) + ' min'
 }
 
+/**
+ * What a letter is called on a card or a heading: the sender's summary, else the first line of the masked body the
+ * read returned, else its label (the letter type). Letters relayed from the bus carry no summary, and every card
+ * read "note".
+ */
+export function letterHeadline(x: Pick<Exchange, 'summary' | 'text' | 'label'>): string {
+  if (x.summary) return x.summary
+  const line = x.text?.split('\n').map(l => l.trim()).find(Boolean)
+  if (line) return line.length > 120 ? line.slice(0, 119) + '…' : line
+  return x.label
+}
+
 export type LetterThread = { key: string; letters: Exchange[]; open?: Exchange; answered: boolean }
 /**
  * The letters grouped by what the read says they belong to: the first topic (about), else the first letter of its

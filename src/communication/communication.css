@@ -226,3 +226,11 @@
 .agent-world .agent-time-threads button.agent-thread-back{align-self:flex-start;min-height:40px;padding:0 10px;background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:5px;font-size:13px}
 .agent-waiting-button .is-short{display:none}
 @container(max-width:650px){.agent-waiting-button{flex:0 0 auto;padding:9px 10px}.agent-waiting-button .is-long{display:none}.agent-waiting-button .is-short{display:inline}.agent-world-observer:has(.agent-waiting-button) .agent-find{flex:1 1 0;min-width:0}.agent-time-views button{padding:4px 10px;font-size:12px}.agent-timeline header small{font-size:12px}.agent-world-panel small{font-size:12px}.agent-time-views{margin-left:0}.agent-time-why{position:absolute;top:6px;right:8px}.agent-time-threads>button,.agent-time-threads>article{flex-basis:220px}}
+/* With the details panel open at 1280 the timeline header is ~890px wide: the view switch and the actions wrapped
+   inside their buttons ("By / line"). A button's words stay on one line; the row wraps between buttons. */
+.agent-time-views button,.agent-time-actions button{white-space:nowrap}
+/* A thread card keeps its width: with min-width:auto a long one-line title (a bus relay's first body line) grew the
+   card to the title's length. The title ends in an ellipsis; the card's title attribute holds it whole. */
+.agent-time-threads>button,.agent-time-threads>article{min-width:0;max-width:260px;box-sizing:border-box}
+.agent-time-threads.is-open>article{max-width:230px}
+.agent-time-threads .agent-thread-letter{max-width:220px}

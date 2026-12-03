@@ -3,6 +3,7 @@ import { memberHue, workstation } from './cityArt'
 import { spriteUrl } from '../city/sprites'
 import { lastAt, type CommunicationSnapshot, type Exchange, type Member } from './model'
 import { shortName, toolName } from './names'
+import { letterHeadline } from './letters'
 import { Glyph } from '../city/worldGlyphs'
 import { TOWN_LANDMARKS } from '../city/library/towns'
 type Props={snapshot:CommunicationSnapshot; selected?:Exchange; pending?:Exchange; focusedMember:string; historical:boolean; onMember:(id:string)=>void; onSelect:(id:string)=>void
@@ -55,8 +56,8 @@ export function CollaborationScene({snapshot,selected,pending,focusedMember,hist
    {seat&&<small>{seat.role}{m.memberships.length>1?' · '+m.memberships.length+' memberships':''}{m.tool?' · '+toolName(m.tool):''}</small>}
    {!unknown&&<small className={'agent-station-seen'+(quiet?'':' is-recent')} title={'Recency of what this member itself is recorded doing (its reports, letters it sent, ACKs it gave); quiet after '+QUIET_AFTER_MS/3600_000+' h'}>{since===undefined?'Nothing of its own recorded':quiet?'Quiet · last seen '+ago(since)+' ago':'Seen '+ago(since)+' ago'}</small>}
    {!historical&&(m.work?.doing||m.activity?.label)&&<small className="agent-station-work">{m.work?.doing||m.activity?.label}</small>}</span></button>})}
-  {selected?<button className="agent-scene-exchange" onClick={()=>onSelect(selected.channel+':'+selected.id)}><strong>{selected.issue?'! '+selected.issue.label:selected.summary??selected.label}</strong><span>Inspect communication →</span></button>
-   :pending&&<div className="agent-scene-exchange is-pending"><strong>{pending.summary??pending.label??'letter'}</strong><span>Not at this time yet</span></div>}
+  {selected?<button className="agent-scene-exchange" onClick={()=>onSelect(selected.channel+':'+selected.id)}><strong>{selected.issue?'! '+selected.issue.label:letterHeadline(selected)}</strong><span>Inspect communication →</span></button>
+   :pending&&<div className="agent-scene-exchange is-pending"><strong>{letterHeadline(pending)??'letter'}</strong><span>Not at this time yet</span></div>}
   {!members.length&&<p className="agent-scene-empty">Select a member to explore their work and collaborations.</p>}
   <p className="agent-scene-legend" title={'Solid path: '+(selected?.channel==='event'?'consumer receipt':'inbox evidence')+'. Dashed: delivery not observed. Color identifies a member, never status. A dim room: nothing of its own recorded in the last 3 h.'}>Solid: {selected?.channel==='event'?'receipt':'delivered'} · Dashed: not observed · Color = member · Dim = quiet 3 h</p>
  </section>
