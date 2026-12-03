@@ -68,7 +68,7 @@ export interface StatusListProps extends Omit<React.HTMLAttributes<HTMLElement>,
 /** Named things and how each one is, as small menu rows. */
 export function StatusList({ title, rows, note, ...props }: StatusListProps) {
   return (
-    <section data-frame="status-list" aria-label={title} {...props}>
+    <section data-frame="status-list" data-glide-box="" aria-label={title} {...props}>
       <h4>{title}</h4>
       {note != null ? <p data-frame-part="note">{note}</p> : null}
       {rows.length ? (
@@ -78,7 +78,7 @@ export function StatusList({ title, rows, note, ...props }: StatusListProps) {
             return (
               <li key={key}>
                 {onSelect
-                  ? <button type="button" data-frame="status" data-tone={tone} title={why} onClick={onSelect}>{inner}</button>
+                  ? <button type="button" data-frame="status" data-tone={tone} data-glide="" title={why} onClick={onSelect}>{inner}</button>
                   : <div data-frame="status" data-tone={tone} title={why}>{inner}</div>}
               </li>
             )
@@ -139,7 +139,7 @@ export const FrameSidebar = React.forwardRef<HTMLElement, FrameSidebarProps>(
           {searchHint ? <kbd>{searchHint}</kbd> : null}
         </button>
       ) : null}
-      <div data-frame-part="scroll">{children}</div>
+      <div data-frame-part="scroll" data-glide-box="">{children}</div>
       {footer ? <footer data-frame-part="foot">{footer}</footer> : null}
     </aside>
   ),
@@ -193,7 +193,7 @@ export interface LiveRowProps extends Omit<ButtonProps, 'title'> {
 /** One live thing, or one page. No symbol per kind: the section title and the second line say what it is. */
 export const LiveRow = React.forwardRef<HTMLButtonElement, LiveRowProps>(
   ({ title, sub, trailing, trailingTone, tone, face, faceHue = 'neutral', selected, ...props }, ref) => (
-    <button ref={ref} type="button" data-frame="row" data-plain={sub ? undefined : ''} aria-current={selected ? 'true' : undefined} {...props}>
+    <button ref={ref} type="button" data-frame="row" data-glide="" data-plain={sub ? undefined : ''} aria-current={selected ? 'true' : undefined} {...props}>
       {face ? (
         <span data-frame="face" data-hue={faceHue}>
           {face}

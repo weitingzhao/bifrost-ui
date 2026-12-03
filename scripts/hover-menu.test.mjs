@@ -1,6 +1,7 @@
 // The hover menu's timing (LANE-UILOOK), compiled with the package's tsc and run against a mocked clock.
 import assert from 'node:assert/strict'
 import { readFileSync, rmSync } from 'node:fs'
+import { registerHooks } from 'node:module'
 import { join } from 'node:path'
 import { after, before, mock, test } from 'node:test'
 import { pathToFileURL } from 'node:url'
@@ -10,9 +11,23 @@ import { repoRoot } from './public-exports.mjs'
 
 const out = join(repoRoot, `dist.tmp-test-hover-menu-${process.pid}`)
 let createHoverMenu
+let markAim
+let installGlide
+registerHooks({
+  resolve(specifier, context, next) {
+    try {
+      return next(specifier, context)
+    } catch (err) {
+      if (!specifier.startsWith('.') || !context.parentURL?.includes('/dist.tmp-test-hover-menu-')) throw err
+      return next(`${specifier}.js`, context)
+    }
+  },
+})
+
 before(async () => {
   compileWithTsc(repoRoot, out)
-  ;({ createHoverMenu } = await import(pathToFileURL(join(out, 'frame', 'hoverMenu.js')).href))
+  ;({ installGlide } = await import(pathToFileURL(join(out, 'frame', 'glide.js')).href))
+  ;({ createHoverMenu, markAim } = await import(pathToFileURL(join(out, 'frame', 'hoverMenu.js')).href))
 })
 after(() => rmSync(out, { recursive: true, force: true }))
 
@@ -36,7 +51,7 @@ test('the mark moves at once, a sweep goes nowhere, a short stay goes once even 
   assert.equal(menu.holdsClick(), true)
   menu.move(mouse(item('a')))
   assert.deepEqual(aims, ['a'])
-  tick(30); menu.move(mouse(item('b'))); tick(40); menu.move(mouse(item('b'))); tick(39)
+  tick(30); menu.move(mouse(item('b'))); tick(80); menu.move(mouse(item('b'))); tick(79)
   assert.deepEqual(log, ['open'])
   tick(1); menu.move(mouse(item('b'))); tick(1000)
   assert.deepEqual(log, ['open', 'b'])
@@ -74,4 +89,76 @@ test('the switcher pills are at least 40px tall under a finger', () => {
   const heights = [...block.matchAll(/data-frame='(switch-\w+)'\] \{[^}]*?height: (\d+)px/g)].map((m) => [m[1], Number(m[2])])
   assert.deepEqual(heights.map((h) => h[0]), ['switch-menu', 'switch-page'])
   for (const [name, px] of heights) assert.ok(px >= 40, `${name} is ${px}px`)
+})
+
+// 2026-12-03, LANE-UILOOK: marks that jumped with no easing read as dropped frames; a capsule now glides, setting
+// down on the current item first so it travels from there, and it is gone when the pointer leaves.
+test('a capsule sets down on the current item, then goes to the one aimed at', () => {
+  const trail = []
+  const make = (name, rect, attrs = {}) => {
+    const a = new Map(Object.entries(attrs))
+    const style = {}
+    Object.defineProperty(style, 'transform', { set: (v) => trail.push([name, v]) })
+    return { name, rect, style, kids: [], clientLeft: 0, clientTop: 0, scrollLeft: 0, scrollTop: 0, offsetWidth: 0,
+      getBoundingClientRect: () => rect, setAttribute: (k, v) => a.set(k, v), removeAttribute: (k) => a.delete(k),
+      toggleAttribute: (k, on) => (on ? a.set(k, '') : a.delete(k)), hasAttribute: (k) => a.has(k), getAttribute: (k) => a.get(k) ?? null }
+  }
+  const box = (left, top) => ({ left, top, width: 50, height: 23 })
+  const current = make('current', box(20, 40), { 'data-frame': 'switch-page', 'aria-current': 'page' })
+  const next = make('next', box(120, 90), { 'data-frame': 'switch-page' })
+  next.closest = () => null
+  const menu = make('menu', box(10, 10))
+  const lenses = () => menu.kids
+  menu.querySelectorAll = (q) => (q.includes('glide-lens') ? [...lenses()] : [current, next].filter((e) => e.hasAttribute('data-aim')))
+  menu.querySelector = (q) => {
+    const kind = /switch-(menu|page)|data-kind="(menu|page)"/.exec(q)
+    if (q.includes('glide-lens')) return lenses().find((l) => l.getAttribute('data-kind') === kind[2]) ?? null
+    if (kind[1] !== 'page') return null
+    return [current, next].find((e) => e.hasAttribute(q.includes('[data-aim]') ? 'data-aim' : 'aria-current')) ?? null
+  }
+  menu.ownerDocument = { createElement: () => { const l = make('lens', box(0, 0)); l.remove = () => { menu.kids = menu.kids.filter((k) => k !== l) }; return l } }
+  menu.append = (l) => menu.kids.push(l)
+  menu.style = {}
+  markAim(menu, next)
+  assert.deepEqual(trail.map((x) => x[1]), ['translate(10px, 30px)', 'translate(110px, 80px)'])
+  assert.equal(lenses().length, 1)
+  assert.equal(lenses()[0].hasAttribute('data-still'), false)
+  markAim(menu, null)
+  assert.equal(lenses().length, 0)
+})
+
+// 2026-12-03, LANE-UILOOK: the gliding mark became the standard for every menu; a phone and a finger must see none of
+// it, and a menu's current item is where it goes home.
+test('the standard mark follows a mouse over marked items, goes home on leaving, and ignores a finger', (t) => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  t.after(() => mock.timers.reset())
+  const moves = []
+  const el = (name, left, attrs = {}) => {
+    const a = new Map(Object.entries(attrs)); const style = {}
+    Object.defineProperty(style, 'transform', { set: (v) => moves.push(v) })
+    return { name, style, kids: [], isConnected: true, clientLeft: 0, clientTop: 0, scrollLeft: 0, scrollTop: 0, offsetWidth: 0,
+      getBoundingClientRect: () => ({ left, top: 0, width: 40, height: 20 }), setAttribute: (k, v) => a.set(k, v),
+      removeAttribute: (k) => a.delete(k), hasAttribute: (k) => a.has(k), getAttribute: (k) => a.get(k) ?? null }
+  }
+  const box = el('box', 0), home = el('home', 10, { 'data-glide': '' }), far = el('far', 90, { 'data-glide': '' })
+  for (const i of [home, far]) i.closest = (q) => (q === '[data-glide]' ? i : box)
+  box.contains = (n) => n === home || n === far
+  box.querySelectorAll = () => [...box.kids]
+  box.querySelector = (q) => (q.includes('glide-lens') ? box.kids[0] ?? null : home)
+  box.ownerDocument = { createElement: () => { const l = el('lens', 0); l.remove = () => { box.kids = [] }; return l } }
+  box.append = (l) => box.kids.push(l)
+  const on = {}
+  const stop = installGlide({ addEventListener: (k, f) => { on[k] = f }, removeEventListener: (k) => delete on[k] })
+  on.pointerover({ pointerType: 'touch', target: far })
+  assert.equal(box.kids.length, 0)
+  on.pointerover({ pointerType: 'mouse', target: far })
+  assert.deepEqual(moves, ['translate(10px, 0px)', 'translate(90px, 0px)'])
+  assert.equal(box.getAttribute('data-frame-glide'), 'box')
+  on.pointerout({ relatedTarget: null })
+  assert.equal(moves.at(-1), 'translate(10px, 0px)')
+  mock.timers.tick(240)
+  assert.equal(box.kids.length, 0)
+  assert.equal(box.hasAttribute('data-frame-glide'), false)
+  stop()
+  assert.deepEqual(Object.keys(on), [])
 })

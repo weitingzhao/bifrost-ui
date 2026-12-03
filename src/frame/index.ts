@@ -25,4 +25,5 @@ export {
   type FaceHue,
 } from './Frame'
 export { editShortcuts, DOCK_MAX, type Shortcuts, type ShortcutEdit } from './shortcuts'
+export { useGlide, installGlide } from './glide'
 export { useHoverMenu, createHoverMenu, type HoverMenuOptions, type RestPointer } from './hoverMenu'

@@ -1,9 +1,11 @@
 /**
- * A menu a mouse opens by resting on its button. The mark follows the pointer at once; an item it stays on for a
+ * A menu a mouse opens by resting on its button. The mark glides after the pointer at once; an item it stays on for a
  * moment is gone to, with the menu still up. Moving away puts the menu away; Escape asks to go back. Sweeping
  * across goes nowhere. Touch and keys are left to the menu itself.
  */
 import * as React from 'react'
+
+import { holdBox, placeLens, releaseBox } from './glide'
 
 export interface HoverMenuOptions {
   onOpenChange(open: boolean): void
@@ -16,6 +18,7 @@ export interface HoverMenuOptions {
   openDelay?: number
   closeDelay?: number
   /** `data-rest-ms` on an item overrides it, for places that are heavy to show. */
+  /** Long enough that the mark has all but landed before the page behind changes. */
   restDelay?: number
 }
 
@@ -92,7 +95,7 @@ export function createHoverMenu(options: () => HoverMenuOptions) {
       restT = setTimeout(() => {
         went = true
         options().onRest(item)
-      }, Number(item.getAttribute('data-rest-ms')) || (options().restDelay ?? 80))
+      }, Number(item.getAttribute('data-rest-ms')) || (options().restDelay ?? 160))
     },
     /** True when the button's click must not toggle the menu shut: hovering already opened it. */
     holdsClick: () => open && byHover,
@@ -106,13 +109,20 @@ export function createHoverMenu(options: () => HoverMenuOptions) {
 
 type Pointer = React.PointerEvent<HTMLElement>
 
-/** `data-aim` on the item under the pointer and on its column's menu name; `data-aiming` on the menu. */
-function markAim(menu: HTMLElement | null, item: HTMLElement | null) {
+const KINDS = ['menu', 'page'] as const
+
+/** `data-aim` on the item under the pointer and on its column's menu name; the gliding mark goes to both. */
+export function markAim(menu: HTMLElement | null, item: HTMLElement | null) {
   if (!menu) return
   menu.querySelectorAll('[data-aim]').forEach((el) => el.removeAttribute('data-aim'))
-  menu.toggleAttribute('data-aiming', item !== null)
   item?.setAttribute('data-aim', '')
   item?.closest('[data-frame="switch-col"]')?.querySelector('[data-frame="switch-menu"]')?.setAttribute('data-aim', '')
+  if (!item) return releaseBox(menu)
+  holdBox(menu, 'aim')
+  for (const kind of KINDS) {
+    const mark = `[data-frame="switch-${kind}"]`
+    placeLens(menu, kind, menu.querySelector<HTMLElement>(`${mark}[data-aim]`), menu.querySelector<HTMLElement>(`${mark}[aria-current]`))
+  }
 }
 
 /** `triggerProps` go on the menu's button, `contentProps` on a Popover's content. */
