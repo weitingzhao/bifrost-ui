@@ -1,6 +1,6 @@
 // styles/ops-look is the Console's look, dark and light, and the package is shared with Trade.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
@@ -69,4 +69,17 @@ test('dark and light name the same things, in the look and in the frame parts', 
     assert.deepEqual([...d].filter((n) => !l.has(n) && !same.has(n)), [], file)
     assert.deepEqual([...l].filter((n) => !d.has(n)), [], file)
   }
+})
+
+// 2026-12-03, LANE-UILOOK: the Console walk found a section summary at 2.27:1 in light. The library part fell back to
+// a dark literal for a --sk-* name that nothing gave a value there.
+test('light gives a value to every --sk- name the library reads', () => {
+  const src = join(repoRoot, 'src')
+  const read = readdirSync(src, { recursive: true })
+    .filter((f) => /\.(tsx?|css)$/.test(f))
+    .flatMap((f) => [...readFileSync(join(src, f), 'utf8').matchAll(/var\((--sk-[a-z0-9-]+)/g)].map((m) => m[1]))
+  assert.ok(read.includes('--sk-mute2'))
+  const look = css('ops-look.css')
+  const light = [...look.matchAll(/:root\[data-ops-theme='light'\]\[data-ops-style\] \{([^}]*)\}/g)].map((m) => m[1]).join('')
+  assert.deepEqual([...new Set(read)].filter((n) => !light.includes(`${n}:`)), [])
 })

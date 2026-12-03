@@ -206,6 +206,26 @@
   --ops-accent: linear-gradient(#3b4150, #3b4150);
 }
 
+/* The library's own --sk-* names. Several parts fall back to a dark literal where a name is missing, so light
+ * gives every neutral one a value; in dark the fallbacks already fit. */
+:root[data-ops-theme='light'][data-ops-style] {
+  --sk-ink: var(--foreground);
+  --sk-soft: var(--foreground);
+  --sk-mute: var(--muted-foreground);
+  --sk-mute2: var(--muted-foreground);
+  --sk-faint: var(--muted-foreground);
+  --sk-line: var(--border);
+  --sk-line0: var(--border);
+  --sk-line2: var(--border);
+  --sk-ground: var(--background);
+  --sk-surface: var(--popover);
+  --sk-raised: var(--card);
+  --sk-accent: var(--primary);
+  --sk-on-accent: var(--primary-foreground);
+  --sk-contract: #075985;
+  --sk-warn: var(--color-lamp-yellow);
+}
+
 /* A filled lamp is a mark, not a word: it keeps the bright hue of its state. */
 :root[data-ops-theme='light'][data-ops-style] .status-lamp--filled.lamp-ok { color: #188f4d; }
 :root[data-ops-theme='light'][data-ops-style] .status-lamp--filled.lamp-degraded { color: #c27400; }
