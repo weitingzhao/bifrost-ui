@@ -47,7 +47,6 @@ only (a lamp or a tag never takes them).
 | `--color-profit` | gain / up, signed | `#4ade80` | `#15803d` |
 | `--color-loss` | loss / down, signed | `#f87171` | `#b91c1c` |
 | `--color-unrealized` | unrealized — the whole column, either sign | `#fb923c` | `#9a3412` |
-| `--color-up` / `--color-down` | aliases of profit / loss | — | — |
 
 ## 2. Surfaces are materials, not boxes
 
@@ -275,7 +274,7 @@ counts, `actions` (as `PageHeadAction`) and underlined `tabs`. Filters go in a
 then fill the body. (`PageHeader`, with the description on screen, is the older
 head and is still used by the Ops console.)
 
-## 9. Phones and tablets — the layout layer (0.15.0)
+## 9. Phones and tablets — the layout layer (0.15.1)
 
 A screen that must work on a phone or an iPad mounts `LayoutProvider` once, at
 the root, inside `TooltipProvider`. It writes `data-w` (compact < 600 · medium <
@@ -295,15 +294,19 @@ the root, inside `TooltipProvider`. It writes `data-w` (compact < 600 · medium 
   `SheetContent`, `PopoverContent` and `ContextMenuContent` land as a sheet on
   compact by themselves. For a sheet of your own use `BottomSheet` (`material="view"`
   glass at half height, `"edit"` opaque at full; `actions`, the rightmost primary).
-- **A picked row's detail is a `DetailPane`**: a resident column when the layout
-  docks (wide, content area ≥ 1200), an opaque overlay otherwise, a bottom sheet on
-  compact. Its parent is `position: relative`; the pane is the scroller's sibling.
+- **A picked row's detail is a `DetailPane`**: a resident column when it fits
+  beside the page (wide, and the content area ≥ its `width` + 760 — 1200 for the
+  default 440; a page that lays out around it asks `useDocksAt(width)`), an opaque
+  overlay otherwise, a bottom sheet on compact. Its parent is `position: relative`; the pane is the scroller's sibling.
 - **Compact navigation is a `TabBar`** (five cells) instead of `ShellNavSidebar`,
   which is not drawn on compact and is an icon rail on medium / expanded.
 - **Tables on a phone keep 2–3 columns**: `DenseDataTable compactKeep={[1, 3, 5]}`
   (1-based); a row tap opens its full detail. Matrices keep their sideways scroll.
+  An empty first cell (a lamp, a checkbox) joins the first cell with text as the
+  sheet's title.
 - **Page hooks** (attributes, no classes): `data-sr-hide="compact"` ·
-  `data-sr-only="compact"` · `data-sr-stack` (one column on compact; `="medium"` from
+  `data-sr-hide="touch"` (a drag handle or a "drag to reorder" hint, hidden on
+  touch) · `data-sr-only="compact"` · `data-sr-stack` (one column on compact; `="medium"` from
   medium down) · `data-sr-grid2` · `data-sr-scroll` (one line that scrolls sideways) ·
   `data-sr-hint="keys"` (a shortcut hint hidden on touch until a key is pressed).
   `SectionBand foldAt={['compact', 'short']}` starts a reference section folded there.

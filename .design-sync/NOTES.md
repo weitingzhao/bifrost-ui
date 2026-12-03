@@ -143,6 +143,25 @@ Project: **Bifrost Dense UI** → https://claude.ai/design/p/72619b7a-f08a-4b68-
     of the 10-06 upload (kept at `.cache/remote-sync.local-2026-10-06.json`) because
     DesignSync needed a fresh `/design-login`; re-fetch the remote anchor before
     `finalize_plan` and re-run the driver if it differs.
+- **0.15.1 sync (2026-10-18)**: no new exports to map (`useDocksAt` · `docksAt` ·
+  `PAGE_FLOOR` · `ensureKeepRule` · `keepRule` are functions / a constant). Source
+  keys did not move although `DetailPane`, `rowDetail`, `SectionBand` and
+  `LayoutProvider` changed — 0 changed / 0 new, 133 re-uploaded on bundle + styling.
+  The Docked cell now docks by `useDocksAt(440)` (main ≥ 440 + 760 = 1200), which
+  the 1500 viewport still clears; checked by eye, as were SectionBand, DenseDataTable,
+  LayoutProvider, BottomSheet and TabBar.
+  - **Conventions drift found and fixed (Owner OK, same day).** §1's token table
+    listed `--color-up` / `--color-down`, removed in 0.4.15 and absent from the
+    compiled sheet — the row is gone. §9 said DetailPane docks at "content area ≥
+    1200", true only for the default 440 column — it now says `width` + 760 and
+    names `useDocksAt`. §9 also gained the row-detail title rule and
+    `data-sr-hide="touch"`. The name check has no unverified names left besides
+    `App` (sample), `bifrost-ui.css` (file), `prefers-reduced-transparency` (media
+    query) and `w-[37px]` (the counter-example). The header-only re-upload was a
+    second driver run (rebuild rule): upload `aux` only, render check sampled 10.
+  - **`list_projects`' `updatedAt` does not move on file writes** — it stayed at
+    05:12Z through two full uploads. It cannot tell you whether another sync ran;
+    re-fetch `_ds_sync.json` and compare `auxSha` / `bundleSha12` instead.
 - Every authored cell paints its own dark surface (`rounded-lg bg-background p-4
   text-foreground`, or `bg-sidebar` for sidebar pieces). The card chrome the converter
   emits is hard-coded light (`body{background:#fff}` in `lib/emit.mjs`, not forkable),
@@ -180,7 +199,7 @@ Project: **Bifrost Dense UI** → https://claude.ai/design/p/72619b7a-f08a-4b68-
   included — it is a sheet by default). UndoToast is `fixed`: `cardMode single`, viewport
   900x360. TokenSearchField's `Suggesting` cell types "n" on mount via the native value
   setter so the list shows in a still capture.
-- The render check's `errs` flag fires on 32 unauthored shadcn sub-exports
+- The render check's `errs` flag fires on 31 (0.15.1) unauthored shadcn sub-exports
   (`DialogContent`, `SheetTitle`, `TooltipTrigger`, …): each throws "must be used
   within" on its floor card. Expected, and the driver counts them clean.
 
