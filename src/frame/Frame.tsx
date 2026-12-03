@@ -223,6 +223,7 @@ export interface ShortcutItem {
   label: string
   icon: React.ReactNode
   badge?: React.ReactNode
+  /** With a badge, the badge's colour (red when absent); without one, a dot on the icon. */
   tone?: FrameTone
   onSelect: () => void
 }
@@ -232,8 +233,8 @@ function Shortcut({ item, kind }: { item: ShortcutItem; kind: 'slot' | 'tile' })
     <button type="button" data-frame={kind} onClick={item.onSelect}>
       <span data-frame-part="icon">
         {item.icon}
-        {item.badge != null ? <Count value={item.badge} tone="fail" /> : null}
-        {item.tone ? <Dot tone={item.tone} /> : null}
+        {item.badge != null ? <Count value={item.badge} tone={item.tone ?? 'fail'} />
+          : item.tone ? <Dot tone={item.tone} /> : null}
       </span>
       <small>{item.label}</small>
     </button>

@@ -108,3 +108,15 @@ test('the touch size of a round button leaves the dock alone', () => {
   assert.equal(sizing.length, 1)
   assert.ok(sizing[0].includes(":not(:where([data-frame='dock'])) > button[data-frame='round']"), sizing[0])
 })
+
+// 2026-12-03, LANE-UILOOK: a dock shortcut with a count and a tone drew both marks in one corner, and the dot covered
+// the number.
+test('a shortcut with a count draws no dot over it', () => {
+  const icon = React.createElement('svg')
+  const draw = (extra) => render(React.createElement(frame.PhoneDock, { scope: 'Now', items: [{ key: 'inbox', label: 'Inbox', icon, onSelect() {}, ...extra }], onMore() {} }))
+  const counted = draw({ badge: 5, tone: 'warn' })
+  assert.match(counted, /data-frame="count" data-tone="warn">5</)
+  assert.doesNotMatch(counted, /data-frame="dot"/)
+  // Positive control: without a count the same tone is a dot.
+  assert.match(draw({ tone: 'warn' }), /data-frame="dot" data-tone="warn"/)
+})
