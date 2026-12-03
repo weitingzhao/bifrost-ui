@@ -1,4 +1,5 @@
 import { Draw, faces, hash, type Sprite } from '../kit'
+import { integrationHall } from './workplaces'
 import { atLight } from './night'
 import { sheetsOf, type Place } from '../places'
 import type { Light } from '../light'
@@ -31,6 +32,7 @@ export const TOWN_LANDMARKS: Record<string, () => Sprite> = {
   'ground-support': groundSupport,
   'comms-tower': commsTower,
   workshop,
+  'integration-hall': integrationHall,
   'measuring-office': measuringOffice,
   dispatch,
 }

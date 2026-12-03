@@ -55,6 +55,12 @@ export function rulesBroken(content: { tree: Place; functions?: { id: string }[]
     if (p.style && p.style !== 'campus' && !(p.style in TOWN_LANDMARKS)) out.push(`${where}: town ${p.style} is not in the catalogue (${Object.keys(TOWN_LANDMARKS).join(', ')})`)
     if (p.role !== undefined && !(BUILDING_ROLES as readonly string[]).includes(p.role)) out.push(`${where}: building role ${String(p.role)} is not in the catalogue (${BUILDING_ROLES.join(', ')})`)
     if (p.role !== undefined && p.kind !== 'building') out.push(`${where}: a role is a building's; a ${p.kind} has none`)
+    if (p.processes) {
+      const ps = p.processes
+      if (p.kind !== 'building' || !['inspection', 'shipping'].includes(ps.kind)) out.push(`${where}: installed processes need an inspection or shipping building`)
+      if (!READ_SOURCE.test(ps.source)) out.push(`${where}: installed processes must name a read source`)
+      if (new Set(ps.items.map(i => i.id)).size !== ps.items.length) out.push(`${where}: installed process ids must be unique`)
+    }
     if (p.flow && p.kind !== 'building') out.push(`${where}: a flow is a building's; a ${p.kind} has none`)
     if (p.flow && ((p.flow.perMin != null && p.flow.perMin < 0) || !READ_SOURCE.test(p.flow.source))) out.push(`${where}: a flow is requests a minute read from a query or an API path, not "${p.flow.source}"`)
     const t = p.face?.tally

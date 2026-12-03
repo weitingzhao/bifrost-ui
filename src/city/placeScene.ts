@@ -10,6 +10,7 @@ import { deviceKey, deviceSprite, facilityOf, formOfPlace, levelsOf } from './de
 import { frameOf, type Frame } from './viewport'
 import { LANDMARKS } from './library/landmarkLooks'
 import { buildingKey, buildingSprite } from './library/buildings'
+import { processBuilding, processKey } from './units/processRoom'
 import { atLight } from './library/night'
 import { doorQueueKey, withDoorQueue } from './units/counterRoom'
 import { cellsOf, modulesOf, TOWN_LANDMARKS, townKey, townSprite } from './library/towns'
@@ -420,6 +421,12 @@ export class PlaceScene extends Phaser.Scene {
         const lm = LANDMARKS[k.landmark], key = `g2:lm:${k.landmark}:${this.light}`, light = this.light, seed = hash(k.landmark)
         this.cells.set(key, lm.n)
         return { id: p.id, key, make: () => atLight(lm.make(), light, seed) }
+      }
+      // Installed processes reuse their room's standard part in the building's cutaway exterior.
+      if (kind === 'building' && k?.processes) {
+        const works = k.processes, light = this.light, flow = k.flow
+        const make = () => processBuilding(works, p.w, p.h, hue, light)
+        return { id: p.id, key: `${processKey(works)}:${p.w}x${p.h}:${hue}:${light}:${flow ? doorQueueKey(flow.perMin) : ''}`, make: () => flow ? withDoorQueue(make(), p.w, p.h, flow.perMin, light) : make() }
       }
       // A building of a claimed role, from the building catalogue (library/buildings.ts), grown to its footprint.
       if (kind === 'building' && k?.role && !k.facility) {

@@ -10,8 +10,8 @@ import { Draw, INK, faces, type Sprite } from '../kit'
  *   planning-office    the drafting office: a low office, a blueprint wall on its front, a plan table hall
  *   ground-support     the ground support yard: two service tanks, a pipe bridge, the low service hangar
  *   comms-tower        the communications station: a lattice tower, the equipment hall at its foot
- *   workshop           the workshop: a sawtooth roof over the shop floor, a roller door, the tool store
- *   measuring-office   the measuring office: the office and its gauge, a tall dial on the front
+ *   workshop           the workshop: framed north-light bays, roller doors and an attached tool hatch
+ *   measuring-office   the evidence office: archive wing, inspection room and entry portico
  *   dispatch           the dispatch station: red bay doors, the watch tower with its beacon
  */
 
@@ -84,44 +84,7 @@ export function commsTower(): Sprite {
   return g.done()
 }
 
-export function workshop(): Sprite {
-  const g = new Draw(4, 4, 110)
-  lot(g)
-  // The shop floor under a sawtooth roof.
-  const x0 = 0.5, x1 = 3.5, y0 = 0.6, y1 = 2.8, h = 30
-  g.shadow(x0, y0, x1 - x0, y1 - y0, 0.4)
-  g.box(x0, y0, x1 - x0, y1 - y0, h, faces('#f3efe6', '#e3ddd0', '#cdc6b7'))
-  for (let k = 0; k < 4; k++) {
-    const a = x0 + k * (x1 - x0) / 4, b = a + (x1 - x0) / 4
-    g.poly('#bfe0f5', [[b, y0, h + 12], [b, y1, h + 12], [b, y1, h], [b, y0, h]], 0.8)
-    g.poly('#e8e3d8', [[a, y0, h], [b, y0, h + 12], [b, y1, h + 12], [a, y1, h]], 0.9)
-  }
-  const W = (x1 - x0) * U
-  g.face('left', x0, y1, 0, `<rect x="${n1(W * 0.12)}" y="-24" width="${n1(W * 0.36)}" height="24" fill="#8b93a3" stroke="${INK}" stroke-width="1"/>${[...Array(6)].map((_, i) => `<line x1="${n1(W * 0.12)}" y1="${-4 - i * 3.4}" x2="${n1(W * 0.48)}" y2="${-4 - i * 3.4}" stroke="#6d7586" stroke-width="0.6"/>`).join('')}`)
-  g.windows('left', x0 + (x1 - x0) * 0.55, y1, (x1 - x0) * 0.42, 8, 24, 1, 3)
-  // The tool store beside it.
-  g.box(2.4, 3.0, 1.1, 0.7, 16, faces('#f0b23a', '#e09a2a', '#c9871f'))
-  return g.done()
-}
-
-export function measuringOffice(): Sprite {
-  const g = new Draw(4, 4, 140)
-  lot(g)
-  // The office.
-  g.shadow(0.6, 1.2, 2.8, 2.2, 0.4)
-  g.box(0.6, 1.2, 2.8, 2.2, 40, white)
-  g.windows('right', 3.4, 1.2, 2.2, 8, 34, 2, 4)
-  // The gauge on its front: a tall dial, its needle, the scale.
-  const W = 2.8 * U, cx = W / 2, cy = -24, r = 15
-  let f = `<circle cx="${n1(cx)}" cy="${cy}" r="${r}" fill="#ffffff" stroke="${INK}" stroke-width="1.4"/>`
-  for (let k = 0; k <= 8; k++) { const a = Math.PI * (1.15 - k * 0.1625); f += `<line x1="${n1(cx + Math.cos(a) * (r - 4))}" y1="${n1(cy - Math.sin(a) * (r - 4))}" x2="${n1(cx + Math.cos(a) * (r - 1))}" y2="${n1(cy - Math.sin(a) * (r - 1))}" stroke="${INK}" stroke-width="0.8"/>` }
-  f += `<line x1="${n1(cx)}" y1="${cy}" x2="${n1(cx + 9)}" y2="${cy - 8}" stroke="#d23c3c" stroke-width="1.6"/><circle cx="${n1(cx)}" cy="${cy}" r="1.8" fill="${INK}"/>`
-  f += `<rect x="${n1(cx - 6)}" y="-9" width="12" height="9" fill="#9aa3b0" stroke="${INK}" stroke-width="0.8"/>`
-  g.face('left', 0.6, 3.4, 0, f)
-  // The record room behind: where the readings are kept.
-  g.box(1.0, 0.4, 2.0, 0.7, 52, faces('#e4e7ee', '#d2d7e1', '#bcc3d0'))
-  return g.done()
-}
+export { craftWorkshop as workshop, evidenceOffice as measuringOffice } from './workplaces'
 
 export function dispatch(): Sprite {
   const g = new Draw(4, 4, 170)

@@ -3,6 +3,7 @@ import type { BuildingRole } from './library/buildings'
 import type { Partners } from './links'
 import type { Shape } from './grid'
 import type { Sprite } from './kit'
+import type { ProcessWorks } from './units/processRoom'
 
 /**
  * The shape of a place, as the frame knows it (ISSUE-55: the frame is the skeleton,
@@ -88,6 +89,8 @@ export type Place = {
    * building with none stays the plain generic building it was (unclaimed, not a role).
    */
   role?: BuildingRole
+  /** Installed processes; each has a corresponding room. Inventory only, never inferred execution state. */
+  processes?: ProcessWorks
   /** A first-generation landmark it stands as (library/landmarkLooks.ts); content says which, and why. */
   landmark?: LandmarkId
   /**
