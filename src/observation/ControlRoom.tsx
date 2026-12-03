@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { ControlRoomModel, SignalItem, SignalTrend } from './model'
 import type { StatusWord } from '../city/world'
+import { Button } from '../ui/button'
 
 /**
  * 0.69.0: Signals' first screen, a control room (ISSUE-9: like a power plant's big screen, not a wall of cards;
@@ -69,7 +70,7 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
     <style>{STYLE}</style>
     <header className="cr-head">
       <h2 className={attention.length ? '' : 'cr-calm'}><b>{attention.length}</b> need attention</h2>
-      <span className="cr-actions">{actions}<button onClick={onAll}>All signals</button></span>
+      <span className="cr-actions">{actions}<Button variant="ghost" data-hit="" onClick={onAll}>All signals</Button></span>
     </header>
     <p className="cr-sub">{attention.filter(i => i.word === 'fail').length} fail · {attention.filter(i => i.word === 'warn').length} warn{unread.length ? <> · <span className="cr-unread">{unread.length} can&apos;t be read</span></> : null}</p>
     <div className="cr-main">
@@ -189,7 +190,7 @@ const STYLE = `
 @media(max-width:700px){
   .cr{min-height:0;gap:8px}.cr-head h2{font-size:22px}.cr-head{gap:4px 10px}
   .cr-main{grid-template-columns:1fr;gap:8px}
-  .cr-head{flex-wrap:wrap}.cr-actions{margin-left:0}.cr-actions button{padding:4px 8px;font-size:10px;min-height:28px}
+  .cr-head{flex-wrap:wrap}.cr-actions{margin-left:0}.cr-actions [data-slot=button]{min-height:40px}
   .cr-board{padding:6px;gap:5px}.cr-groups{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
   .rw-body .cr-group{flex-direction:column;align-items:stretch;padding:2px 3px 3px;gap:2px}.cr-glamps{max-width:none;justify-content:flex-start}.cr-gname{font-size:8px}.cr-gname2{font-size:8px;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}.cr-l{width:8px;height:8px}.cr-glamps{gap:2px}
   .cr-stage h3{margin-bottom:3px;font-size:9px}.cr-empty{font-size:9px;padding:4px 6px}

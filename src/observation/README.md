@@ -137,3 +137,5 @@ line on a phone: `BifrostIBGatewayDisconnected` reads `IBGateway / Disconnected`
 0.84.2 (look only): on screens 1100px and wider the control room leaves room on its right while evidence is open, so the panel sits beside the board and trends instead of over them.
 
 A long group label (more than 11 characters, or a CamelCase name of several words) takes two lines at every width, not only on a phone.
+
+The Readings | Flows switch is the shared SegmentControl and the control room's Pin snapshot / All signals are the shared Button (secondary, ghost); on a phone they are at least 40px tall. The page's own button rule no longer touches shared parts.
