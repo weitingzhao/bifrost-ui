@@ -230,7 +230,9 @@
    inside their buttons ("By / line"). A button's words stay on one line; the row wraps between buttons. */
 .agent-time-views button,.agent-time-actions button{white-space:nowrap}
 /* A thread card keeps its width: with min-width:auto a long one-line title (a bus relay's first body line) grew the
-   card to the title's length. The title ends in an ellipsis; the card's title attribute holds it whole. */
-.agent-time-threads>button,.agent-time-threads>article{min-width:0;max-width:260px;box-sizing:border-box}
-.agent-time-threads.is-open>article{max-width:230px}
-.agent-time-threads .agent-thread-letter{max-width:220px}
+   card to the title's length (STG phone: 220-269px). min-width:0 holds every card to its flex-basis; the title ends in an ellipsis; the card's title attribute holds it whole. */
+.agent-time-threads>button,.agent-time-threads>article{min-width:0;box-sizing:border-box}
+/* Phone, on STG inside the Console frame: the actions (with Load earlier history) wrapped to a second row, the header
+   grew to 185px and the letter cards sat 32px into a 285px timeline. The actions keep one row and scroll sideways
+   (the cut-off last button shows there is more); rows sit closer. Cards then show whole (750-836 of 844). */
+@container(max-width:650px){.agent-time-actions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.agent-time-actions>*{flex:none}.agent-timeline header{row-gap:4px}.agent-timeline{gap:6px}}

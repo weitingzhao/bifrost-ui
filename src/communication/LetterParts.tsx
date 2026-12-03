@@ -41,6 +41,17 @@ export function WaitingList({ letters, waiting, historical, label, onSelect }: {
 }
 
 /** A letter's text as the letters read gives it (secrets masked there), its kind and its wait. */
+/**
+ * Why a letter has no body although the letters read is ready. Placing it against the read's own times: a letter
+ * sent after the read arrives with the next read (every 60 s; on STG a new letter showed "older than its window"),
+ * one before the window is outside it, and one inside it fell past the read's letter limit.
+ */
+function missingWhy(letter: Exchange, letters: LettersCoverage): string {
+  const sent = Date.parse(letter.stages.sent?.[0]?.at ?? '')
+  if (sent && letters.readAt && sent > Date.parse(letters.readAt)) return 'Body not read yet: sent after the last letters read (' + chicagoTime(letters.readAt) + '); the next read brings it.'
+  if (sent && letters.since && sent < Date.parse(letters.since)) return 'Body not available: sent before the letters read window (' + chicagoTime(letters.since) + ').'
+  return 'Body not available: not among the ' + letters.count + ' letters read (at most ' + letters.limit + ').'
+}
 export function LetterBody({ letter, letters }: { letter: Exchange; letters?: LettersCoverage }) {
   const [full, setFull] = useState(false)
   const kind = [letter.kind, letter.type && letter.type !== letter.kind ? letter.type : ''].filter(Boolean).join(' · ')
@@ -55,6 +66,6 @@ export function LetterBody({ letter, letters }: { letter: Exchange; letters?: Le
       ? <>{letter.redacted && <small className="agent-letter-masked">Some text was masked before it reached this page.</small>}
           <pre className="agent-letter-text">{full || !long ? letter.text : lines.slice(0, FIRST_LINES).join('\n')}</pre>
           {long && <button className="agent-letter-more" onClick={() => setFull(!full)}>{full ? 'Show first ' + FIRST_LINES + ' lines' : 'Show full letter'}</button>}</>
-      : <p className="agent-letter-missing">{!letters ? 'Body not available: this page does not read letters.' : letters.state === 'error' ? 'Body not available: the letters read failed.' : letters.state === 'loading' ? 'Reading letters…' : 'Body not available from the letters read (older than its window).'}</p>}
+      : <p className="agent-letter-missing">{!letters ? 'Body not available: this page does not read letters.' : letters.state === 'error' ? 'Body not available: the letters read failed.' : letters.state === 'loading' ? 'Reading letters…' : missingWhy(letter, letters)}</p>}
   </section>
 }
