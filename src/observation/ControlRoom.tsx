@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { ControlRoomModel, SignalItem, SignalTrend } from './model'
 import type { StatusWord } from '../city/world'
 import { Button } from '../ui/button'
+import { IconActionButton } from '../data-display/IconActionButton'
 
 /**
  * 0.69.0: Signals' first screen, a control room (ISSUE-9: like a power plant's big screen, not a wall of cards;
@@ -102,12 +103,12 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
     </div>
     <footer className="cr-trends">{model.trends.map(t => <Trend key={t.id} t={t}/>)}</footer>
     {model.notes?.length ? <p className="cr-notes">{model.notes.join(' · ')}</p> : null}
-    {open && <aside className="rw-panel" aria-label="Signal evidence"><header><span className="rw-eyebrow">SIGNAL EVIDENCE</span><button aria-label="Close evidence" onClick={() => setOpen(null)}>×</button></header>
+    {open && <aside className="rw-panel" aria-label="Signal evidence"><header><span className="rw-eyebrow">SIGNAL EVIDENCE</span><IconActionButton variant="close" ariaLabel="Close evidence" onClick={() => setOpen(null)}/></header>
       <h2>{open.name}</h2><p><strong className={'cr-word cr-' + open.word}>{open.word}</strong> · {model.stages.find(s => s.id === open.stage)?.label ?? open.stage}</p>
       <p>{open.plain}</p>
       {open.lamps?.length ? <ul className="cr-lamplist">{open.lamps.map((l, k) => <li key={k}><i className={'cr-l cr-' + l.word}/><span><b>{l.label}</b><small>{l.word}{l.detail ? ' · ' + l.detail : ''}</small></span></li>)}</ul> : null}
       {open.source && (open.lamps?.length ? <details className="cr-said"><summary className="rw-eyebrow">SOURCE SAYS</summary><p>{open.source}</p></details> : <><p className="rw-eyebrow">SOURCE SAYS</p><p>{open.source}</p></>)}
-      {open.links?.length ? <p className="cr-links">{open.links.map(l => <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>)}</p> : null}
+      {open.links?.length ? <p className="cr-links">{open.links.map(l => <Button key={l.href} variant="ghost" asChild><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a></Button>)}</p> : null}
       {open.meters?.map(m => <p key={m.label}>{m.label}: {m.share == null ? 'not read' : Math.round(m.share * 100) + '%'}</p>)}
       {open.uses?.length ? <p>Uses: {open.uses.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
       {open.usedBy?.length ? <p>Used by: {open.usedBy.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
