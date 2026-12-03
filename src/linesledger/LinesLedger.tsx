@@ -13,6 +13,8 @@ export type LinesLedgerProps = {
   detail: LedgerLineDetail | null
   /** Why a read failed, said above what was read (never drawn as an empty ledger). */
   errors?: string[]
+  /** Why the opened line's read failed (e.g. a misspelled line= gives 404). Said in its detail in place of "Reading…". */
+  detailError?: string
   /** Where a commit or an audit conclusion opens in the host (an in-app address), or undefined. */
   evidenceHref?: (kind: string, ref: string) => string | undefined
 }
@@ -95,7 +97,7 @@ function lineBlocks(d: LedgerLineDetail, href?: LinesLedgerProps['evidenceHref']
  * Every line's ledger on one page: each line's goal and its items counted by the state the platform computed;
  * open a line for its standards and items. No percentage anywhere; an item not measured says so.
  */
-export function LinesLedger({ lines, selected, onSelect, detail, errors = [], evidenceHref }: LinesLedgerProps) {
+export function LinesLedger({ lines, selected, onSelect, detail, errors = [], detailError, evidenceHref }: LinesLedgerProps) {
   const list = Array.isArray(lines?.lines) ? lines.lines : []
   const table: Extract<Block, { kind: 'table' }> = {
     kind: 'table',
@@ -122,6 +124,8 @@ export function LinesLedger({ lines, selected, onSelect, detail, errors = [], ev
   return <section aria-label="Lines' ledgers" style={{ minWidth: 0 }}>
     {errors.map(e => <p key={e} role="alert" style={{ margin: '0 0 8px' }}>{e}</p>)}
     <LedgerGrid table={table} selected={selected} onSelect={onSelect} scope={scope}
-      detail={key => key === detail?.id ? lineBlocks(detail, evidenceHref) : [{ kind: 'note', text: 'Reading this line…', tone: 'pending' }]} />
+      detail={key => key === detail?.id ? lineBlocks(detail, evidenceHref)
+        : detailError && key === selected ? [{ kind: 'note', text: `This line could not be read: ${detailError}`, tone: 'fail' }]
+        : [{ kind: 'note', text: 'Reading this line…', tone: 'pending' }]} />
   </section>
 }
