@@ -3,6 +3,7 @@ import type { ControlRoomModel, SignalItem, SignalTrend } from './model'
 import type { StatusWord } from '../city/world'
 import { Button } from '../ui/button'
 import { IconActionButton } from '../data-display/IconActionButton'
+import { Disclosure } from '../ui/disclosure'
 
 /**
  * 0.69.0: Signals' first screen, a control room (ISSUE-9: like a power plant's big screen, not a wall of cards;
@@ -91,7 +92,7 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
             })}</div>
           // 0.79.0: a folded stage stays closed until opened; its summary says how many groups it holds.
           return s.folded
-            ? <details className="cr-stage cr-fold" key={s.id}><summary><h3>{s.label} · {xs.length}{legend ? <span> · {legend}</span> : null}</h3></summary>{groups}</details>
+            ? <Disclosure className="cr-stage cr-fold" key={s.id} title={<h3>{s.label}{legend ? <span> · {legend}</span> : null}</h3>} count={xs.length}>{groups}</Disclosure>
             : <div className="cr-stage" key={s.id}><h3>{s.label}{legend ? <span> · {legend}</span> : null}</h3>{groups}</div>
         })}
       </div>
@@ -107,7 +108,7 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
       <h2>{open.name}</h2><p><strong className={'cr-word cr-' + open.word}>{open.word}</strong> · {model.stages.find(s => s.id === open.stage)?.label ?? open.stage}</p>
       <p>{open.plain}</p>
       {open.lamps?.length ? <ul className="cr-lamplist">{open.lamps.map((l, k) => <li key={k}><i className={'cr-l cr-' + l.word}/><span><b>{l.label}</b><small>{l.word}{l.detail ? ' · ' + l.detail : ''}</small></span></li>)}</ul> : null}
-      {open.source && (open.lamps?.length ? <details className="cr-said"><summary className="rw-eyebrow">SOURCE SAYS</summary><p>{open.source}</p></details> : <><p className="rw-eyebrow">SOURCE SAYS</p><p>{open.source}</p></>)}
+      {open.source && (open.lamps?.length ? <Disclosure className="cr-said" title={<span className="rw-eyebrow">SOURCE SAYS</span>}><p>{open.source}</p></Disclosure> : <><p className="rw-eyebrow">SOURCE SAYS</p><p>{open.source}</p></>)}
       {open.links?.length ? <p className="cr-links">{open.links.map(l => <Button key={l.href} variant="ghost" asChild><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a></Button>)}</p> : null}
       {open.meters?.map(m => <p key={m.label}>{m.label}: {m.share == null ? 'not read' : Math.round(m.share * 100) + '%'}</p>)}
       {open.uses?.length ? <p>Uses: {open.uses.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
@@ -115,8 +116,8 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
       {!open.evidence.length && <p>Source evidence not supplied. Unknown.</p>}
       {/* 0.83.3: evidence grouped by source; each read keeps its outcome, then its times on the operator's clock (ISO in the title). */}
       {[...new Set(open.evidence.map(r => r.source))].map(src => <section className="cr-ev" key={src}><p className="cr-ev-src" title={src}><span>Source</span><code>{src}</code></p>
-        {open.evidence.filter(r => r.source === src).map((r, k) => <details open key={k}><summary><b className={'cr-ev-out cr-ev-' + r.outcome}>{r.outcome}{r.status ? ` · HTTP ${r.status}` : ''}</b> {r.detail ?? 'Source evidence'}</summary>
-          <dl className="cr-ev-times"><dt>Evaluated</dt><dd title={r.evaluatedAt}>{clock(r.evaluatedAt) ?? 'Unknown'}</dd><dt>Received</dt><dd title={r.receivedAt}>{clock(r.receivedAt) ?? 'Unknown'}</dd><dt>Refresh deadline</dt><dd title={r.expiresAt}>{clock(r.expiresAt) ?? 'Not supplied'}</dd></dl></details>)}</section>)}
+        {open.evidence.filter(r => r.source === src).map((r, k) => <Disclosure defaultOpen key={k} title={<><b className={'cr-ev-out cr-ev-' + r.outcome}>{r.outcome}{r.status ? ` · HTTP ${r.status}` : ''}</b> {r.detail ?? 'Source evidence'}</>}>
+          <dl className="cr-ev-times"><dt>Evaluated</dt><dd title={r.evaluatedAt}>{clock(r.evaluatedAt) ?? 'Unknown'}</dd><dt>Received</dt><dd title={r.receivedAt}>{clock(r.receivedAt) ?? 'Unknown'}</dd><dt>Refresh deadline</dt><dd title={r.expiresAt}>{clock(r.expiresAt) ?? 'Not supplied'}</dd></dl></Disclosure>)}</section>)}
       <p className="rw-disclaimer">Read-only evidence.</p>
     </aside>}
   </section>
@@ -149,7 +150,7 @@ const STYLE = `
 .cr-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);gap:12px;min-height:0;align-items:start}
 .cr-board{display:grid;gap:10px;border:1px solid var(--border,#2a3646);border-radius:8px;padding:10px;background:color-mix(in srgb,var(--background,#0d1117) 70%,#000)}
 .cr-stage h3{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground,#9aa7b8)}
-.cr-fold summary{cursor:pointer;list-style:none;min-height:24px}.cr-fold summary::-webkit-details-marker{display:none}.cr-fold summary h3::before{content:'▸ ';}.cr-fold[open] summary h3::before{content:'▾ ';}
+
 .cr-stage h3 span{font-weight:400;letter-spacing:0;text-transform:none}
 .cr-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
 .rw-body .cr-group{all:unset;cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border:1px solid var(--border,#2a3646);border-radius:5px;background:color-mix(in srgb,var(--card,#131a24) 85%,transparent);min-width:0}
@@ -168,7 +169,7 @@ const STYLE = `
 .cr-l.cr-boundary{background:transparent;border:1.5px solid #475569;box-sizing:border-box}
 .cr-l.cr-pending{background:transparent;border:1.5px dashed var(--w-pending-ink);box-sizing:border-box}
 .cr-l.cr-info{background:var(--w-info)}
-.cr-lamplist{list-style:none;padding:0;margin:8px 0}.cr-lamplist li{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.cr-lamplist li>i{margin-top:4px;flex:none}.cr-lamplist li>span{display:flex;flex-direction:column;min-width:0}.cr-lamplist small{font-size:11px;color:var(--muted-foreground,#9aa7b8);overflow-wrap:anywhere}.cr-said summary{cursor:pointer;list-style:none}.cr-said summary::before{content:'▸ '}.cr-said[open] summary::before{content:'▾ '}
+.cr-lamplist{list-style:none;padding:0;margin:8px 0}.cr-lamplist li{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.cr-lamplist li>i{margin-top:4px;flex:none}.cr-lamplist li>span{display:flex;flex-direction:column;min-width:0}.cr-lamplist small{font-size:11px;color:var(--muted-foreground,#9aa7b8);overflow-wrap:anywhere}
 .cr-ann{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:4px;align-content:start;max-height:calc(100vh - 330px);overflow:auto}
 .rw-body .cr-tile{display:block;text-align:left;border:1px solid;border-radius:6px;padding:4px 8px;background:transparent}
 .cr-tile i{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
@@ -184,7 +185,7 @@ const STYLE = `
 .cr-trend svg{grid-column:1/-1;width:100%;height:30px}.cr-trend polyline{fill:none;stroke:var(--w-ok-ink);stroke-width:1.5}
 .cr-trend small{grid-column:1/-1}
 .cr-empty{margin:0;padding:6px 8px;border:1px dashed var(--border,#2a3646);border-radius:6px;font-size:11px;color:var(--muted-foreground,#9aa7b8)}
-.cr-ev{border-top:1px solid var(--border,#2a3646);padding:10px 0}.cr-ev-src{display:flex;gap:8px;align-items:baseline;margin:0 0 6px}.cr-ev-src span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground,#9aa7b8);flex:none}.cr-ev-src code{font-size:11px;overflow-wrap:anywhere}.cr-ev details{padding:4px 0;border:0}.cr-ev summary{cursor:pointer;font-size:11px}.cr-ev-out{font-weight:600;margin-right:4px}.cr-ev-read{color:var(--w-ok-ink)}.cr-ev-error{color:var(--w-fail-ink)}.cr-ev-missing{color:var(--w-unknown-ink)}.cr-ev-times{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0;font-size:11px}.cr-ev-times dt{color:var(--muted-foreground,#9aa7b8)}.cr-ev-times dd{margin:0}
+.cr-ev{border-top:1px solid var(--border,#2a3646);padding:10px 0}.cr-ev-src{display:flex;gap:8px;align-items:baseline;margin:0 0 6px}.cr-ev-src span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground,#9aa7b8);flex:none}.cr-ev-src code{font-size:11px;overflow-wrap:anywhere}.cr-ev-out{font-weight:600;margin-right:4px}.cr-fold h3{margin:0}.rw-panel h2{overflow-wrap:anywhere}@media(max-width:700px){.cr-fold [data-slot=disclosure-summary],.rw-panel [data-slot=disclosure-summary]{min-height:40px}.rw-panel .cr-ev-times,.rw-panel .cr-ev-src span,.rw-panel .cr-ev-src code{font-size:12px}}.cr-ev-read{color:var(--w-ok-ink)}.cr-ev-error{color:var(--w-fail-ink)}.cr-ev-missing{color:var(--w-unknown-ink)}.cr-ev-times{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0;font-size:11px}.cr-ev-times dt{color:var(--muted-foreground,#9aa7b8)}.cr-ev-times dd{margin:0}
 @media(min-width:1100px){.cr.cr-has-panel{padding-right:468px}}
 .cr-notes,.cr-quiet{margin:0;font-size:10px;color:var(--muted-foreground,#9aa7b8)}.cr-why{display:inline-block;margin-left:8px;vertical-align:middle}.cr-why>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--border,#5a6980);border-radius:50%;cursor:pointer;color:var(--foreground,#e6edf7)}.cr-why>summary::-webkit-details-marker{display:none}.cr-why[open]>summary{background:var(--muted,#323c56)}.cr-notes{position:relative}.cr-why ul{position:absolute;z-index:5;left:0;top:calc(100% + 6px);margin:0;padding:10px 12px 10px 28px;max-width:72ch;background:var(--popover,#273249);color:var(--popover-foreground,#e6edf7);border:1px solid var(--border,#5a6980);border-radius:11px;box-shadow:0 8px 24px rgba(0,0,0,.25)}.cr-why li{margin:2px 0;overflow-wrap:anywhere}
 .cr-word.cr-fail{color:var(--w-fail-ink)}.cr-word.cr-warn{color:var(--w-warn-ink)}.cr-word.cr-unknown{color:var(--w-unknown-ink)}
