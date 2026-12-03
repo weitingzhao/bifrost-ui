@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const STYLES = ['bifrost-ui.css', 'semantic.css', 'patterns.css', 'shell.css', 'materials.css', 'layout.css', 'ops-look.css'];
+export const STYLES = ['bifrost-ui.css', 'semantic.css', 'patterns.css', 'shell.css', 'materials.css', 'layout.css', 'ops-look.css', 'frame.css'];
 export const CITY_STYLES = ['cityGen2.css', 'worldFrame.css'];
 
 export function compileWithTsc(root, outDir) {

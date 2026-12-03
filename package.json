@@ -1,6 +1,6 @@
 {
   "name": "@bifrost/ui",
-  "version": "0.90.12",
+  "version": "0.91.0",
   "private": true,
   "description": "Shared monitoring shell — layout, tokens, Dense UI primitives for Bifrost Trade & Platform",
   "type": "module",
@@ -25,6 +25,7 @@
     "./styles/shell": "./dist/styles/shell.css",
     "./styles/layout": "./dist/styles/layout.css",
     "./styles/ops-look": "./dist/styles/ops-look.css",
+    "./styles/frame": "./dist/styles/frame.css",
     "./layout": {
       "types": "./dist/adaptive/index.d.ts",
       "default": "./dist/adaptive/index.js"

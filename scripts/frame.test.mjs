@@ -1,0 +1,79 @@
+// The frame parts (LANE-UILOOK). Compiled like segment-drag.test.mjs: the package's own tsc into a private
+// dist.tmp-test-* directory; rendered with react-dom/server because the library has no DOM test runner.
+import assert from 'node:assert/strict'
+import { readFileSync, rmSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import { join } from 'node:path'
+import { after, before, test } from 'node:test'
+import { pathToFileURL } from 'node:url'
+
+import { compileWithTsc } from './build.mjs'
+import { repoRoot } from './public-exports.mjs'
+
+const out = join(repoRoot, `dist.tmp-test-frame-${process.pid}`)
+let React, render, frame
+
+registerHooks({
+  resolve(specifier, context, next) {
+    try {
+      return next(specifier, context)
+    } catch (err) {
+      if (!specifier.startsWith('.') || !context.parentURL?.includes('/dist.tmp-test-frame-')) throw err
+      return next(`${specifier}.js`, context)
+    }
+  },
+})
+
+before(async () => {
+  compileWithTsc(repoRoot, out)
+  frame = await import(pathToFileURL(join(out, 'frame', 'index.js')).href)
+  React = (await import('react')).default
+  render = (await import('react-dom/server')).renderToStaticMarkup
+})
+after(() => rmSync(out, { recursive: true, force: true }))
+
+const start = { dock: ['inbox', 'search', 'ci'], behind: ['health'] }
+
+// 决定 2026-12-03, LANE-UILOOK: the dock holds three; a shortcut taken out of it is moved behind +, not lost.
+test('a full dock takes no more, and undocking keeps the shortcut', () => {
+  assert.equal(frame.editShortcuts(start, { type: 'dock', key: 'health' }), start)
+  assert.deepEqual(frame.editShortcuts(start, { type: 'undock', key: 'search' }), { dock: ['inbox', 'ci'], behind: ['search', 'health'] })
+})
+
+// Same decision: one key sits in one place, and the order in the dock is the viewer's.
+test('a key is never in both places, and order moves one step', () => {
+  assert.equal(frame.editShortcuts(start, { type: 'add', key: 'ci' }), start)
+  assert.deepEqual(frame.editShortcuts(start, { type: 'earlier', key: 'ci' }).dock, ['inbox', 'ci', 'search'])
+  assert.equal(frame.editShortcuts(start, { type: 'earlier', key: 'inbox' }), start)
+  assert.deepEqual(frame.editShortcuts({ dock: ['inbox'], behind: ['health'] }, { type: 'dock', key: 'health' }), { dock: ['inbox', 'health'], behind: [] })
+})
+
+// 决定 2026-12-03: every change in the editor is a visible button with a name, so long press is never the only way.
+test('the editor names every button and leaves out what is already placed', () => {
+  const html = render(React.createElement(frame.ShortcutEditor, {
+    value: start, onChange() {}, describe: (k) => ({ label: k }), available: [{ title: 'Pages', keys: ['ci', 'bus'] }],
+  }))
+  assert.match(html, /aria-label="Add bus"/)
+  assert.doesNotMatch(html, /aria-label="Add ci"/)
+  assert.match(html, /Behind \+ · dock is full/)
+})
+
+// 决定 2026-12-03: the dock shows at most three shortcuts, whatever it is handed.
+test('the dock shows three shortcuts and a named + button', () => {
+  const items = ['a', 'b', 'c', 'd'].map((key) => ({ key, label: key, icon: null, onSelect() {} }))
+  const html = render(React.createElement(frame.PhoneDock, { scope: 'Now', items, onMore() {} }))
+  assert.equal(html.match(/data-frame="slot"/g).length, 3)
+  assert.match(html, /aria-label="Shortcuts"/)
+})
+
+// Same package is shared with Trade (决定 2026-12-02): the sheet reaches only what the frame parts mark, and is
+// not part of the aggregate every app imports.
+test('every frame rule hangs on a data-frame attribute and the sheet stays opt-in', () => {
+  const css = (name) => readFileSync(join(repoRoot, 'src', 'styles', name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const flat = css('frame.css').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+  const rules = [...flat.matchAll(/([^{};]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@'))
+  assert.ok(rules.length > 50)
+  const parts = rules.flatMap((s) => s.split(/,(?![^()]*\))/).map((p) => p.trim()))
+  assert.deepEqual(parts.filter((p) => !p.includes('data-frame')), [])
+  assert.doesNotMatch(css('bifrost-ui.css'), /frame\.css/)
+})

@@ -130,6 +130,34 @@ export { SelectMenu, type SelectMenuProps, type SelectMenuOption } from './ui/se
 export { Disclosure, type DisclosureProps } from './ui/disclosure'
 // design-keep: LANE-UILOOK; the Agents page asked for it and takes it up with the look
 export { SearchField, SearchEntry, type SearchFieldProps } from './ui/search-field'
+// design-keep: LANE-UILOOK, the parts of the Console frame whose dark design is settled; the Console builds its frame on them
+export {
+  RoundButton,
+  ButtonCluster,
+  ScopeButton,
+  FrameSidebar,
+  FrameSection,
+  LiveRow,
+  FramePane,
+  PhoneDock,
+  ShortcutGrid,
+  ShortcutEditor,
+  editShortcuts,
+  DOCK_MAX,
+  type RoundButtonProps,
+  type ScopeButtonProps,
+  type FrameSidebarProps,
+  type FrameSectionProps,
+  type LiveRowProps,
+  type FramePaneProps,
+  type PhoneDockProps,
+  type ShortcutItem,
+  type ShortcutEditorProps,
+  type Shortcuts,
+  type ShortcutEdit,
+  type FrameTone,
+  type FaceHue,
+} from './frame'
 export { NumberField } from './data-display/NumberField'
 export { NUMERIC, stepValue } from './data-display/numberStep'
 // design-keep: KPI row. No app imports these; the 0.5.0 Design preview and
