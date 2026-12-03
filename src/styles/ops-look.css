@@ -165,6 +165,19 @@
   border-radius: 20px;
 }
 
+/* The grip between − and + is dragged to scrub: it reads as a two-way arrow, not as two stray bars. */
+:root[data-ops-theme='dark'][data-ops-style] [data-slot='number-field-stepper'] > i {
+  display: grid;
+  place-content: center;
+  width: 14px;
+  background: none;
+}
+:root[data-ops-theme='dark'][data-ops-style] [data-slot='number-field-stepper'] > i::before {
+  content: '\2194';
+  font: 400 11px/1 system-ui, sans-serif;
+  color: var(--muted-foreground);
+}
+
 /* ── The device's checkbox, radio and range, redrawn; the elements and their keyboard stay ── */
 :root[data-ops-theme='dark'][data-ops-style] :is(input[type='checkbox'], input[type='radio']) {
   -webkit-appearance: none;
