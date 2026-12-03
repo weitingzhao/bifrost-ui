@@ -88,3 +88,14 @@ test('no frame rule reaches through a bare data-frame to whatever is inside', ()
   // Positive control of the same pattern: both selectors that caused it are found.
   assert.equal(':root [data-frame] button,\n:root [data-frame]::before > a {'.match(reaching).length, 2)
 })
+
+// 2026-12-03, LANE-UILOOK: against the prototype, the live frame put RoundButton in each section's menu slot and drew a
+// column of glass discs.
+test('a round button in a section title loses the glass', () => {
+  const css = readFileSync(join(repoRoot, 'src', 'styles', 'frame.css'), 'utf8')
+  const rule = css.match(/\[data-frame-part='action'\] > button\[data-frame='round'\] \{([^}]*)\}/)
+  assert.ok(rule)
+  for (const off of ['background: none', 'box-shadow: none', 'backdrop-filter: none']) assert.ok(rule[1].includes(off), off)
+  // The prefixed form goes first: written after, the app's minifier keeps only the prefixed one and the blur stays.
+  assert.ok(rule[1].includes('-webkit-backdrop-filter: none; backdrop-filter: none'))
+})

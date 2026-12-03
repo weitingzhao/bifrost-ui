@@ -183,6 +183,10 @@
 :root [data-frame='section'] > [data-frame-part='title'] > [data-frame-part='action'] { position: absolute; right: 2px; bottom: 0; opacity: 0; }
 :root [data-frame='section'] > [data-frame-part='title']:is(:hover, :focus-within) > [data-frame-part='action'] { opacity: 1; }
 :root [data-frame='section'] > [data-frame-part='title']:has(> [data-frame-part='action']):is(:hover, :focus-within) > button > i { opacity: 0; }
+/* A round button in a section's title is that section's menu: a quiet mark, never a glass disc, or a stack of sections
+ * reads as a column of discs. */
+:root [data-frame='section'] > [data-frame-part='title'] > [data-frame-part='action'] > button[data-frame='round'] { width: 28px; height: 24px; border: 0; border-radius: 8px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--frame-mute); }
+:root [data-frame='section'] > [data-frame-part='title'] > [data-frame-part='action']:has([data-state='open']) { opacity: 1; }
 :root [data-frame='section'] > [data-frame-part='rows'][hidden] { display: none; }
 :root button[data-frame='row'] { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 5px 10px 5px 4px; border-radius: 14px; text-align: left; color: var(--frame-ink); }
 :root button[data-frame='row'] + button[data-frame='row']::before { content: ''; position: absolute; left: 38px; right: 8px; top: 0; height: 1px; background: var(--frame-row-rule); }
