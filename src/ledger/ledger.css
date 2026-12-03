@@ -108,7 +108,7 @@
   .ledger-grid[data-beside][data-open] .ledger-body { display: grid; grid-template-columns: minmax(320px, 38%) minmax(0, 1fr); gap: 0 24px; align-items: start; }
   .ledger-grid[data-beside] .ledger-detail {
     margin-top: 0; padding: 0 0 16px 20px; border-top: 0; border-left: 1px solid var(--ledger-rule);
-    position: sticky; top: var(--ledger-sticky-top, 8px); max-height: calc(100vh - var(--ledger-sticky-top, 8px) - 16px); overflow: auto; overscroll-behavior: contain;
+    position: sticky; top: 8px; max-height: var(--ledger-sticky-room, calc(100vh - 24px)); overflow: auto; overscroll-behavior: contain;
   }
 }
 /* Narrower: the opened row replaces the list; the round back button returns to it. */

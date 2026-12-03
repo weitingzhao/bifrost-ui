@@ -27,6 +27,16 @@ export type LedgerGridProps = {
   backLabel?: string
 }
 const PAGE_SIZE = 50
+const STICKY_GAP = 8
+
+/** Where a held-in-view detail may sit in the window: below its scroller's top padding, above its visible bottom. */
+function inset(el: HTMLElement): { scroller: Element; top: number; bottom: number } {
+  let p = el.parentElement
+  while (p && !/(auto|scroll)/.test(getComputedStyle(p).overflowY)) p = p.parentElement
+  if (!p) return { scroller: document.scrollingElement ?? document.documentElement, top: STICKY_GAP, bottom: window.innerHeight }
+  const r = p.getBoundingClientRect()
+  return { scroller: p, top: r.top + (parseFloat(getComputedStyle(p).paddingTop) || 0) + STICKY_GAP, bottom: Math.min(window.innerHeight, r.bottom) }
+}
 
 /** Projection only: local filtering/paging over supplied rows; no acquisition or workflow commands. */
 export function LedgerGrid({ table, selected, onSelect, scope, detail, detailBeside = false, backLabel = 'All rows' }: LedgerGridProps) {
@@ -49,7 +59,20 @@ export function LedgerGrid({ table, selected, onSelect, scope, detail, detailBes
     const el = detailRef.current
     if (!el) return
     el.scrollTop = 0
-    if (detailBeside && el.getBoundingClientRect().top < 0) el.scrollIntoView?.({ block: 'start' })
+    if (!detailBeside) return
+    const fit = () => {
+      // The host's scroller may sit under a floating header and pad its top for it (PROD Console: 56 px, 2026-12-03):
+      // the detail is brought in below that padding, and its held-in-view height ends at the scroller's visible bottom
+      // (without this the stuck detail ran 40 px past a 900 px window, and on a phone the back sat under the header's).
+      const box = inset(el)
+      el.closest<HTMLElement>('.ledger-grid')?.style.setProperty('--ledger-sticky-room', `${Math.max(240, box.bottom - box.top - 16)}px`)
+      return box
+    }
+    const box = fit()
+    const top = el.getBoundingClientRect().top
+    if (top < box.top) box.scroller.scrollBy?.({ top: top - box.top })
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
   }, [selected, detailBeside])
   const label = table.rows.find(row => row.key === selected)?.cells[0]
   return <section aria-label="Ledger grid" className="ledger-grid" style={{ minWidth: 0 }} data-beside={detailBeside || undefined} data-open={open || undefined}>
