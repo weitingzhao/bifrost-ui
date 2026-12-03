@@ -5,6 +5,6 @@ export function operatorTime(at: string | null | undefined, opts: { seconds?: bo
   if (Number.isNaN(t.getTime())) return at
   return t.toLocaleString('en-US', {
     timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-    ...(opts.seconds ? { second: '2-digit' } : {}), hour12: false, timeZoneName: 'short',
+    ...(opts.seconds ? { second: '2-digit' } : {}), hourCycle: 'h23', timeZoneName: 'short',
   })
 }

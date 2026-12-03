@@ -62,7 +62,7 @@ export type WorldFrameProps = {
 
 const hhmm = (iso?: string) => {
   const t = iso ? new Date(iso) : null
-  return t && Number.isFinite(t.getTime()) ? t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : null
+  return t && Number.isFinite(t.getTime()) ? t.toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : null
 }
 
 /** A lamp in the vocabulary's colour: unknown is a dashed ring, pending an empty ring (never a finding). */
