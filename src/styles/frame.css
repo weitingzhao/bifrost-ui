@@ -300,12 +300,12 @@
   :root [data-frame='dock'] > button[data-frame='round'] { width: 50px; height: 50px; }
 }
 
-/* ── Status rows ── words and one dot; a soft fill only under the pointer, no capsule. */
+/* ── Status rows ── words and one dot; the menu's rounded row, small, filled only under the pointer. */
 :root [data-frame='status-list'] { color: var(--frame-ink); }
 :root [data-frame='status-list'] > h4 { margin: 0; padding: 10px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--frame-mute); }
 :root [data-frame='status-list'] > [data-frame-part='note'] { margin: 0; padding: 0 10px 6px; font-size: 12px; line-height: 1.45; color: var(--frame-ink2); overflow-wrap: anywhere; }
 :root [data-frame='status-list'] > ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-:root [data-frame='status-list'] [data-frame='status'] { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 30px; padding: 4px 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; text-align: left; color: var(--frame-ink); }
+:root [data-frame='status-list'] [data-frame='status'] { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 28px; padding: 3px 10px; border: 0; border-radius: 14px; background: none; font: inherit; font-size: 13px; text-align: left; color: var(--frame-ink); }
 :root [data-frame='status-list'] button[data-frame='status'] { cursor: pointer; }
 :root [data-frame='status-list'] button[data-frame='status']:hover { background: var(--frame-soft); }
 :root [data-frame='status-list'] [data-frame-part='text'] { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

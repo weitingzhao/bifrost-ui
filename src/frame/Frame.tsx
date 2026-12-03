@@ -65,7 +65,7 @@ export interface StatusListProps extends Omit<React.HTMLAttributes<HTMLElement>,
   note?: React.ReactNode
 }
 
-/** Named things and how each one is, as quiet menu rows. */
+/** Named things and how each one is, as small menu rows. */
 export function StatusList({ title, rows, note, ...props }: StatusListProps) {
   return (
     <section data-frame="status-list" aria-label={title} {...props}>
