@@ -19,7 +19,7 @@ export function waitingButtonText(letters: LettersCoverage, w: Waiting, historic
 }
 
 /** The letters read's window, said where its numbers are used. */
-const windowText = (l: LettersCoverage) => 'Letters from the last 7 days, at most ' + l.limit + (l.readAt ? ' · as of ' + chicagoTime(l.readAt) : '')
+const windowText = (l: LettersCoverage) => 'Letters from the last 7 days' + (l.readAt ? ' · as of ' + chicagoTime(l.readAt) : '')
 
 /** Who is waiting on whom: asks to the Owner first, then the longest waiting. Every number is the read's own. */
 export function WaitingList({ letters, waiting, historical, label, onSelect }: { letters?: LettersCoverage; waiting: Waiting; historical: boolean; label: (id?: string, role?: 'sender' | 'recipient') => string; onSelect: (id: string) => void }) {
@@ -36,7 +36,7 @@ export function WaitingList({ letters, waiting, historical, label, onSelect }: {
     {!open && <p>No open asks.</p>}
     {waiting.toOwner.map(x => row(x, true))}
     {waiting.others.map(x => row(x, false))}
-    <small>{windowText(letters)}. An ask is open when no letter answered it: one naming it in reply_to, or a later letter back from its recipient. The wait runs from sending to the read.</small>
+    <div className="agent-waiting-window"><span>{windowText(letters)}</span><details className="agent-why"><summary aria-label="How waiting is counted">?</summary><small>An ask is open when no letter answered it: one naming it in reply_to, or a later letter back from its recipient. The wait runs from sending to the read. The read covers at most {letters.limit} letters of the last 7 days.</small></details></div>
   </section>
 }
 
