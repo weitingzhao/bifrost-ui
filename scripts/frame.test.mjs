@@ -99,3 +99,12 @@ test('a round button in a section title loses the glass', () => {
   // The prefixed form goes first: written after, the app's minifier keeps only the prefixed one and the blur stays.
   assert.ok(rule[1].includes('-webkit-backdrop-filter: none; backdrop-filter: none'))
 })
+
+// 2026-12-03, LANE-UILOOK: on a touch device the live dock drew its extra button at 38px — the finger-size rule for
+// round buttons had the same weight as the dock's own size and came later.
+test('the touch size of a round button leaves the dock alone', () => {
+  const css = readFileSync(join(repoRoot, 'src', 'styles', 'frame.css'), 'utf8')
+  const sizing = css.match(/^.*data-input='touch'.*button\[data-frame='round'\] \{.*$/gm)
+  assert.equal(sizing.length, 1)
+  assert.ok(sizing[0].includes(":not(:where([data-frame='dock'])) > button[data-frame='round']"), sizing[0])
+})

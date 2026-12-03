@@ -270,7 +270,7 @@
 :root [data-frame='editor'] button[data-frame-part='move'] { flex: none; min-width: 44px; height: 44px; padding: 0 10px; font-size: 13px; font-weight: 600; color: var(--frame-accent); }
 
 /* ── Finger sizes ── */
-:root[data-input='touch'] button[data-frame='round'] { width: 38px; height: 38px; }
+:root[data-input='touch'] :not(:where([data-frame='dock'])) > button[data-frame='round'] { width: 38px; height: 38px; }
 :root[data-input='touch'] [data-frame='cluster'] { height: 38px; }
 :root[data-input='touch'] [data-frame='cluster'] > button { width: 36px; height: 32px; }
 @media (pointer: coarse) {
