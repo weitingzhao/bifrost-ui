@@ -150,7 +150,7 @@ Project: **Bifrost Dense UI** → https://claude.ai/design/p/72619b7a-f08a-4b68-
   The Docked cell now docks by `useDocksAt(440)` (main ≥ 440 + 760 = 1200), which
   the 1500 viewport still clears; checked by eye, as were SectionBand, DenseDataTable,
   LayoutProvider, BottomSheet and TabBar.
-  - **Conventions drift found and fixed (Owner OK, same day).** §1's token table
+  - **Conventions drift found and fixed.** §1's token table
     listed `--color-up` / `--color-down`, removed in 0.4.15 and absent from the
     compiled sheet — the row is gone. §9 said DetailPane docks at "content area ≥
     1200", true only for the default 440 column — it now says `width` + 760 and
