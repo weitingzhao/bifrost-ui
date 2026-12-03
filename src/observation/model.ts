@@ -68,6 +68,8 @@ export type ControlRoomModel = {
   trends: SignalTrend[]
   /** Quiet facts worth one line (e.g. "88 workloads ready"). */
   notes?: string[]
+  /** Why some of those facts are missing or unmeasured: kept off the page, behind a "?" after the notes. */
+  notesWhy?: string[]
 }
 export type ObservationContext = { selected: Path; metrics: boolean; at: string }
 /** glyph (0.48.0, optional): a world glyph name (city/worldGlyphs) the content chose for this panel's subject, e.g. its domain. */

@@ -102,7 +102,7 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
       </div>
     </div>
     <footer className="cr-trends">{model.trends.map(t => <Trend key={t.id} t={t}/>)}</footer>
-    {model.notes?.length ? <p className="cr-notes">{model.notes.join(' · ')}</p> : null}
+    {model.notes?.length || model.notesWhy?.length ? <div className="cr-notes">{model.notes?.join(' · ')}{model.notesWhy?.length ? <details className="cr-why"><summary aria-label="Why some numbers are missing">?</summary><ul>{model.notesWhy.map((w, i) => <li key={i}>{w}</li>)}</ul></details> : null}</div> : null}
     {open && <aside className="rw-panel" aria-label="Signal evidence"><header><span className="rw-eyebrow">SIGNAL EVIDENCE</span><IconActionButton variant="close" ariaLabel="Close evidence" onClick={() => setOpen(null)}/></header>
       <h2>{open.name}</h2><p><strong className={'cr-word cr-' + open.word}>{open.word}</strong> · {model.stages.find(s => s.id === open.stage)?.label ?? open.stage}</p>
       <p>{open.plain}</p>
@@ -186,9 +186,9 @@ const STYLE = `
 .cr-empty{margin:0;padding:6px 8px;border:1px dashed var(--border,#2a3646);border-radius:6px;font-size:11px;color:var(--muted-foreground,#9aa7b8)}
 .cr-ev{border-top:1px solid var(--border,#2a3646);padding:10px 0}.cr-ev-src{display:flex;gap:8px;align-items:baseline;margin:0 0 6px}.cr-ev-src span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground,#9aa7b8);flex:none}.cr-ev-src code{font-size:11px;overflow-wrap:anywhere}.cr-ev details{padding:4px 0;border:0}.cr-ev summary{cursor:pointer;font-size:11px}.cr-ev-out{font-weight:600;margin-right:4px}.cr-ev-read{color:var(--w-ok-ink)}.cr-ev-error{color:var(--w-fail-ink)}.cr-ev-missing{color:var(--w-unknown-ink)}.cr-ev-times{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 0;font-size:11px}.cr-ev-times dt{color:var(--muted-foreground,#9aa7b8)}.cr-ev-times dd{margin:0}
 @media(min-width:1100px){.cr.cr-has-panel{padding-right:468px}}
-.cr-notes,.cr-quiet{margin:0;font-size:10px;color:var(--muted-foreground,#9aa7b8)}
+.cr-notes,.cr-quiet{margin:0;font-size:10px;color:var(--muted-foreground,#9aa7b8)}.cr-why{display:inline-block;margin-left:8px;vertical-align:middle}.cr-why>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--border,#5a6980);border-radius:50%;cursor:pointer;color:var(--foreground,#e6edf7)}.cr-why>summary::-webkit-details-marker{display:none}.cr-why[open]>summary{background:var(--muted,#323c56)}.cr-notes{position:relative}.cr-why ul{position:absolute;z-index:5;left:0;top:calc(100% + 6px);margin:0;padding:10px 12px 10px 28px;max-width:72ch;background:var(--popover,#273249);color:var(--popover-foreground,#e6edf7);border:1px solid var(--border,#5a6980);border-radius:11px;box-shadow:0 8px 24px rgba(0,0,0,.25)}.cr-why li{margin:2px 0;overflow-wrap:anywhere}
 .cr-word.cr-fail{color:var(--w-fail-ink)}.cr-word.cr-warn{color:var(--w-warn-ink)}.cr-word.cr-unknown{color:var(--w-unknown-ink)}
-@media(max-width:700px){
+@media(max-width:700px){.cr-notes{font-size:12px}.cr-why>summary{width:40px;height:40px}
   .cr{min-height:0;gap:8px}.cr-head h2{font-size:22px}.cr-head{gap:4px 10px}
   .cr-main{grid-template-columns:1fr;gap:8px}
   .cr-head{flex-wrap:wrap}.cr-actions{margin-left:0}.cr-actions [data-slot=button]{min-height:40px}
