@@ -1,7 +1,7 @@
 /*
  * @bifrost/ui — styles of the frame parts (LANE-UILOOK). Opt-in: an app imports `@bifrost/ui/styles/frame`
  * after `ops-look`. Every rule hangs on a `data-frame` attribute that only those parts write, so nothing else
- * is touched. Dark only. Glass is for what navigates or floats; what presses is a capsule or a circle; dense
+ * is touched. Dark by default, light under `data-ops-theme='light'`. Glass is for what navigates or floats; what presses is a capsule or a circle; dense
  * content under it stays flat and clear.
  * 样式来源：未同步，临时样式（/design-sync 未跑）。
  */
@@ -22,6 +22,74 @@
   --frame-ok: var(--color-lamp-green, #3dd07a);
   --frame-warn: var(--color-lamp-yellow, #ffb84d);
   --frame-fail: var(--color-lamp-red, #ff6b61);
+  --frame-dot-ok: var(--frame-ok);
+  --frame-dot-warn: var(--frame-warn);
+  --frame-dot-fail: var(--frame-fail);
+  --frame-on-warn: #16100a;
+  --frame-on-fail: #1b0806;
+  --frame-on-knob: #2b0905;
+  --frame-ring: #151b2b;
+  --frame-row-rule: rgb(255 255 255 / 0.08);
+  --frame-tint: rgb(255 255 255 / 0.12);
+  --frame-scope-hover: rgb(255 255 255 / 0.09);
+  --frame-press: rgb(255 255 255 / 0.16);
+  --frame-side: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.028)), rgb(22 28 46 / 0.44);
+  --frame-find: rgb(0 0 0 / 0.24);
+  --frame-find-edge: inset 0 0.5px 1px rgb(0 0 0 / 0.4), 0 0.5px 0 rgb(255 255 255 / 0.12);
+  --frame-scrollbar: rgb(255 255 255 / 0.16);
+  --frame-pane: rgb(255 255 255 / 0.022);
+  --frame-pane-edge: inset 0 0 0 0.5px rgb(255 255 255 / 0.09);
+  --frame-pane-focus: rgb(255 255 255 / 0.035);
+  --frame-pane-focus-edge: inset 0 0.75px 0 rgb(255 255 255 / 0.3), inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
+  --frame-fade: linear-gradient(180deg, rgb(7 9 14 / 0.92) 40%, rgb(7 9 14 / 0));
+  --frame-key: linear-gradient(180deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.07) 58%, rgb(255 255 255 / 0.11));
+  --frame-float: rgb(28 35 55 / 0.86);
+  --frame-orbit: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.07) 58%, rgb(255 255 255 / 0.12));
+  --frame-group: rgb(255 255 255 / 0.075);
+  --frame-go: linear-gradient(180deg, #58adff, #1b7cf2 58%, #2b8cff);
+  --frame-breathe: 0.35;
+}
+/* Light (决定 2026-12-03, LANE-UILOOK): the same shapes on a pale ground. Words use darkened status colours, marks the bright ones. */
+:root[data-ops-theme='light'] [data-frame] {
+  --frame-glass: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.66) 55%, rgb(255 255 255 / 0.8));
+  --frame-glass-solid: #ffffff;
+  --frame-rim: inset 0 0.75px 0 #fff, inset 0 0 0 0.5px rgb(22 32 62 / 0.09), 0 4px 14px rgb(40 52 92 / 0.12);
+  --frame-drop: #ffffff;
+  --frame-hover: rgb(255 255 255 / 0.6);
+  --frame-hair: rgb(22 32 62 / 0.1);
+  --frame-ink: var(--foreground, #14161c);
+  --frame-ink2: #3b4150;
+  --frame-mute: var(--muted-foreground, #555c6d);
+  --frame-accent: var(--primary, #0860ca);
+  --frame-ok: var(--color-lamp-green, #0f6a37);
+  --frame-warn: var(--color-lamp-yellow, #855000);
+  --frame-fail: var(--color-lamp-red, #b3221a);
+  --frame-dot-ok: #188f4d;
+  --frame-dot-warn: #c27400;
+  --frame-dot-fail: #d92e24;
+  --frame-on-warn: #140b00;
+  --frame-on-fail: #ffffff;
+  --frame-on-knob: #ffffff;
+  --frame-ring: #f6f7fa;
+  --frame-row-rule: rgb(22 32 62 / 0.1);
+  --frame-tint: rgb(108 118 152 / 0.14);
+  --frame-scope-hover: rgb(108 118 152 / 0.14);
+  --frame-press: rgb(108 118 152 / 0.18);
+  --frame-side: linear-gradient(180deg, rgb(255 255 255 / 0.74), rgb(255 255 255 / 0.5));
+  --frame-find: rgb(108 118 152 / 0.15);
+  --frame-find-edge: inset 0 0.5px 1px rgb(22 32 62 / 0.08);
+  --frame-scrollbar: rgb(22 32 62 / 0.2);
+  --frame-pane: rgb(255 255 255 / 0.42);
+  --frame-pane-edge: inset 0 0 0 0.5px rgb(22 32 62 / 0.09);
+  --frame-pane-focus: rgb(255 255 255 / 0.68);
+  --frame-pane-focus-edge: inset 0 0.75px 0 #fff, inset 0 0 0 0.5px rgb(22 32 62 / 0.16), 0 6px 20px rgb(40 52 92 / 0.1);
+  --frame-fade: linear-gradient(180deg, rgb(238 240 245 / 0.94) 40%, rgb(238 240 245 / 0));
+  --frame-key: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.7) 58%, rgb(255 255 255 / 0.88));
+  --frame-float: rgb(255 255 255 / 0.82);
+  --frame-orbit: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.74));
+  --frame-group: rgb(108 118 152 / 0.1);
+  --frame-go: linear-gradient(180deg, #2f93ff, #0a6ce0 58%, #1479ee);
+  --frame-breathe: 0.62;
 }
 /* Only the buttons the parts draw themselves. A page's own buttons inside a pane, and any other element an app
    marks with data-frame, keep their look. */
@@ -54,18 +122,18 @@
 
 /* ── Lamps, counts, faces ── */
 :root [data-frame='dot'] { display: block; width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--frame-mute); }
-:root [data-frame='dot'][data-tone='ok'] { background: var(--frame-ok); }
-:root [data-frame='dot'][data-tone='warn'] { background: var(--frame-warn); }
-:root [data-frame='dot'][data-tone='fail'] { background: var(--frame-fail); }
+:root [data-frame='dot'][data-tone='ok'] { background: var(--frame-dot-ok); }
+:root [data-frame='dot'][data-tone='warn'] { background: var(--frame-dot-warn); }
+:root [data-frame='dot'][data-tone='fail'] { background: var(--frame-dot-fail); }
 :root [data-frame='dot'][data-tone='run'] { background: var(--frame-accent); animation: frame-breathe 1.6s ease-in-out infinite; }
-@keyframes frame-breathe { 50% { opacity: 0.35; } }
-:root [data-frame='count'] { display: inline-grid; place-items: center; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; font-size: 10px; font-weight: 700; line-height: 1; font-style: normal; background: var(--frame-warn); color: #16100a; }
-:root [data-frame='count'][data-tone='fail'] { background: var(--frame-fail); color: #1b0806; }
+@keyframes frame-breathe { 50% { opacity: var(--frame-breathe, 0.35); } }
+:root [data-frame='count'] { display: inline-grid; place-items: center; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; font-size: 10px; font-weight: 700; line-height: 1; font-style: normal; background: var(--frame-dot-warn); color: var(--frame-on-warn); }
+:root [data-frame='count'][data-tone='fail'] { background: var(--frame-dot-fail); color: var(--frame-on-fail); }
 :root [data-frame='face'] { position: relative; display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(180deg, #8d97b4, #525c7a); }
 :root [data-frame='face'][data-hue='blue'] { background: linear-gradient(180deg, #5fb2ff, #2266d8); }
 :root [data-frame='face'][data-hue='violet'] { background: linear-gradient(180deg, #b69bff, #6a4fd0); }
 :root [data-frame='face'][data-hue='teal'] { background: linear-gradient(180deg, #5fd6c4, #1f8f8c); }
-:root [data-frame='face'] > [data-frame='dot'] { position: absolute; right: -1px; bottom: -1px; box-shadow: 0 0 0 2px #151b2b; }
+:root [data-frame='face'] > [data-frame='dot'] { position: absolute; right: -1px; bottom: -1px; box-shadow: 0 0 0 2px var(--frame-ring); }
 
 /* ── Glass that presses ── */
 :root button[data-frame='round'],
@@ -86,23 +154,23 @@
 :root [data-frame='cluster'] { display: flex; align-items: center; gap: 2px; flex: none; height: 34px; padding: 0 3px; border-radius: 999px; }
 :root [data-frame='cluster'] > button { position: relative; display: grid; place-items: center; width: 32px; height: 28px; padding: 0; border-radius: 999px; }
 :root [data-frame='cluster'] > button::after { content: ''; position: absolute; inset: -6px -1px; }
-:root [data-frame='cluster'] > button:hover { background: rgb(255 255 255 / 0.12); }
+:root [data-frame='cluster'] > button:hover { background: var(--frame-tint); }
 :root [data-frame='cluster'] > button > svg { width: 16px; height: 16px; }
 :root button[data-frame='scope'] { position: relative; display: inline-flex; align-items: center; gap: 7px; min-width: 0; height: 34px; padding: 0 12px; border-radius: 999px; font-size: 15px; font-weight: 650; white-space: nowrap; }
-:root button[data-frame='scope']:hover { background: rgb(255 255 255 / 0.09); }
+:root button[data-frame='scope']:hover { background: var(--frame-scope-hover); }
 :root button[data-frame='scope']::after { content: ''; position: absolute; inset: -5px 0; }
 :root button[data-frame='scope'] > [data-frame-part='label'] { overflow: hidden; text-overflow: ellipsis; }
 :root button[data-frame='scope'] > svg { width: 12px; height: 12px; flex: none; color: var(--frame-mute); stroke-width: 2.6; }
 
 /* ── The sidebar: a slab floating on the same ground as the page ── */
-:root [data-frame='sidebar'] { display: flex; flex-direction: column; flex: none; min-width: 0; margin: 8px 0 8px 8px; overflow: hidden; border-radius: 22px; color: var(--frame-ink); background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.028)), rgb(22 28 46 / 0.44); -webkit-backdrop-filter: var(--frame-blur); backdrop-filter: var(--frame-blur); box-shadow: var(--frame-rim); }
+:root [data-frame='sidebar'] { display: flex; flex-direction: column; flex: none; min-width: 0; margin: 8px 0 8px 8px; overflow: hidden; border-radius: 22px; color: var(--frame-ink); background: var(--frame-side); -webkit-backdrop-filter: var(--frame-blur); backdrop-filter: var(--frame-blur); box-shadow: var(--frame-rim); }
 :root [data-frame='sidebar'][data-side='right'] { margin: 8px 8px 8px 0; }
 :root [data-frame='sidebar'] > [data-frame-part='head'] { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none; height: 50px; padding: 6px 10px 0 8px; }
 :root [data-frame='sidebar'] > [data-frame-part='head'] [data-frame='scope'] { height: 36px; padding: 0 8px; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
-:root [data-frame='sidebar'] > button[data-frame-part='find'] { display: flex; align-items: center; gap: 7px; flex: none; height: 32px; margin: 4px 10px 6px; padding: 0 12px; border-radius: 999px; font-size: 13px; text-align: left; color: var(--frame-mute); background: rgb(0 0 0 / 0.24); box-shadow: inset 0 0.5px 1px rgb(0 0 0 / 0.4), 0 0.5px 0 rgb(255 255 255 / 0.12); }
+:root [data-frame='sidebar'] > button[data-frame-part='find'] { display: flex; align-items: center; gap: 7px; flex: none; height: 32px; margin: 4px 10px 6px; padding: 0 12px; border-radius: 999px; font-size: 13px; text-align: left; color: var(--frame-mute); background: var(--frame-find); box-shadow: var(--frame-find-edge); }
 :root [data-frame='sidebar'] > button[data-frame-part='find'] > svg { width: 14px; height: 14px; }
 :root [data-frame='sidebar'] > button[data-frame-part='find'] > kbd { margin-left: auto; font: 11px/1 inherit; opacity: 0.7; }
-:root [data-frame='sidebar'] > [data-frame-part='scroll'] { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 8px 16px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.16) transparent; }
+:root [data-frame='sidebar'] > [data-frame-part='scroll'] { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 8px 16px; scrollbar-width: thin; scrollbar-color: var(--frame-scrollbar) transparent; }
 :root [data-frame='sidebar'] > [data-frame-part='foot'] { display: flex; align-items: center; gap: 8px; flex: none; padding: 8px 10px 10px; }
 
 /* ── Sections and live rows ── */
@@ -117,7 +185,7 @@
 :root [data-frame='section'] > [data-frame-part='title']:has(> [data-frame-part='action']):is(:hover, :focus-within) > button > i { opacity: 0; }
 :root [data-frame='section'] > [data-frame-part='rows'][hidden] { display: none; }
 :root button[data-frame='row'] { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 5px 10px 5px 4px; border-radius: 14px; text-align: left; color: var(--frame-ink); }
-:root button[data-frame='row'] + button[data-frame='row']::before { content: ''; position: absolute; left: 38px; right: 8px; top: 0; height: 1px; background: rgb(255 255 255 / 0.08); }
+:root button[data-frame='row'] + button[data-frame='row']::before { content: ''; position: absolute; left: 38px; right: 8px; top: 0; height: 1px; background: var(--frame-row-rule); }
 :root button[data-frame='row']:hover { background: var(--frame-hover); }
 :root button[data-frame='row'][aria-current='true'] { background: var(--frame-drop); box-shadow: var(--frame-rim); }
 :root button[data-frame='row'][aria-current='true']::before,
@@ -136,20 +204,20 @@
 
 /* ── Panes: the content gets the room; its toolbar floats above it ── */
 :root [data-frame='pane'] { position: relative; display: flex; flex-direction: column; flex: 1 1 0; min-width: min(300px, 100%); min-height: 0; container-type: size; color: var(--frame-ink); }
-:root [data-frame='pane'][data-split] { margin: 8px 0; overflow: hidden; border-radius: 22px; background: rgb(255 255 255 / 0.022); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.09); }
-:root [data-frame='pane'][data-split][data-focused] { background: rgb(255 255 255 / 0.035); box-shadow: inset 0 0.75px 0 rgb(255 255 255 / 0.3), inset 0 0 0 0.5px rgb(255 255 255 / 0.2); }
+:root [data-frame='pane'][data-split] { margin: 8px 0; overflow: hidden; border-radius: 22px; background: var(--frame-pane); box-shadow: var(--frame-pane-edge); }
+:root [data-frame='pane'][data-split][data-focused] { background: var(--frame-pane-focus); box-shadow: var(--frame-pane-focus-edge); }
 :root [data-frame='pane'] > [data-frame-part='toolbar'] { position: absolute; z-index: 6; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 54px; padding: 8px 12px 0; }
-:root [data-frame='pane'] > [data-frame-part='toolbar']::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -14px; pointer-events: none; opacity: 0; transition: opacity 250ms; background: linear-gradient(180deg, rgb(7 9 14 / 0.92) 40%, rgb(7 9 14 / 0)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask: linear-gradient(180deg, #000 55%, transparent); mask: linear-gradient(180deg, #000 55%, transparent); }
+:root [data-frame='pane'] > [data-frame-part='toolbar']::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -14px; pointer-events: none; opacity: 0; transition: opacity 250ms; background: var(--frame-fade); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask: linear-gradient(180deg, #000 55%, transparent); mask: linear-gradient(180deg, #000 55%, transparent); }
 :root [data-frame='pane'] > [data-frame-part='toolbar'] > [data-frame-part='label'] { flex: 1; min-width: 0; padding-left: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; opacity: 0; transition: opacity 200ms; }
 :root [data-frame='pane'][data-scrolled] > [data-frame-part='toolbar']::before,
 :root [data-frame='pane'][data-scrolled] > [data-frame-part='toolbar'] > [data-frame-part='label'] { opacity: 1; }
 :root [data-frame='pane'] > [data-frame-part='toolbar'] > [data-frame-part='actions'] { display: flex; gap: 8px; }
-:root [data-frame='pane'] > [data-frame-part='body'] { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 56px 24px 32px; container-type: inline-size; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.16) transparent; }
-:root:root [data-frame='pane'] [data-frame-part='actions'] [data-slot='button'] { font-size: 13px; font-weight: 600; height: 32px; padding-inline: 15px; border-radius: 999px; border-color: transparent; background: linear-gradient(180deg, rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.07) 58%, rgb(255 255 255 / 0.11)); box-shadow: var(--frame-rim); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); color: var(--frame-ink); }
-:root:root [data-frame='pane'] [data-frame-part='actions'] [data-slot='button'][data-variant='default'] { background: linear-gradient(180deg, #58adff, #1b7cf2 58%, #2b8cff); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 1px rgb(255 255 255 / 0.22), 0 5px 16px rgb(20 110 235 / 0.42); }
+:root [data-frame='pane'] > [data-frame-part='body'] { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 56px 24px 32px; container-type: inline-size; scrollbar-width: thin; scrollbar-color: var(--frame-scrollbar) transparent; }
+:root:root [data-frame='pane'] [data-frame-part='actions'] [data-slot='button'] { font-size: 13px; font-weight: 600; height: 32px; padding-inline: 15px; border-radius: 999px; border-color: transparent; background: var(--frame-key); box-shadow: var(--frame-rim); -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); color: var(--frame-ink); }
+:root:root [data-frame='pane'] [data-frame-part='actions'] [data-slot='button'][data-variant='default'] { background: var(--frame-go); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 1px rgb(255 255 255 / 0.22), 0 5px 16px rgb(20 110 235 / 0.42); }
 :root:root [data-frame='pane'] [data-frame-part='actions'] [data-slot='button'][data-variant='destructive'] { color: var(--frame-fail); }
 @container (max-width: 699px) {
-  :root [data-frame='pane'] > [data-frame-part='toolbar'] > [data-frame-part='actions']:has(> :nth-child(2)) { position: absolute; left: 50%; top: calc(100cqh - 56px); translate: -50% 0; padding: 5px; border-radius: 999px; white-space: nowrap; background: rgb(28 35 55 / 0.86); -webkit-backdrop-filter: var(--frame-blur); backdrop-filter: var(--frame-blur); box-shadow: var(--frame-rim); }
+  :root [data-frame='pane'] > [data-frame-part='toolbar'] > [data-frame-part='actions']:has(> :nth-child(2)) { position: absolute; left: 50%; top: calc(100cqh - 56px); translate: -50% 0; padding: 5px; border-radius: 999px; white-space: nowrap; background: var(--frame-float); -webkit-backdrop-filter: var(--frame-blur); backdrop-filter: var(--frame-blur); box-shadow: var(--frame-rim); }
 }
 :root [data-frame='pane']:has(> [data-frame-part='toolbar'] > [data-frame-part='actions'] > :nth-child(2)) > [data-frame-part='body'] { padding-bottom: 86px; }
 
@@ -159,7 +227,7 @@
 :root [data-frame='dock'] > [data-frame-part='where'] [data-frame='scope'] { height: 46px; max-width: 150px; padding: 0 10px 0 12px; }
 :root [data-frame='dock'] > [data-frame-part='slots'] { display: flex; height: 56px; padding: 5px; border-radius: 999px; }
 :root button[data-frame='slot'] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 48px; height: 46px; padding: 0; border-radius: 999px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: scale 280ms var(--frame-spring); }
-:root button[data-frame='slot']:active { background: rgb(255 255 255 / 0.16); scale: 1.08; }
+:root button[data-frame='slot']:active { background: var(--frame-press); scale: 1.08; }
 :root [data-frame='slot'] > small { max-width: 46px; overflow: hidden; text-overflow: ellipsis; font-size: 9.5px; line-height: 1.2; color: var(--frame-ink2); }
 :root :is([data-frame='slot'], [data-frame='tile']) > [data-frame-part='icon'] { position: relative; display: grid; place-items: center; }
 :root [data-frame='slot'] > [data-frame-part='icon'] > svg { width: 19px; height: 19px; }
@@ -174,15 +242,18 @@
 :root [data-frame='dock'][data-collapsed] > button[data-frame='round'] { width: 44px; height: 44px; }
 :root [data-frame='grid'] > [data-frame-part='tiles'] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 4px; }
 :root button[data-frame='tile'] { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 0; }
-:root [data-frame='tile'] > [data-frame-part='icon'] { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.07) 58%, rgb(255 255 255 / 0.12)); box-shadow: var(--frame-rim); }
+:root [data-frame='tile'] > [data-frame-part='icon'] { width: 56px; height: 56px; border-radius: 50%; background: var(--frame-orbit); box-shadow: var(--frame-rim); }
 :root [data-frame='tile'] > [data-frame-part='icon'] > svg { width: 22px; height: 22px; }
 :root [data-frame='tile']:active > [data-frame-part='icon'] { scale: 1.07; filter: brightness(1.2); }
 :root [data-frame='tile'] > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 100%; overflow: hidden; font-size: 11px; line-height: 1.25; text-align: center; color: var(--frame-ink2); }
 
+/* On the pale ground, what scrolls under the dock fades out, so words do not read through the gaps in the glass. */
+:root[data-ops-theme='light'] [data-frame='dock']::before { content: ''; position: absolute; z-index: -1; left: calc(50% - 50vw); width: 100vw; bottom: calc(-10px - env(safe-area-inset-bottom)); height: calc(104px + env(safe-area-inset-bottom)); pointer-events: none; background: linear-gradient(180deg, rgb(238 240 245 / 0), rgb(238 240 245 / 0.9) 62%, #eef0f5); }
+
 /* ── The shortcut editor ── */
 :root [data-frame='editor'] { color: var(--frame-ink); }
 :root [data-frame='editor'] h3 { margin: 0; padding: 12px 10px 5px; font-size: 12px; font-weight: 600; color: var(--frame-mute); }
-:root [data-frame='editor'] ul { margin: 0; padding: 0; list-style: none; overflow: hidden; border-radius: 20px; background: rgb(255 255 255 / 0.075); }
+:root [data-frame='editor'] ul { margin: 0; padding: 0; list-style: none; overflow: hidden; border-radius: 20px; background: var(--frame-group); }
 :root [data-frame='editor'] li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px 0 4px; }
 :root [data-frame='editor'] li + li { box-shadow: 0 -0.5px 0 var(--frame-hair); }
 :root [data-frame='editor'] li[data-frame-part='empty'] { padding-inline: 14px; font-size: 13px; color: var(--frame-mute); }
@@ -190,7 +261,7 @@
 :root [data-frame='editor'] [data-frame-part='text'] > small { margin-left: 8px; font-size: 12px; color: var(--frame-mute); }
 :root [data-frame='editor'] button[data-frame-part='knob'] { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; }
 :root [data-frame='editor'] button[data-frame-part='knob']::before { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 17px; font-weight: 700; line-height: 1; }
-:root [data-frame='editor'] button[data-knob='remove']::before { content: '−'; background: var(--frame-fail); color: #2b0905; }
+:root [data-frame='editor'] button[data-knob='remove']::before { content: '−'; background: var(--frame-dot-fail); color: var(--frame-on-knob); }
 :root [data-frame='editor'] button[data-knob='add']::before { content: '+'; background: #1f7ff0; color: #fff; }
 :root [data-frame='editor'] button[data-frame-part='move'] { flex: none; min-width: 44px; height: 44px; padding: 0 10px; font-size: 13px; font-weight: 600; color: var(--frame-accent); }
 
@@ -225,7 +296,7 @@
 
 /* ── The reader's switches ── */
 @media (prefers-reduced-motion: reduce) {
-  :root [data-frame='dot'],
+  :root [data-frame='dot'][data-tone='run'],
   :root button[data-frame='round'],
   :root button[data-frame='slot'],
   :root [data-frame='section'] > [data-frame-part='title'] > button > svg,

@@ -1,4 +1,4 @@
-// styles/ops-look is the Console's dark look and the package is shared with Trade.
+// styles/ops-look is the Console's look, dark and light, and the package is shared with Trade.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -7,7 +7,7 @@ import { test } from 'node:test'
 import { repoRoot } from './public-exports.mjs'
 
 const css = (name) => readFileSync(join(repoRoot, 'src', 'styles', name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-const SCOPE = ":root[data-ops-theme='dark'][data-ops-style"
+const SCOPES = ['dark', 'light'].map((t) => `:root[data-ops-theme='${t}'][data-ops-style`).concat(':root[data-ops-theme][data-ops-style')
 
 /** The selector list of every style rule; at-rules are entered, keyframes are skipped whole. */
 function selectorsOf(source) {
@@ -33,10 +33,10 @@ function split(list) {
 
 // 决定 2026-12-02, LANE-UILOOK: the look must not reach an app that did not ask for it. A rule without the
 // Console's two html attributes would restyle Trade the day Trade imported or bundled this sheet.
-test('every rule is scoped to the Console dark attributes', () => {
+test('every rule is scoped to the Console theme attributes', () => {
   const all = selectorsOf(css('ops-look.css')).flatMap(split)
   assert.ok(all.length > 20)
-  assert.deepEqual(all.filter((s) => !s.startsWith(SCOPE)), [])
+  assert.deepEqual(all.filter((s) => !SCOPES.some((scope) => s.startsWith(scope))), [])
 })
 
 // Positive control for the case above: the reader does see an unscoped selector.
@@ -47,4 +47,26 @@ test('the selector reader sees an unscoped rule', () => {
 // Same decision: opt-in, so the aggregate every app imports must not pull it in.
 test('the aggregate stylesheet does not import the look', () => {
   assert.doesNotMatch(css('bifrost-ui.css'), /ops-look/)
+})
+
+// 决定 2026-12-03, LANE-UILOOK: light shares the rules with dark and differs only in the names. A name given for one
+// theme and forgotten for the other would leave that theme with no colour at all, and nothing else would say so.
+const names = (body) => new Set([...body.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
+const block = (source, selector) => {
+  const at = source.indexOf(`${selector} {`)
+  assert.ok(at >= 0, selector)
+  return names(source.slice(at, source.indexOf('\n}', at)))
+}
+test('dark and light name the same things, in the look and in the frame parts', () => {
+  for (const [file, dark, light] of [
+    ['ops-look.css', ":root[data-ops-theme='dark'][data-ops-style]", ":root[data-ops-theme='light'][data-ops-style]"],
+    ['frame.css', ':root [data-frame]', ":root[data-ops-theme='light'] [data-frame]"],
+  ]) {
+    const d = block(css(file), dark)
+    const l = block(css(file), light)
+    // Names that do not differ by theme (motion, blur) stay in the first block only.
+    const same = new Set(['--frame-blur', '--frame-spring'])
+    assert.deepEqual([...d].filter((n) => !l.has(n) && !same.has(n)), [], file)
+    assert.deepEqual([...l].filter((n) => !d.has(n)), [], file)
+  }
 })
