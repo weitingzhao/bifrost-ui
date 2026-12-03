@@ -126,6 +126,10 @@ export { FormGroup, FormRow, type FormGroupProps, type FormRowProps } from './da
 export { Switch } from './ui/switch'
 // design-keep: LANE-UILOOK, as above
 export { SelectMenu, type SelectMenuProps, type SelectMenuOption } from './ui/select-menu'
+// design-keep: LANE-UILOOK; the Signals page asked for it and takes it up with the look
+export { Disclosure, type DisclosureProps } from './ui/disclosure'
+// design-keep: LANE-UILOOK; the Agents page asked for it and takes it up with the look
+export { SearchField, SearchEntry, type SearchFieldProps } from './ui/search-field'
 export { NumberField } from './data-display/NumberField'
 export { NUMERIC, stepValue } from './data-display/numberStep'
 // design-keep: KPI row. No app imports these; the 0.5.0 Design preview and

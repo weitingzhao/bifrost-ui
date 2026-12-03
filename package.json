@@ -1,10 +1,12 @@
 {
   "name": "@bifrost/ui",
-  "version": "0.89.4",
+  "version": "0.90.0",
   "private": true,
   "description": "Shared monitoring shell — layout, tokens, Dense UI primitives for Bifrost Trade & Platform",
   "type": "module",
   "scripts": {
+    "design:inventory": "node scripts/design-inventory.mjs",
+    "design:scan": "node scripts/design-scan.mjs",
     "build": "node scripts/build.mjs",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
