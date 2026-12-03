@@ -47,11 +47,14 @@ function shortRef(ref: string): string {
   return ref.length > 16 ? `${ref.slice(0, 15)}…` : ref
 }
 
-function itemRows(items: LedgerItem[], href?: LinesLedgerProps['evidenceHref']) {
+/** Inside one line's detail its own ids drop the line's name (I12, not 0-foundation-decouple/I12); another line's stay whole. */
+const own = (id: string, line: string) => id.startsWith(line + '/') ? id.slice(line.length + 1) : id
+
+function itemRows(items: LedgerItem[], line: string, href?: LinesLedgerProps['evidenceHref']) {
   return items.map(it => ({
     key: it.id, title: it.text || undefined,
     cells: [
-      { lines: [it.id, ...(it.work.length ? [{ text: it.work.join(' '), tone: 'pending' as const }] : [])] },
+      { lines: [own(it.id, line), ...(it.work.length ? [{ text: it.work.join(' '), tone: 'pending' as const }] : [])] },
       it.title,
       { lines: it.evidence.slice(0, 3).map(e => ({ text: `${e.kind} ${shortRef(e.ref)} · ${operatorTime(e.at)}`, tone: 'pending' as const, title: href?.(e.kind, e.ref) ?? e.ref })), empty: '—', more: Math.max(0, it.evidence.length - 3) },
       // Last, so the platform's reason (a wait, an audit's word) wraps instead of widening the table.
@@ -65,7 +68,7 @@ function lineBlocks(d: LedgerLineDetail, href?: LinesLedgerProps['evidenceHref']
   const blocks: Block[] = []
   const l = d.liveness
   blocks.push({ kind: 'facts', rows: [
-    { label: 'Goals', value: { lines: d.goals.length ? d.goals.map(g => `${g.id} ${g.title}`) : [], empty: 'none written' } },
+    { label: 'Goals', value: { lines: d.goals.length ? d.goals.map(g => `${own(g.id, d.id)} ${g.title}`) : [], empty: 'none written' } },
     ...(l ? [
       { label: 'Thread', value: { lines: [{ text: l.reason || l.lamp, ...(l.lamp !== 'ok' ? { tone: l.lamp } : {}) }, ...(l.thread ? [{ text: l.thread, tone: 'pending' as const }] : [])] } },
       { label: 'Last', value: { lines: [`commit ${at(l.last_commit_at)}`, `mail read ${at(l.last_mail_read_at)}${l.unread ? ` · ${l.unread} unread` : ''}`, `ledger ${at(l.last_ledger_at)}`] } },
@@ -74,21 +77,21 @@ function lineBlocks(d: LedgerLineDetail, href?: LinesLedgerProps['evidenceHref']
     { label: 'Computed', value: operatorTime(d.computed_at) },
   ] as Extract<Block, { kind: 'facts' }>['rows'] })
   if (d.refs.length) blocks.push({ kind: 'table', head: [{ label: 'Item' }, { label: 'Changed standard' }], rows: d.refs.map(r => ({
-    key: `${r.item}>${r.standard}`, cells: [r.item, { text: `${r.standard}: read at v${r.version_seen}, now v${r.version_now}`, tone: 'warn' }] as Cell[],
+    key: `${r.item}>${r.standard}`, cells: [own(r.item, d.id), { text: `${own(r.standard, d.id)}: read at v${r.version_seen}, now v${r.version_now}`, tone: 'warn' }] as Cell[],
   })) })
   blocks.push({ kind: 'table', head: [{ label: 'Standard' }, { label: 'Title' }, { label: 'Reading now' }, { label: 'Changed' }, { label: 'Measured by' }], empty: 'No standards written', rows: d.standards.map(s => ({
-    key: s.id, title: s.text || undefined, cells: [`${s.id} v${s.version}`, s.title, readingCell(s.reading), operatorTime(s.changed_at), s.measure] as Cell[],
+    key: s.id, title: s.text || undefined, cells: [`${own(s.id, d.id)} v${s.version}`, s.title, readingCell(s.reading), operatorTime(s.changed_at), s.measure] as Cell[],
   })) })
-  blocks.push({ kind: 'table', head: [{ label: 'Item · work' }, { label: 'Title' }, { label: 'Evidence' }, { label: 'State' }], empty: 'No open items', rows: itemRows(d.items, href) })
+  blocks.push({ kind: 'table', head: [{ label: 'Item · work' }, { label: 'Title' }, { label: 'Evidence' }, { label: 'State' }], empty: 'No open items', rows: itemRows(d.items, d.id, href) })
   const handed = [...(d.handed_out ?? []).map(it => ({ it, way: `to ${it.handed_to?.line ?? '?'}`, when: it.handed_to?.at })), ...(d.handed_in ?? []).map(it => ({ it, way: `from ${it.line ?? '?'}`, when: it.since }))]
   if (handed.length) blocks.push({ kind: 'table', head: [{ label: 'Handed' }, { label: 'Item' }, { label: 'State' }, { label: 'When' }], rows: handed.map(({ it, way, when }) => ({
-    key: `${way}>${it.id}`, cells: [way, `${it.id} ${it.title}`, { text: countWord(it.status), tone: it.status }, when ? operatorTime(when) : '—'] as Cell[],
+    key: `${way}>${it.id}`, cells: [way, `${own(it.id, d.id)} ${it.title}`, { text: countWord(it.status), tone: it.status }, when ? operatorTime(when) : '—'] as Cell[],
   })) })
   if (d.decided?.length) blocks.push({ kind: 'table', head: [{ label: 'Decided not to do' }, { label: 'Why' }, { label: 'Look again when' }], rows: d.decided.map(it => ({
-    key: it.id, cells: [`${it.id} ${it.title}`, it.text || '—', it.revisit || '—'] as Cell[],
+    key: it.id, cells: [`${own(it.id, d.id)} ${it.title}`, it.text || '—', it.revisit || '—'] as Cell[],
   })) })
   if (d.done?.recent.length) blocks.push({ kind: 'table', head: [{ label: 'Done lately' }, { label: 'Title' }, { label: 'Since' }], rows: d.done.recent.map(it => ({
-    key: it.id, cells: [it.id, it.title, { text: operatorTime(it.since), title: it.since, sort: it.since }] as Cell[],
+    key: it.id, cells: [own(it.id, d.id), it.title, { text: operatorTime(it.since), title: it.since, sort: it.since }] as Cell[],
   })) })
   return blocks
 }
@@ -123,7 +126,7 @@ export function LinesLedger({ lines, selected, onSelect, detail, errors = [], de
   const scope = `the lines' ledgers the platform keeps; each item's state computed from commits, PROD releases and audit conclusions${lines?.window ? ` (commits read: ${lines.window})` : ''}${lines?.computed_at ? `, at ${operatorTime(lines.computed_at)}` : ''}; nothing typed in`
   return <section aria-label="Lines' ledgers" style={{ minWidth: 0 }}>
     {errors.map(e => <p key={e} role="alert" style={{ margin: '0 0 8px' }}>{e}</p>)}
-    <LedgerGrid table={table} selected={selected} onSelect={onSelect} scope={scope}
+    <LedgerGrid table={table} selected={selected} onSelect={onSelect} scope={scope} detailBeside
       detail={key => key === detail?.id ? lineBlocks(detail, evidenceHref)
         : detailError && key === selected ? [{ kind: 'note', text: `This line could not be read: ${detailError}`, tone: 'fail' }]
         : [{ kind: 'note', text: 'Reading this line…', tone: 'pending' }]} />

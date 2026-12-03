@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './ledger.css'
 import { CardView } from '../city/CardView'
 import type { Block } from '../city/cards'
@@ -17,11 +17,17 @@ export type LedgerGridProps = {
    * blocks from what it already holds; null or absent draws nothing. Selection stays the host's.
    */
   detail?: (key: string) => Block[] | null
+  /**
+   * Open the picked row beside the table instead of under it (opt-in; default under). From a grid 960 px wide the
+   * table is a list on the left and the detail stays in view on the right; narrower, the opened row replaces the list
+   * and a round back button (onSelect('')) returns to it. Design system rule 31 (list → inspector / pushed page).
+   */
+  detailBeside?: boolean
 }
 const PAGE_SIZE = 50
 
 /** Projection only: local filtering/paging over supplied rows; no acquisition or workflow commands. */
-export function LedgerGrid({ table, selected, onSelect, scope, detail }: LedgerGridProps) {
+export function LedgerGrid({ table, selected, onSelect, scope, detail, detailBeside = false }: LedgerGridProps) {
   const [filter, setFilter] = useState('')
   const [sort, setSort] = useState(-1)
   const [descending, setDescending] = useState(false)
@@ -33,7 +39,19 @@ export function LedgerGrid({ table, selected, onSelect, scope, detail }: LedgerG
   const first = rows.length ? current * PAGE_SIZE + 1 : 0
   const last = Math.min((current + 1) * PAGE_SIZE, rows.length)
   const count = rows.length === table.rows.length ? `${rows.length} rows` : `${rows.length} of ${table.rows.length} rows`
-  return <section aria-label="Ledger grid" className="ledger-grid" style={{ minWidth: 0 }}>
+  const blocks = selected && detail ? detail(selected) : null
+  const open = !!blocks && blocks.length > 0
+  const detailRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    // A new row opened: its detail starts at its top, and a detail out of sight (narrow: it replaced the list) is brought in.
+    const el = detailRef.current
+    if (!el) return
+    el.scrollTop = 0
+    if (detailBeside && el.getBoundingClientRect().top < 0) el.scrollIntoView?.({ block: 'start' })
+  }, [selected, detailBeside])
+  const label = table.rows.find(row => row.key === selected)?.cells[0]
+  return <section aria-label="Ledger grid" className="ledger-grid" style={{ minWidth: 0 }} data-beside={detailBeside || undefined} data-open={open || undefined}>
+    <div className="ledger-body"><div className="ledger-list">
     <div className="ledger-controls">
       <input type="search" className="ledger-filter" aria-label="Filter supplied rows" placeholder="Filter rows" value={filter} onChange={e => { setFilter(e.target.value); setPage(0) }} />
       <select className="ledger-sort" aria-label="Sort column" value={sort} onChange={e => { setSort(Number(e.target.value)); setPage(0) }}><option value={-1}>Source order</option>{table.head?.map((head, i) => <option key={i} value={i}>{`Sort: ${head.label}`}</option>)}</select>
@@ -48,14 +66,13 @@ export function LedgerGrid({ table, selected, onSelect, scope, detail }: LedgerG
     {selected && !shown.some(row => row.key === selected) && <p>Selected object is outside this page or filter. Selection retained: {selected}</p>}
     <div role="region" aria-label="Scrollable ledger table" tabIndex={0} className="ledger-scroll" style={{ overflowX: 'auto', maxWidth: '100%' }}><CardView body={[{ ...table, rows: shown, selected }]} open={onSelect} /></div>
     {pages > 1 && <nav aria-label="Ledger pages"><button type="button" disabled={current === 0} onClick={() => setPage(current - 1)}>Previous page</button><span>{`Page ${current + 1} of ${pages}`}</span><button type="button" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}>Next page</button></nav>}
-    {selected && detail && (() => {
-      const blocks = detail(selected)
-      const label = table.rows.find(row => row.key === selected)?.cells[0]
-      return blocks && blocks.length > 0 ? <section aria-label="Selected row detail" className="ledger-detail">
-        <p className="ledger-detail-title">{label !== undefined ? cellText(label) : selected}</p>
-        <CardView body={blocks} />
-      </section> : null
-    })()}
+    </div>
+    {open && <section aria-label="Selected row detail" className="ledger-detail" ref={detailRef}>
+      {detailBeside && <button type="button" className="ledger-back" aria-label="Back to all rows" onClick={() => onSelect('')}>‹</button>}
+      <p className="ledger-detail-title">{label !== undefined ? cellText(label) : selected}</p>
+      <CardView body={blocks!} />
+    </section>}
+    </div>
   </section>
 }
 

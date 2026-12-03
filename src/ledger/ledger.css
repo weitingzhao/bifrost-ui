@@ -23,7 +23,7 @@
   --ledger-info: #38bdf8;
 }
 
-.ledger-grid { container-type: inline-size; }
+.ledger-grid { container: ledger / inline-size; }
 .ledger-grid > p { margin: 4px 0; color: var(--ledger-mute); }
 
 /* One toolbar row: filter, sort, direction, the count; what the table is and how it sorts sits behind "?". */
@@ -93,6 +93,36 @@
 .ledger-grid .ledger-detail-title { margin: 0 0 8px; font-weight: 600; font-size: 14px; }
 /* The opened row's blocks (facts, then tables) stand apart from each other. */
 .ledger-grid .ledger-detail .g2-table + .g2-table, .ledger-grid .ledger-detail .g2-table + .g2-card-note, .ledger-grid .ledger-detail .g2-card-note + .g2-table { margin-top: 20px; }
+/*
+ * The opened row's tables wrap in every column, so a long title, reason or "why" never pushes the detail sideways
+ * (a line's Decided table measured 4551 px in a 1393 px view, 2026-12-03). The list and the detail are each their own
+ * container: each turns into cards under 560 px by its own width.
+ */
+.ledger-grid :is(.ledger-list, .ledger-detail) { container-type: inline-size; min-width: 0; }
+.ledger-grid .ledger-detail .g2-table td { white-space: normal; overflow-wrap: anywhere; }
+.ledger-grid .ledger-detail .g2-table td:last-child { min-width: 0; }
+.ledger-grid .ledger-back { display: none; }
+
+/* Beside (opt-in, LedgerGrid detailBeside): list left, the opened row on the right, held in view while the list scrolls. */
+@container ledger (min-width: 960px) {
+  .ledger-grid[data-beside][data-open] .ledger-body { display: grid; grid-template-columns: minmax(320px, 38%) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+  .ledger-grid[data-beside] .ledger-detail {
+    margin-top: 0; padding: 0 0 16px 20px; border-top: 0; border-left: 1px solid var(--ledger-rule);
+    position: sticky; top: var(--ledger-sticky-top, 8px); max-height: calc(100vh - var(--ledger-sticky-top, 8px) - 16px); overflow: auto; overscroll-behavior: contain;
+  }
+}
+/* Narrower: the opened row replaces the list; the round back button returns to it. */
+@container ledger (max-width: 959.98px) {
+  .ledger-grid[data-beside][data-open] .ledger-list { display: none; }
+  .ledger-grid[data-beside] .ledger-detail { margin-top: 0; padding-top: 0; border-top: 0; }
+  .ledger-grid[data-beside] .ledger-back {
+    display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: 0 0 8px; padding: 0;
+    border: 0; border-radius: 50%; background: var(--ledger-rule); color: inherit; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; appearance: none;
+  }
+  .ledger-grid[data-beside] .ledger-back:focus-visible { outline: 2px solid var(--ledger-info); outline-offset: 2px; }
+  .ledger-grid[data-beside] .ledger-detail-title { font-size: 20px; }
+}
+@media (pointer: coarse) { .ledger-grid[data-beside] .ledger-back { width: 44px; height: 44px; } }
 
 /*
  * Narrow (the grid's own width under 560 px, a phone): one row is one card, no sideways scroll. The first cell is the

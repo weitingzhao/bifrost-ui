@@ -1,0 +1,31 @@
+// LedgerGrid detailBeside (2026-12-03, the Ledgers page: a picked line's detail sat 1045 px under the table and its
+// Decided table was 4551 px wide in a 1393 px view). The list and the detail are each a container, so the beside and
+// narrow rules must ask the grid's own width by name: an unnamed query from inside .ledger-detail measures the detail
+// itself (600-odd px beside the list) and showed the back button on a wide screen (caught in the preview, 2026-12-03).
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { test } from 'node:test'
+
+import { repoRoot } from './public-exports.mjs'
+
+const css = readFileSync(join(repoRoot, 'src/ledger/ledger.css'), 'utf8')
+const blocks = [...css.matchAll(/@container\s+([^{]*)\{((?:[^{}]|\{[^{}]*\})*)\}/g)].map(m => ({ query: m[1].trim(), body: m[2] }))
+
+test('the beside and narrow rules ask the grid (container "ledger"), never the nearest container', () => {
+  assert.match(css, /\.ledger-grid\s*\{\s*container:\s*ledger\s*\/\s*inline-size/)
+  const beside = blocks.filter(b => b.body.includes('[data-beside]'))
+  assert.ok(beside.length >= 2, 'a wide and a narrow rule for detailBeside')
+  for (const b of beside) assert.match(b.query, /^ledger\s*\(/, `query "${b.query}" must name the ledger container`)
+})
+
+test('control: the card rule stays unnamed, so the list and the detail each turn into cards by their own width', () => {
+  const cards = blocks.find(b => b.body.includes('data-label'))
+  assert.ok(cards, 'the card rule exists')
+  assert.match(cards.query, /^\(max-width:\s*560px\)$/)
+  assert.match(css, /:is\(\.ledger-list,\s*\.ledger-detail\)\s*\{\s*container-type:\s*inline-size/)
+})
+
+test('the opened row\'s tables wrap in every column', () => {
+  assert.match(css, /\.ledger-detail \.g2-table td\s*\{\s*white-space:\s*normal/)
+})
