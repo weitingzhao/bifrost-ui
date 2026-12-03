@@ -25,3 +25,4 @@ export {
   type FaceHue,
 } from './Frame'
 export { editShortcuts, DOCK_MAX, type Shortcuts, type ShortcutEdit } from './shortcuts'
+export { useHoverMenu, createHoverMenu, type HoverMenuOptions, type RestPointer } from './hoverMenu'

@@ -317,6 +317,30 @@
   :root [data-frame='status-list'] [data-frame='status'] { min-height: 44px; font-size: 15px; }
 }
 
+/* ── The switcher menu's items ── glass capsules as wide as their words, never touching. The app lays out the
+   columns and marks the current ones with aria-current; a phone keeps its own cards. */
+@media (min-width: 768px) {
+  :root [data-frame='switch-col'] { display: flex; flex-direction: column; align-items: flex-start; }
+  :root button[data-frame='switch-menu'] { display: inline-flex; align-items: center; gap: 5px; width: auto; height: 24px; margin: 0 0 8px; padding: 0 10px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--frame-ink); cursor: pointer; }
+  :root button[data-frame='switch-menu'] > svg { width: 15px; height: 15px; }
+  :root button[data-frame='switch-menu']:hover { background: var(--frame-soft); }
+  :root button[data-frame='switch-menu'][aria-current='true'] { background: var(--frame-key); box-shadow: var(--frame-rim); }
+  :root [data-frame='switch-pages'] { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  :root button[data-frame='switch-page'] { display: inline-flex; align-items: center; gap: 7px; width: auto; min-height: 23px; padding: 0 10px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 12px; white-space: nowrap; color: var(--frame-ink2); cursor: pointer; }
+  :root button[data-frame='switch-page']:hover { background: var(--frame-soft); color: var(--frame-ink); }
+  :root button[data-frame='switch-page'][aria-current='page'] { background: var(--frame-soft); box-shadow: inset 0 0 0 0.5px var(--frame-hair); font-weight: 600; color: var(--frame-ink); }
+  /* While a pointer aims, the marks are where it is, with no easing to lag behind it. */
+  :root :is(button[data-frame='switch-menu'], button[data-frame='switch-page']) { transition: none; }
+  :root [data-aiming] button[data-frame='switch-menu'][aria-current]:not([data-aim]) { background: none; box-shadow: none; }
+  :root [data-aiming] button[data-frame='switch-page'][aria-current]:not([data-aim]) { background: none; box-shadow: none; font-weight: 400; color: var(--frame-ink2); }
+  :root [data-aiming] button[data-frame='switch-menu'][data-aim] { background: var(--frame-key); box-shadow: var(--frame-rim); }
+  :root [data-aiming] button[data-frame='switch-page'][data-aim] { background: var(--frame-soft); box-shadow: inset 0 0 0 0.5px var(--frame-hair); color: var(--frame-ink); }
+}
+@media (min-width: 768px) and (pointer: coarse) {
+  :root button[data-frame='switch-menu'] { height: 36px; }
+  :root button[data-frame='switch-page'] { min-height: 36px; }
+}
+
 /* ── The reader's switches ── */
 @media (prefers-reduced-motion: reduce) {
   :root [data-frame='dot'][data-tone='run'],
