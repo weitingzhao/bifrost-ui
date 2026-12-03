@@ -127,38 +127,42 @@ test('a capsule sets down on the current item, then goes to the one aimed at', (
   assert.equal(lenses().length, 0)
 })
 
-// 2026-12-03, LANE-UILOOK: the gliding mark became the standard for every menu; a phone and a finger must see none of
-// it, and a menu's current item is where it goes home.
-test('the standard mark follows a mouse over marked items, goes home on leaving, and ignores a finger', (t) => {
+// 2026-12-03, LANE-UILOOK: the gliding hover became the standard for every menu. Its first draft carried the current
+// mark along with the pointer, so a segmented control read as if the hovered choice were the chosen one.
+test('the standard hover follows a mouse, fades on leaving, ignores a finger, and never bares the current item', (t) => {
   mock.timers.enable({ apis: ['setTimeout'] })
   t.after(() => mock.timers.reset())
   const moves = []
-  const el = (name, left, attrs = {}) => {
+  const el = (left, attrs = {}) => {
     const a = new Map(Object.entries(attrs)); const style = {}
     Object.defineProperty(style, 'transform', { set: (v) => moves.push(v) })
-    return { name, style, kids: [], isConnected: true, clientLeft: 0, clientTop: 0, scrollLeft: 0, scrollTop: 0, offsetWidth: 0,
+    return { style, kids: [], isConnected: true, clientLeft: 0, clientTop: 0, scrollLeft: 0, scrollTop: 0, offsetWidth: 0,
       getBoundingClientRect: () => ({ left, top: 0, width: 40, height: 20 }), setAttribute: (k, v) => a.set(k, v),
       removeAttribute: (k) => a.delete(k), hasAttribute: (k) => a.has(k), getAttribute: (k) => a.get(k) ?? null }
   }
-  const box = el('box', 0), home = el('home', 10, { 'data-glide': '' }), far = el('far', 90, { 'data-glide': '' })
-  for (const i of [home, far]) i.closest = (q) => (q === '[data-glide]' ? i : box)
-  box.contains = (n) => n === home || n === far
+  const box = el(0), far = el(90, { 'data-glide': '' })
+  far.closest = (q) => (q === '[data-glide]' ? far : box)
+  box.contains = (n) => n === far
   box.querySelectorAll = () => [...box.kids]
-  box.querySelector = (q) => (q.includes('glide-lens') ? box.kids[0] ?? null : home)
-  box.ownerDocument = { createElement: () => { const l = el('lens', 0); l.remove = () => { box.kids = [] }; return l } }
+  box.querySelector = () => box.kids[0] ?? null
+  box.ownerDocument = { createElement: () => { const l = el(0); l.remove = () => { box.kids = [] }; return l } }
   box.append = (l) => box.kids.push(l)
   const on = {}
   const stop = installGlide({ addEventListener: (k, f) => { on[k] = f }, removeEventListener: (k) => delete on[k] })
   on.pointerover({ pointerType: 'touch', target: far })
   assert.equal(box.kids.length, 0)
   on.pointerover({ pointerType: 'mouse', target: far })
-  assert.deepEqual(moves, ['translate(10px, 0px)', 'translate(90px, 0px)'])
+  assert.equal(moves.at(-1), 'translate(90px, 0px)')
   assert.equal(box.getAttribute('data-frame-glide'), 'box')
   on.pointerout({ relatedTarget: null })
-  assert.equal(moves.at(-1), 'translate(10px, 0px)')
-  mock.timers.tick(240)
+  assert.equal(box.kids[0].hasAttribute('data-off'), true)
+  mock.timers.tick(140)
   assert.equal(box.kids.length, 0)
   assert.equal(box.hasAttribute('data-frame-glide'), false)
   stop()
   assert.deepEqual(Object.keys(on), [])
+  const css = readFileSync(join(repoRoot, 'src', 'styles', 'frame.css'), 'utf8')
+  const bare = css.split('\n').filter((l) => l.includes("[data-frame-glide='box'] [data-glide]") && l.includes('background: none'))
+  assert.equal(bare.length, 1)
+  assert.match(bare[0], /:hover:not\(\[aria-current='true'\]/)
 })

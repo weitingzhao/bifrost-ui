@@ -1,16 +1,14 @@
 /**
- * The gliding mark, the standard for every menu a mouse moves over: one capsule per menu goes after the pointer (or
- * the key focus) and, when it leaves, goes back to the current item.
+ * The gliding hover, the standard for every menu a mouse moves over: one soft capsule per menu goes after the pointer
+ * (or the key focus) and fades when it leaves. The current item keeps its own mark throughout, so a reader never loses
+ * where they are; only a menu that goes somewhere on hover moves that mark (hoverMenu.ts).
  *
  * Use: call `useGlide()` once in the shell, mark a menu's container `data-glide-box` and each of its items
- * `data-glide` (`data-glide="key"` for the stronger capsule of a segmented control). The current item is read from
- * aria-current, aria-selected, aria-checked, aria-pressed or data-state. Do not change an item's weight or width on
- * hover or when current: the capsule is sized to the item. Touch is left alone.
+ * `data-glide`. Do not change an item's weight or width on hover: the capsule is sized to the item. Touch is left alone.
  */
 import * as React from 'react'
 
-const CURRENT = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [data-state="on"], [data-state="active"], [data-state="checked"], [data-glide-current]'
-const BACK_MS = 240
+const FADE_MS = 140
 
 const lensOf = (box: HTMLElement, kind: string) => box.querySelector<HTMLElement>(`:scope > [data-frame="glide-lens"][data-kind="${kind}"]`)
 
@@ -62,34 +60,26 @@ export function releaseBox(box: HTMLElement) {
 
 /** Watch a document (or any element) for pointers and keys over marked menus. Returns the way to stop. */
 export function installGlide(root: Document | HTMLElement): () => void {
-  const state = new Map<HTMLElement, { item: HTMLElement; back?: ReturnType<typeof setTimeout> }>()
-  const kindOf = (item: HTMLElement) => (item.getAttribute('data-glide') === 'key' ? 'key' : 'soft')
-  const own = (box: HTMLElement, found: Element | null) => (found && found.closest('[data-glide-box]') === box ? (found as HTMLElement) : null)
-  // A current item that is not drawn (a folded section) is no place to go home to.
-  const currentOf = (box: HTMLElement) => {
-    const found = own(box, box.querySelector(`[data-glide]:is(${CURRENT})`))
-    return found && found.getBoundingClientRect().width > 0 ? found : null
-  }
+  const state = new Map<HTMLElement, { item: HTMLElement; fade?: ReturnType<typeof setTimeout> }>()
   const drop = (box: HTMLElement) => {
-    clearTimeout(state.get(box)?.back)
+    clearTimeout(state.get(box)?.fade)
     state.delete(box)
     releaseBox(box)
   }
   const aim = (box: HTMLElement, item: HTMLElement) => {
     const held = state.get(box)
-    clearTimeout(held?.back)
-    const same = held?.item === item && held.back === undefined
+    clearTimeout(held?.fade)
+    const same = held?.item === item && held.fade === undefined
     state.set(box, { item })
-    if (same && lensOf(box, kindOf(item))) return
+    if (same && lensOf(box, 'soft')) return
     holdBox(box, 'box')
-    placeLens(box, kindOf(item), item, currentOf(box))
+    placeLens(box, 'soft', item, null)
   }
   const leave = (box: HTMLElement) => {
     const held = state.get(box)
-    if (!held || held.back !== undefined) return
-    const home = currentOf(box)
-    placeLens(box, kindOf(held.item), home, null)
-    held.back = setTimeout(() => drop(box), BACK_MS)
+    if (!held || held.fade !== undefined) return
+    placeLens(box, 'soft', null, null)
+    held.fade = setTimeout(() => drop(box), FADE_MS)
   }
   const find = (target: EventTarget | null) => {
     const item = (target as Element | null)?.closest?.<HTMLElement>('[data-glide]') ?? null
@@ -118,7 +108,7 @@ export function installGlide(root: Document | HTMLElement): () => void {
   }
 }
 
-/** Once, in the shell: every marked menu in the document, popovers included, gets the gliding mark. */
+/** Once, in the shell: every marked menu in the document, popovers included, gets the gliding hover. */
 export function useGlide() {
   React.useEffect(() => installGlide(document), [])
 }
