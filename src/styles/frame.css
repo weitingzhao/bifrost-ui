@@ -46,6 +46,7 @@
   --frame-float: rgb(28 35 55 / 0.86);
   --frame-orbit: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.07) 58%, rgb(255 255 255 / 0.12));
   --frame-group: rgb(255 255 255 / 0.075);
+  --frame-soft: rgb(255 255 255 / 0.075);
   --frame-go: linear-gradient(180deg, #58adff, #1b7cf2 58%, #2b8cff);
   --frame-breathe: 0.35;
 }
@@ -88,6 +89,7 @@
   --frame-float: rgb(255 255 255 / 0.82);
   --frame-orbit: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.74));
   --frame-group: rgb(108 118 152 / 0.1);
+  --frame-soft: rgb(30 42 82 / 0.06);
   --frame-go: linear-gradient(180deg, #2f93ff, #0a6ce0 58%, #1479ee);
   --frame-breathe: 0.62;
 }
@@ -296,6 +298,23 @@
   :root [data-frame='dock'] > [data-frame-part='where'] [data-frame='scope'] { max-width: 108px; padding: 0 6px 0 8px; font-size: 14px; }
   :root [data-frame='dock'] > [data-frame-part='where'] [data-frame='scope'] > svg { display: none; }
   :root [data-frame='dock'] > button[data-frame='round'] { width: 50px; height: 50px; }
+}
+
+/* ── Status rows ── words and one dot; a soft fill only under the pointer, no capsule. */
+:root [data-frame='status-list'] { color: var(--frame-ink); }
+:root [data-frame='status-list'] > h4 { margin: 0; padding: 10px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--frame-mute); }
+:root [data-frame='status-list'] > [data-frame-part='note'] { margin: 0; padding: 0 10px 6px; font-size: 12px; line-height: 1.45; color: var(--frame-ink2); overflow-wrap: anywhere; }
+:root [data-frame='status-list'] > ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+:root [data-frame='status-list'] [data-frame='status'] { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 30px; padding: 4px 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13px; text-align: left; color: var(--frame-ink); }
+:root [data-frame='status-list'] button[data-frame='status'] { cursor: pointer; }
+:root [data-frame='status-list'] button[data-frame='status']:hover { background: var(--frame-soft); }
+:root [data-frame='status-list'] [data-frame-part='text'] { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root [data-frame='status-list'] [data-frame='status'] > small { flex: none; font-size: 12px; color: var(--frame-mute); }
+:root [data-frame='status-list'] [data-frame='status'][data-tone='warn'] > small { color: var(--frame-warn); }
+:root [data-frame='status-list'] [data-frame='status'][data-tone='fail'] > small { color: var(--frame-fail); }
+:root [data-frame='status-list'] [data-frame='status'][data-tone='unknown'] > [data-frame='dot'] { background: none; box-shadow: inset 0 0 0 1.5px var(--frame-mute); }
+@media (pointer: coarse) {
+  :root [data-frame='status-list'] [data-frame='status'] { min-height: 44px; font-size: 15px; }
 }
 
 /* ── The reader's switches ── */

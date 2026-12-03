@@ -46,6 +46,49 @@ export const RoundButton = React.forwardRef<HTMLButtonElement, RoundButtonProps>
 )
 RoundButton.displayName = 'RoundButton'
 
+export interface StatusRow {
+  key: string
+  label: React.ReactNode
+  /** The system's own status word, shown as given. */
+  word: React.ReactNode
+  tone: FrameTone
+  /** The sentence behind the word; shown on hover. */
+  title?: string
+  /** Without it the row only reads. */
+  onSelect?: () => void
+}
+
+export interface StatusListProps extends Omit<React.HTMLAttributes<HTMLElement>, 'title'> {
+  title: string
+  rows: readonly StatusRow[]
+  /** What the reader must know about the read itself: still reading, not read and why, or older than it should be. */
+  note?: React.ReactNode
+}
+
+/** Named things and how each one is, as quiet menu rows. */
+export function StatusList({ title, rows, note, ...props }: StatusListProps) {
+  return (
+    <section data-frame="status-list" aria-label={title} {...props}>
+      <h4>{title}</h4>
+      {note != null ? <p data-frame-part="note">{note}</p> : null}
+      {rows.length ? (
+        <ul>
+          {rows.map(({ key, label, word, tone, title: why, onSelect }) => {
+            const inner = <><Dot tone={tone} /><span data-frame-part="text">{label}</span><small>{word}</small></>
+            return (
+              <li key={key}>
+                {onSelect
+                  ? <button type="button" data-frame="status" data-tone={tone} title={why} onClick={onSelect}>{inner}</button>
+                  : <div data-frame="status" data-tone={tone} title={why}>{inner}</div>}
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+    </section>
+  )
+}
+
 /** Several small controls in one capsule of glass. */
 export function ButtonCluster({ children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (

@@ -120,3 +120,17 @@ test('a shortcut with a count draws no dot over it', () => {
   // Positive control: without a count the same tone is a dot.
   assert.match(draw({ tone: 'warn' }), /data-frame="dot" data-tone="warn"/)
 })
+
+// 2026-12-03, LANE-UILOOK: the live status menu had no per-domain list against the prototype.
+test('a status list shows the given word per row, reads without a handler, and says when it was not read', () => {
+  const html = render(React.createElement(frame.StatusList, { title: 'Domains', rows: [
+    { key: 'a', label: 'Work', word: 'warn', tone: 'warn', onSelect() {} },
+    { key: 'b', label: 'Crew', word: 'unknown', tone: 'unknown' },
+  ] }))
+  assert.match(html, /<button type="button" data-frame="status" data-tone="warn"/)
+  assert.match(html, /<div data-frame="status" data-tone="unknown"/)
+  assert.match(html, /<small>unknown<\/small>/)
+  const none = render(React.createElement(frame.StatusList, { title: 'Domains', rows: [], note: 'Not read: HTTP 502' }))
+  assert.match(none, /Not read: HTTP 502/)
+  assert.doesNotMatch(none, /<ul>/)
+})
