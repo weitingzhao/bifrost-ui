@@ -45,6 +45,8 @@ function groupLabels(all: readonly string[]): string[][] {
   // Kube) and at least two words stay: "IBGateway Disconnected" says what disconnected, "Disconnected" alone does not
   return ws.map((w, i) => w.length >= 3 && ws.some((o, j) => j !== i && o.length > 1 && o[0] === w[0]) ? w.slice(1) : w)
 }
+/** A label's natural break points: after '.', ':', '-' and '/', so a long name wraps between its parts, not mid-word. */
+const breakable = (w: string) => w.split(/(?<=[.:/-])/).map((part, i) => <span key={i}>{i ? <wbr/> : null}{part}</span>)
 /** 0.74.4: a stage's red groups come first (on a phone they would otherwise sit at the bottom); the rest keep their order. */
 const redFirst = (xs: readonly SignalItem[]) => [...xs.filter(i => i.word === 'fail'), ...xs.filter(i => i.word !== 'fail')]
 
@@ -83,7 +85,7 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
           const groups = !xs.length ? <p className="cr-empty">Nothing read for this stage</p> : <div className="cr-groups">{xs.map((i, n) => {
               const lamps = i.lamps?.length ? i.lamps : [{ label: 'state', word: i.word }]
               return <button key={i.id} className={'cr-group cr-' + i.word + (i.id === openId ? ' cr-focus' : '')} title={`${i.name}: ${lamps.map(l => `${l.label} ${l.word}`).join(', ')}`} aria-label={`${i.name}: ${i.word}`} onClick={() => setOpen(i)}>
-                <span className={(camel(i.name) && words(i.name).length > 1) || labels[n].join('').length > 11 ? 'cr-gname cr-gname2' : 'cr-gname'}>{labels[n].map((w, k) => <span key={k}>{k ? <wbr/> : null}{w}</span>)}</span><span className="cr-glamps">{lamps.map((l, k) => <i key={k} className={'cr-l cr-' + l.word}/>)}</span></button>
+                <span className={(camel(i.name) && words(i.name).length > 1) || labels[n].join('').length > 11 ? 'cr-gname cr-gname2' : 'cr-gname'}>{labels[n].map((w, k) => <span key={k}>{k ? <wbr/> : null}{breakable(w)}</span>)}</span><span className="cr-glamps">{lamps.map((l, k) => <i key={k} className={'cr-l cr-' + l.word}/>)}</span></button>
             })}</div>
           // 0.79.0: a folded stage stays closed until opened; its summary says how many groups it holds.
           return s.folded
@@ -153,6 +155,8 @@ const STYLE = `
 .rw-body .cr-group.cr-fail{border-color:var(--w-fail);background:color-mix(in srgb,var(--w-fail) 16%,transparent)}
 .rw-body .cr-group.cr-warn{border-color:var(--w-warn);background:color-mix(in srgb,var(--w-warn) 13%,transparent)}
 .cr-gname{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--foreground,#d6dde8)}
+/* a long label takes two lines at any width rather than one cut short (its full name stays in the title) */
+.cr-gname2{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}
 .cr-glamps{display:flex;gap:4px;flex-wrap:wrap;flex:none;max-width:60%;justify-content:flex-end}
 .cr-l{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;background:#334155}
 .cr-l.cr-ok{background:var(--w-ok);box-shadow:0 0 4px color-mix(in srgb,var(--w-ok) 60%,transparent)}
