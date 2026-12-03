@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { STAGES, STAGE_LABEL, type CommunicationSnapshot, type Exchange, type Stage } from './model'
-import { shortName, chicagoTime } from './names'
+import { chicagoTime, memberName } from './names'
 import { threadsOf, waitText, isWaiting, letterHeadline } from './letters'
 /** Latest: one card per letter. By line: one member's letters, sent or received. By thread: letters grouped as the read links them. */
 export type TimelineView = 'latest' | 'line' | 'thread'
@@ -16,7 +16,7 @@ export function CommunicationTimeline({snapshot,channel,member,through,onThrough
   const times=[...new Set(rows.map(r=>r.time))]
   const start=times[0]??0, end=times.at(-1)??0, current=through?Date.parse(through):end
   const position=times.filter(t=>t<=current).length-1
-  const label=(id?:string,role:'sender'|'recipient'='sender')=>snapshot.members.find(m=>m.id===id)?.label??(id?shortName(id):'Unknown '+role)
+  const label=(id?:string,role:'sender'|'recipient'='sender')=>memberName(snapshot.members,id,'Unknown '+role)
   const date=(t:number)=>chicagoTime(t)
   const seek=(t:number)=>{setPlaying(false);onThrough(new Date(t).toISOString())}
   useEffect(()=>{if(!playing)return;const next=times.find(t=>t>current);if(next===undefined){setPlaying(false);return}const timer=setTimeout(()=>onThrough(new Date(next).toISOString()),1000);return()=>clearTimeout(timer)},[playing,current,times,onThrough])
