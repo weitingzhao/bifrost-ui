@@ -18,9 +18,12 @@ export const WORLD = {
   inkSoft: '#b6bfca',
   inkMute: '#7a8492',
   inkFaint: '#525b67',
-  /** The one primary action per view and the active route (the current place); never a status. */
-  accent: '#a3e635',
-  accentInk: '#11180a',
+  /**
+   * The one primary action per view and the active route (the current place); never a status. The Console dark look's
+   * accent (styles/ops-look.css --primary), so a selected place does not read as the green of ok.
+   */
+  accent: '#4da3ff',
+  accentInk: '#06182d',
   sans: "'Geist', 'DM Sans', system-ui, -apple-system, sans-serif",
   mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
 } as const
