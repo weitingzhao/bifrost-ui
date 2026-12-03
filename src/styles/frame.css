@@ -392,7 +392,13 @@
 }
 @media (min-width: 768px) and (pointer: coarse) {
   :root button[data-frame='row'], :root button[data-frame='row'][data-plain] { min-height: 40px; }
-  :root [data-frame='sidebar'] > button[data-frame-part='find'] { height: 38px; }
+  :root [data-frame='sidebar'] > button[data-frame-part='find'] { height: 40px; }
+  /* A finger reads from further away: the desktop's fine sizes do not follow it to a tablet. */
+  :root [data-frame='row'] > [data-frame-part='text'] > b, :root [data-frame='row'][data-plain] > [data-frame-part='text'] > b { font-size: 15px; }
+  :root [data-frame='row'] > [data-frame-part='text'] > small { font-size: 12.5px; }
+  :root [data-frame='row'] > [data-frame-part='trailing'] { font-size: 12px; }
+  :root [data-frame='section'] > [data-frame-part='title'] > button { font-size: 13px; }
+  :root [data-frame='section'] > [data-frame-part='title'] > button > i { font-size: 12px; }
   :root [data-frame='sidebar'] > [data-frame-part='foot'] > button[data-frame='round'] { width: 38px; height: 38px; }
   :root [data-frame='section'] > [data-frame-part='title'] > button { min-height: 44px; }
   :root [data-frame='status-list'] [data-frame='status'] { min-height: 44px; }

@@ -179,3 +179,16 @@ test('the sidebar rows are concentric with their slab, unruled, and 40px under a
   assert.match(block, /row'\] \+ button\[data-frame='row'\]::before \{ display: none/)
   assert.match(block, /pointer: coarse\) \{\s*:root button\[data-frame='row'\], :root button\[data-frame='row'\]\[data-plain\] \{ min-height: 40px/)
 })
+
+// 2026-12-03, LANE-UILOOK: in review of 0.98.0 the wide-screen fine type also reached a touch tablet (row titles 12.5px,
+// times 10.5px) and its search button stayed 38px.
+test('a touch tablet keeps readable type and a 40px search button', () => {
+  const css = readFileSync(join(repoRoot, 'src', 'styles', 'frame.css'), 'utf8')
+  const lean = css.slice(css.indexOf('/* ── Lean and concentric')).split("/* ── The reader's switches")[0]
+  const block = lean.slice(lean.indexOf('@media (min-width: 768px) and (pointer: coarse)')).split('\n}')[0]
+  assert.match(block, /data-frame-part='find'\] \{ height: 40px/)
+  const sizes = [...block.matchAll(/font-size: ([\d.]+)px/g)].map((m) => Number(m[1]))
+  assert.equal(sizes.length, 5)
+  for (const px of sizes) assert.ok(px >= 12, `${px}px`)
+  for (const part of ['text', 'trailing']) assert.match(block, new RegExp(`data-frame-part='${part}'\\]`))
+})
