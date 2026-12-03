@@ -156,6 +156,15 @@
   background: var(--look-solid);
 }
 
+:root[data-ops-theme='dark'][data-ops-style] [data-slot='number-field-stepper'],
+:root[data-ops-theme='dark'][data-ops-style] [data-slot='number-field-stepper'] button {
+  border-radius: 999px;
+}
+
+:root[data-ops-theme='dark'][data-ops-style] [data-slot='select-menu-content'] {
+  border-radius: 20px;
+}
+
 /* ── The device's checkbox, radio and range, redrawn; the elements and their keyboard stay ── */
 :root[data-ops-theme='dark'][data-ops-style] :is(input[type='checkbox'], input[type='radio']) {
   -webkit-appearance: none;

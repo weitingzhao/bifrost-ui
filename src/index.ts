@@ -120,6 +120,12 @@ export { IconActionButton } from './data-display/IconActionButton'
 export { ConfirmDialog, type ConfirmDialogProps } from './data-display/ConfirmDialog'
 export { DenseTag, DenseTagButton, type DenseTagVariant } from './data-display/DenseTag'
 export { DENSE_TAG_SHELL } from './data-display/denseTagClasses'
+// design-keep: the grouped form list, switch and pull-down of the Console's dark look (LANE-UILOOK); no app uses them until the Console adopts the look
+export { FormGroup, FormRow, type FormGroupProps, type FormRowProps } from './data-display/FormGroup'
+// design-keep: LANE-UILOOK, as above
+export { Switch } from './ui/switch'
+// design-keep: LANE-UILOOK, as above
+export { SelectMenu, type SelectMenuProps, type SelectMenuOption } from './ui/select-menu'
 export { NumberField } from './data-display/NumberField'
 export { NUMERIC, stepValue } from './data-display/numberStep'
 // design-keep: KPI row. No app imports these; the 0.5.0 Design preview and
