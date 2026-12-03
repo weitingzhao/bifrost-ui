@@ -17,7 +17,7 @@ const selectedRows: ObservationView['present'] = (s, c) => {
   return [{ id: 'readings', label: 'Readings', blocks: [{ kind: 'table', head: ['Object', 'Reported state', ...(c.metrics ? ['Measurement'] : []), 'Read quality'].map(label => ({ label })), rows: rows.map(r => ({ key: pathKey(r.path), open: pathKey(r.path), cells: [r.place.label, stateCell(r.place.state), ...(c.metrics ? [meterText(r.place.meter) ?? 'Not measured'] : []), qualityCell(readQuality(s.evidence[pathKey(r.path)] ?? [], c.at))], title: pathKey(r.path) })), empty: 'No observed objects' }] }]
 }
 /** A time on the operator's clock (America/Chicago); the text as given when it does not parse. */
-const clock = (iso: string) => { const t = new Date(iso); return Number.isNaN(t.getTime()) ? iso : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZoneName: 'short' }) }
+const clock = (iso: string) => { const t = new Date(iso); return Number.isNaN(t.getTime()) ? iso : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }) }
 export const readingView: ObservationView = { id: 'readings', label: 'Readings', present: selectedRows }
 export const statusView: ObservationView = { id: 'status', label: 'Status field', present: (s, c) => objectsIn(s.content.tree)
   .filter(r => r.place.kind === 'building').map(r => ({ id: pathKey(r.path), label: r.place.label, blocks: [
@@ -27,5 +27,5 @@ export const statusView: ObservationView = { id: 'status', label: 'Status field'
   ] })) }
 export const anomalyLayer: ObservationLayer = { id: 'anomalies', label: 'Reported alerts', present: (s, c) => {
   const a = s.content.alerts
-  return [{ id: 'alerts', label: 'Monitoring judgments', blocks: a?.alerts ? [{ kind: 'note', text: readQuality(s.evidence['@alerts'] ?? [], c.at) }, { kind: 'table', head: ['Rule', 'Severity', 'Object', 'Since'].map(label => ({ label })), rows: a.alerts.map(x => ({ key: x.id, cells: [x.name, x.severity, x.at ? pathKey(x.at) : 'Unplaced — no identity evidence', x.since ? clock(x.since) : 'Unknown'], title: x.summary })), empty: 'No firing alerts returned; this is not a health verdict' }, { kind: 'note', text: a.source }] : [{ kind: 'note', text: a ? a.why : 'Alerts not connected' }] }]
+  return [{ id: 'alerts', label: 'Monitoring judgments', blocks: a?.alerts ? [{ kind: 'note', text: readQuality(s.evidence['@alerts'] ?? [], c.at) }, { kind: 'table', head: ['Rule', 'Severity', 'Object', 'Since'].map(label => ({ label })), rows: a.alerts.map(x => ({ key: x.id, cells: [x.name, x.severity, x.at ? pathKey(x.at) : 'Unplaced — no identity evidence', x.since ? { text: clock(x.since), title: x.since } : 'Unknown'], title: x.summary })), empty: 'No firing alerts returned; this is not a health verdict' }, { kind: 'note', text: a.source }] : [{ kind: 'note', text: a ? a.why : 'Alerts not connected' }] }]
 } }

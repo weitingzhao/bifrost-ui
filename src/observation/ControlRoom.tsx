@@ -139,7 +139,7 @@ function Trend({ t }: { t: SignalTrend }) {
 }
 
 /** A time on the operator's clock (America/Chicago); undefined when absent or unreadable. */
-const clock = (iso?: string) => { if (!iso) return undefined; const t = new Date(iso); return Number.isNaN(t.getTime()) ? iso : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZoneName: 'short' }) }
+const clock = (iso?: string) => { if (!iso) return undefined; const t = new Date(iso); return Number.isNaN(t.getTime()) ? iso : t.toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }) }
 const STYLE = `
 .cr{display:grid;grid-template-rows:auto auto 1fr auto auto;gap:10px;min-height:calc(100vh - 150px)}
 .cr-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
