@@ -241,6 +241,8 @@
 @container(max-width:650px){.agent-world-panel h2.agent-exchange-title{font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 /* A member's name on a letter wraps as a whole word (a seat name such as 10-cockpit never splits at its hyphen or mid-word). */
 .comm-name{white-space:nowrap}.comm-direction{flex-wrap:wrap}
-/* Phones: the host pane and the cards already pad, so the studio adds no side padding of its own (Console
-   re-check of f615932d0, letter m_01M8ZMDJRP9R2GXDB08EEDW74C). */
-@media(max-width:767px){.comm-studio{padding:8px 0}}
+/* A narrow pane and its cards already pad, so the studio's own side padding follows the width it is given, not the
+   viewport's: none at 460px or less, 20px from 540px (Console re-check of f615932d0, m_01M8ZMDJRP9R2GXDB08EEDW74C;
+   STG ui 3c23fc23: a 388px pane at 768 kept 20px). Phones also take less above and below. */
+.comm-studio{padding-inline:clamp(0px,calc(25% - 115px),20px)}
+@media(max-width:767px){.comm-studio{padding-block:8px}}
