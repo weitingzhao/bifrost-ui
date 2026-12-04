@@ -103,3 +103,12 @@ test('the line list says the platform\'s headline and how long since the line re
   assert.match(html, /5\/8 commits on PROD/)
   assert.match(html, /aria-valuemax="8" aria-valuenow="5"/)
 })
+
+// 2026-12-04, review of 0.100.0: a phone card with an item's whole text (up to ~700 characters on PROD) ran several
+// screens. A long text folds to its first lines and opens in place; a short one stays plain.
+test('a long item text folds and opens in place; a short one stays plain', () => {
+  const long = 'x'.repeat(300)
+  const html = render(detail([item('I1', 'L/G1', { text: long }), item('I2', 'L/G1', { text: 'short text' })]))
+  assert.match(html, new RegExp(`<details class="g2-fold g2-pending"><summary>${long}</summary></details>`))
+  assert.match(html, /<span class="g2-pending">short text<\/span>/)
+})

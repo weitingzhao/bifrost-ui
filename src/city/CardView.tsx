@@ -17,6 +17,7 @@ function MeterBar({ m }: { m: Meter }) {
 
 function WordView({ w }: { w: Word }) {
   if (typeof w !== 'object') return <>{w}</>
+  if (w.fold) return <details className={cx('g2-fold', toneClass(w.tone))}><summary title={w.title}>{w.text}</summary></details>
   return <span className={toneClass(w.tone)} title={w.title}>
     {w.text}{w.mark && <span className={toneClass(w.mark.tone ?? 'warn')}> · {w.mark.text}</span>}
     {w.meter && <MeterBar m={w.meter} />}

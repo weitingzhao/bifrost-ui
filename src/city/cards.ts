@@ -26,7 +26,11 @@ export type Tone = 'good' | 'ok' | 'warn' | 'fail' | 'boundary' | 'unknown' | 'p
  * commits on PROD). Never a number a content made up; absent, no bar.
  */
 export type Meter = { done: number; of: number; tone?: Tone }
-export type Word = string | number | { text: string | number; tone?: Tone; title?: string; mark?: { text: string; tone?: Tone }; sort?: string | number; meter?: Meter }
+/**
+ * `fold`: a long text shows its first few lines and opens in place on a tap (2026-12-04, Ledgers: an item's full text
+ * made one phone card several screens long). Nothing is cut away; the whole text is in the page either way.
+ */
+export type Word = string | number | { text: string | number; tone?: Tone; title?: string; mark?: { text: string; tone?: Tone }; sort?: string | number; meter?: Meter; fold?: boolean }
 /** A cell: one word, or a short list of them ("+N more" when the list is longer than shown). */
 export type Cell = Word | { lines: Word[]; more?: number; empty?: string }
 

@@ -16,3 +16,8 @@
 .g2-group > summary > .g2-meter, .g2-group-sub { grid-column: 2; }
 .g2-group-sub { font-size: 12px; }
 .g2-group + .g2-group { margin-top: 16px; }
+
+/* A folded text (cards.ts Word.fold): its first lines, the rest one tap away; open, it reads whole. */
+.g2-fold > summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; cursor: pointer; list-style: none; }
+.g2-fold > summary::-webkit-details-marker { display: none; }
+.g2-fold[open] > summary { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }

@@ -93,6 +93,9 @@ function shortRef(ref: string): string {
   return ref.length > 16 ? `${ref.slice(0, 15)}…` : ref
 }
 
+/** A text longer than this folds to its first lines (about three lines of a phone card). */
+const FOLD_CHARS = 120
+
 /** Inside one line's detail its own ids drop the line's name (I12, not 0-foundation-decouple/I12); another line's stay whole. */
 const own = (id: string, line: string) => id.startsWith(line + '/') ? id.slice(line.length + 1) : id
 
@@ -102,7 +105,8 @@ function itemRows(items: LedgerItem[], line: string, href?: LinesLedgerProps['ev
     cells: [
       { lines: [own(it.id, line), ...(it.work.length ? [{ text: it.work.join(' '), tone: 'pending' as const }] : [])] },
       // The item's text in the cell itself, not only on hover (a phone has no hover).
-      { lines: [it.title, ...(it.text ? [{ text: it.text, tone: 'pending' as const }] : [])] },
+      // Long texts show three lines and open on a tap (a phone card otherwise ran several screens).
+      { lines: [it.title, ...(it.text ? [{ text: it.text, tone: 'pending' as const, fold: it.text.length > FOLD_CHARS }] : [])] },
       { lines: it.evidence.slice(0, 3).map(e => ({ text: `${e.kind} ${shortRef(e.ref)} · ${operatorTime(e.at)}`, tone: 'pending' as const, title: href?.(e.kind, e.ref) ?? e.ref })), empty: '—', more: Math.max(0, it.evidence.length - 3) },
       // Last, so the platform's reason (a wait, an audit's word) wraps instead of widening the table.
       { lines: [{ text: countWord(it.status), tone: it.status }, ...progressWord(it), { text: onOperatorClock(it.status_reason, iso => operatorTime(iso)), title: it.status_reason, tone: 'pending' as const }] },
@@ -145,7 +149,7 @@ function lineBlocks(d: LedgerLineDetail, href?: LinesLedgerProps['evidenceHref']
     })
   }
   blocks.push({ kind: 'table', head: [{ label: 'Standard' }, { label: 'Title' }, { label: 'Reading now' }, { label: 'Changed' }, { label: 'Measured by' }], empty: 'No standards written', rows: d.standards.map(s => ({
-    key: s.id, cells: [`${own(s.id, d.id)} v${s.version}`, { lines: [s.title, ...(s.text ? [{ text: s.text, tone: 'pending' as const }] : [])] }, readingCell(s.reading), operatorTime(s.changed_at), s.measure] as Cell[],
+    key: s.id, cells: [`${own(s.id, d.id)} v${s.version}`, { lines: [s.title, ...(s.text ? [{ text: s.text, tone: 'pending' as const, fold: s.text.length > FOLD_CHARS }] : [])] }, readingCell(s.reading), operatorTime(s.changed_at), s.measure] as Cell[],
   })) })
   const handed = [...(d.handed_out ?? []).map(it => ({ it, way: `to ${it.handed_to?.line ?? '?'}`, when: it.handed_to?.at })), ...(d.handed_in ?? []).map(it => ({ it, way: `from ${it.line ?? '?'}`, when: it.since }))]
   if (handed.length) blocks.push({ kind: 'table', head: [{ label: 'Handed' }, { label: 'Item' }, { label: 'State' }, { label: 'When' }], rows: handed.map(({ it, way, when }) => ({
