@@ -116,6 +116,10 @@
   .ledger-grid .ledger-list .g2-table td[data-label="Now"] { white-space: normal; min-width: 10rem; overflow-wrap: anywhere; }
   .ledger-grid .ledger-list .g2-table td[data-label="Goal"] { min-width: 10rem; }
   .ledger-grid .ledger-list .g2-table td[data-label="Last evidence"] { white-space: normal; }
+  /* PROD 0.102.1 at 1280 still ran 905 px in 900: Items held "173/229 commits on PROD" and its bar on one line (182 px),
+     and a long thread title under the line's name (17 CJK characters: 969 in 911, design walk-through) did not wrap. */
+  .ledger-grid .ledger-list .g2-table td[data-label="Items"] { white-space: normal; min-width: 8rem; }
+  .ledger-grid .ledger-list .g2-table tbody td:first-child .g2-link > div + div { white-space: normal; max-width: 11rem; }
 }
 .ledger-grid .ledger-back { display: none; }
 

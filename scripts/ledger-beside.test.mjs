@@ -35,3 +35,11 @@ test('a card cell keeps one line even when it is empty', () => {
   const cards = blocks.find(b => b.body.includes('td[data-label]::before'))
   assert.match(cards.body, /td\[data-label\]\s*\{[^}]*min-height:\s*calc\(1lh/)
 })
+
+// PROD 0.102.1 at 1280 (2026-12-04): the list ran 905 px in 900 (Items' "x/y commits on PROD" with its bar on one
+// line) and 969 in 911 with a 17-character thread title (design walk-through). Both wrap in the wide list.
+test('the wide list wraps Items and a long thread title', () => {
+  const wide = css.slice(css.indexOf('@container ledger (min-width: 600px)', css.indexOf('Now column wraps')))
+  assert.match(wide, /td\[data-label="Items"\] \{ white-space: normal;/)
+  assert.match(wide, /td:first-child \.g2-link > div \+ div \{ white-space: normal; max-width: 11rem; \}/)
+})
