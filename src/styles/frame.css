@@ -368,7 +368,7 @@
 :root [data-frame='row'][data-plain] > [data-frame-part='text'] > b { font-size: 13px; font-weight: 450; }
 :root [data-frame='row'][aria-current='true'] > [data-frame-part='text'] > b { font-weight: 600; }
 @media (min-width: 768px) {
-  :root [data-frame='sidebar'] > [data-frame-part='head'] { height: 46px; padding: 6px 10px 0 8px; }
+  :root [data-frame='sidebar'] > [data-frame-part='head'] { height: var(--frame-head); padding: 6px 10px 0 8px; }
   :root [data-frame='sidebar'] > [data-frame-part='head'] [data-frame='scope'] { height: 30px; padding: 0 12px; font-size: 19px; }
   :root [data-frame='sidebar'] > button[data-frame-part='find'] { height: 28px; margin: 2px 8px 4px; padding: 0 12px; }
   :root [data-frame='sidebar'] > [data-frame-part='scroll'] { padding: 0 8px 16px; }
@@ -465,3 +465,16 @@
 /* Under a finger the box's control is always there: the gauge keeps clear of it. */
 @media (pointer: coarse) { :root [data-frame='row-box'] [data-frame-part='meter'] { margin-inline-end: 38px; } }
 @media (prefers-reduced-motion: reduce) { :root [data-frame='agent'][data-fill]::before { transition: none; } }
+
+/* ── Shell measures, the same in dark and light ── */
+:root [data-frame] {
+  /* The shell's measures, by name: docs/SHELL-PATTERNS.md, held to these by scripts/shell-patterns.test.mjs. */
+  --frame-head: 46px;
+  --frame-inset: 16px;
+  --frame-row: 36px;
+  --frame-row-two: 44px;
+  --frame-row-gap: 2px;
+  --frame-title-size: 15px;
+  --frame-title-weight: 650;
+  --frame-sub-size: 12.5px;
+}
