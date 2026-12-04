@@ -109,6 +109,12 @@
 @container ledger (min-width: 600px) {
   .ledger-grid .ledger-detail .g2-table td:is([data-label="Evidence"], [data-label="State"]) { min-width: 9rem; }
 }
+/* The list's Now column wraps and Goal keeps a readable width: unwrapped, Now took 382 px and the table ran past its
+   box at 1280 (design walk-through of STG 92cf15c83, 2026-12-04). */
+@container ledger (min-width: 600px) {
+  .ledger-grid .ledger-list .g2-table td[data-label="Now"] { white-space: normal; min-width: 12rem; overflow-wrap: anywhere; }
+  .ledger-grid .ledger-list .g2-table td[data-label="Goal"] { min-width: 12rem; }
+}
 .ledger-grid .ledger-back { display: none; }
 
 /* Beside (opt-in, LedgerGrid detailBeside): list left, the opened row on the right, held in view while the list scrolls. */
