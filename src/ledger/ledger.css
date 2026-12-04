@@ -110,10 +110,12 @@
   .ledger-grid .ledger-detail .g2-table td:is([data-label="Evidence"], [data-label="State"]) { min-width: 9rem; }
 }
 /* The list's Now column wraps and Goal keeps a readable width: unwrapped, Now took 382 px and the table ran past its
-   box at 1280 (design walk-through of STG 92cf15c83, 2026-12-04). */
+   box at 1280 (design walk-through of STG 92cf15c83, 2026-12-04). With a long line name and thread title it still ran
+   over (965 px in 911, walk-through of STG 363b0605e): Last evidence wraps too, and the two floors are 10rem. */
 @container ledger (min-width: 600px) {
-  .ledger-grid .ledger-list .g2-table td[data-label="Now"] { white-space: normal; min-width: 12rem; overflow-wrap: anywhere; }
-  .ledger-grid .ledger-list .g2-table td[data-label="Goal"] { min-width: 12rem; }
+  .ledger-grid .ledger-list .g2-table td[data-label="Now"] { white-space: normal; min-width: 10rem; overflow-wrap: anywhere; }
+  .ledger-grid .ledger-list .g2-table td[data-label="Goal"] { min-width: 10rem; }
+  .ledger-grid .ledger-list .g2-table td[data-label="Last evidence"] { white-space: normal; }
 }
 .ledger-grid .ledger-back { display: none; }
 
