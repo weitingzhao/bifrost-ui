@@ -71,6 +71,16 @@ function progressWord(it: { progress?: LedgerProgress | null }): Word[] {
   return [{ text: `${p.done}/${p.total} ${unitWords(p.unit)}`, meter: { done: p.done, of: p.total, tone: p.done >= p.total ? 'ok' : 'pending' } }]
 }
 
+/**
+ * A wait's other half: the reason already says what and until when; this says since when and who is told past it,
+ * so the reader sees whether the wait is theirs to chase. Nothing for a wait without a deadline (waiting_on only).
+ */
+function waitWord(it: Pick<LedgerItem, 'wait'>): Word[] {
+  const w = it.wait
+  if (!w) return []
+  return [{ text: `since ${operatorTime(w.since)}${w.escalate_to ? ` · past it: ${w.escalate_to}` : ''}`, tone: 'pending' }]
+}
+
 /** A goal's (or the line's) sum as the platform computed it: commits done of all with a bar, then items done and open. */
 function rollupWords(r: LedgerRollup): { sub: Word; meter?: { done: number; of: number } } {
   const items = `${r.items_done} done · ${r.items_open} open${r.items_unknown ? ` · ${r.items_unknown} unmeasured` : ''}`
@@ -109,7 +119,7 @@ function itemRows(items: LedgerItem[], line: string, href?: LinesLedgerProps['ev
       { lines: [it.title, ...(it.text ? [{ text: it.text, tone: 'pending' as const, fold: it.text.length > FOLD_CHARS }] : [])] },
       { lines: it.evidence.slice(0, 3).map(e => ({ text: `${e.kind} ${shortRef(e.ref)} · ${operatorTime(e.at)}`, tone: 'pending' as const, title: href?.(e.kind, e.ref) ?? e.ref })), empty: '—', more: Math.max(0, it.evidence.length - 3) },
       // Last, so the platform's reason (a wait, an audit's word) wraps instead of widening the table.
-      { lines: [{ text: countWord(it.status), tone: it.status }, ...progressWord(it), { text: onOperatorClock(it.status_reason, iso => operatorTime(iso)), title: it.status_reason, tone: 'pending' as const }] },
+      { lines: [{ text: countWord(it.status), tone: it.status }, ...progressWord(it), { text: onOperatorClock(it.status_reason, iso => operatorTime(iso)), title: it.status_reason, tone: 'pending' as const }, ...waitWord(it)] },
     ] as Cell[],
   }))
 }

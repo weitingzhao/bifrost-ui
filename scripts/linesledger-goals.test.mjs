@@ -112,3 +112,17 @@ test('a long item text folds and opens in place; a short one stays plain', () =>
   assert.match(html, new RegExp(`<details class="g2-fold g2-pending"><summary>${long}</summary></details>`))
   assert.match(html, /<span class="g2-pending">short text<\/span>/)
 })
+
+// 2026-12-04, ask m_01M8ZS9EJP7QAW02WZJNT1J7RT from the Console line: the reason said what a wait is for and until
+// when, but not since when nor who is told past it, so a reader could not tell whose wait it is.
+test('a wait with a deadline says since when and who is told past it', () => {
+  const html = render(detail([item('I1', 'L/G1', { status: 'boundary', wait: { what: 'x', since: '2026-12-02T15:50:00Z', max_minutes: 60, escalate_to: 'company-coordinator' } })]))
+  assert.match(html, /since [^<]*· past it: company-coordinator/)
+})
+
+// Control for the case above: a wait without a deadline (waiting_on only) adds nothing beyond the reason.
+test('control: waiting_on alone adds no since line', () => {
+  const html = render(detail([item('I1', 'L/G1', { status: 'boundary', waiting_on: 'Owner' })]))
+  assert.doesNotMatch(html, /past it:/)
+  assert.doesNotMatch(html, />since /)
+})
