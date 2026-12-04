@@ -81,6 +81,7 @@ export function UndoToast({
       {onAction ? (
         <button
           type="button"
+          data-hit=""
           onClick={() => {
             onAction()
             onClose()

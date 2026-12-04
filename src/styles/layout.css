@@ -540,6 +540,13 @@ html[data-glass='solid'] [data-sr-bsheet]:is([data-slot='bottom-sheet'], [data-s
   font-weight: 600;
 }
 
+/* The sheet's ✕ sits above the grab strip: the strip covered its top, leaving 44 × 33 to a finger
+   (design walk-through of STG 92cf15c83, 2026-12-04). */
+[data-slot='bottom-sheet-close'] {
+  position: relative;
+  z-index: 2;
+}
+
 [data-slot='bottom-sheet-meta'] {
   flex: none;
   font: 11px var(--font-mono, ui-monospace, monospace);
