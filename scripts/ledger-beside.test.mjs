@@ -43,3 +43,8 @@ test('the wide list wraps Items and a long thread title', () => {
   assert.match(wide, /td\[data-label="Items"\] \{ white-space: normal;/)
   assert.match(wide, /td:first-child \.g2-link > div \+ div \{ white-space: normal; max-width: 11rem; \}/)
 })
+
+// Walk-through of STG a3e882d16 (2026-12-04): at 390 with a line open the north star stood above its detail.
+test('where the open line replaces the list, the north star steps aside', () => {
+  assert.match(css, /@media \(max-width: 959\.98px\) \{\s*\.ledger-northstar:has\(~ \.ledger-grid\[data-open\]\) \{ display: none; \}/)
+})

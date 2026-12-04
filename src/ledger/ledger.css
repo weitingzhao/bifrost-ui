@@ -176,3 +176,8 @@
 .ledger-northstar { margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid var(--ledger-rule); }
 .ledger-northstar .ledger-northstar-title { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
 .ledger-northstar .g2-group + .g2-group { margin-top: 8px; }
+/* Where an opened line replaces the list, the ladder steps aside too: on a phone it filled 586 px above the detail
+   (walk-through of STG a3e882d16, 2026-12-04). "All lines" brings both back. */
+@media (max-width: 959.98px) {
+  .ledger-northstar:has(~ .ledger-grid[data-open]) { display: none; }
+}
