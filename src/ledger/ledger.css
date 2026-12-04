@@ -165,3 +165,8 @@
   .ledger-grid .g2-selected td:first-child { box-shadow: none; }
   .ledger-grid .g2-table:has(thead) tr.g2-selected { box-shadow: inset 2px 0 0 currentColor; padding-left: 10px; }
 }
+
+/* The north star above the lines (ISSUE-126): the goal and its rungs, one group each; it borrows the grid's look. */
+.ledger-northstar { margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid var(--ledger-rule); }
+.ledger-northstar .ledger-northstar-title { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.ledger-northstar .g2-group + .g2-group { margin-top: 8px; }

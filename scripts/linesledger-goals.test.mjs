@@ -126,3 +126,28 @@ test('control: waiting_on alone adds no since line', () => {
   assert.doesNotMatch(html, /past it:/)
   assert.doesNotMatch(html, />since /)
 })
+
+// ISSUE-126 (2026-12-04): the north star and its ladder had no view; the read gives each rung a computed state and
+// names the next one. The next rung is open and marked; the rest fold; no overall percentage is drawn.
+const rung = (id, extra = {}) => ({ id, title: `title ${id}`, accumulates: 'a', breakthrough: 'b', items: [], state: { status: 'unknown', status_reason: 'unmeasured: no audit conclusion and no ledger item linked', evidence: [] }, rollup: { items_done: 0, items_open: 0 }, linked: [], ...extra })
+const star = (next = 'R2') => ({ statement: 'the goal', ideal: 'i', next, computed_at: T, rungs: [
+  rung('R1', { state: { status: 'ok', status_reason: 'the audit concluded 达到', evidence: [] } }),
+  rung('R2', { state: { status: 'pending', status_reason: 'not yet audited', evidence: [] }, linked: [item('I1', undefined, { progress: { done: 1, total: 4, unit: 'commits_on_prod' } })], rollup: { items_done: 0, items_open: 1, commits_done: 1, commits_total: 4 } }),
+  rung('R3'),
+] })
+const renderStar = (extra) => renderToStaticMarkup(React.createElement(LinesLedger, { lines: { lines: [line()] }, selected: '', onSelect() {}, detail: null, ...extra }))
+
+test('the north star: rungs in order, only the next one open, its rollup as a bar, the reason said once', () => {
+  const html = renderStar({ northStar: star() })
+  assert.ok(html.indexOf('R1 title R1') < html.indexOf('Next · R2 title R2') && html.indexOf('Next · R2') < html.indexOf('R3 title R3'))
+  assert.equal((html.match(/<details class="g2-group" open="">/g) ?? []).length, 1)
+  assert.match(html, /aria-valuenow="1"[^>]*aria-label="1 of 4"|aria-label="1 of 4"/)
+  assert.doesNotMatch(html, /unmeasured · unmeasured/)
+  assert.doesNotMatch(html, />[^<]*\d+\s?%[^<]*</)
+})
+
+// Control for the case above: a host that passes no north star (an older platform) draws none; a failed read says why.
+test('control: no northStar prop draws no north star; an error is said in its place', () => {
+  assert.doesNotMatch(renderStar({}), /North star/)
+  assert.match(renderStar({ northStarError: 'HTTP 404' }), /The north star could not be read: HTTP 404/)
+})

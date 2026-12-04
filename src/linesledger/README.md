@@ -7,7 +7,7 @@ LedgerGrid row per line (its goal, its open items counted by the state the platf
 the thread's lamp and reason (or, from an older platform, the last ledger write), the last evidence, times on the operator's clock); open a line and
 its goals, the thread's last commit, mail read and ledger write, standards (with version and the reading now, when the
 platform computes one), open items (state, the reason with any wait, the evidence), items handed out and in, items
-decided not to do (with when to look again), the latest done items and changed references stand under the table. No percentage anywhere; an item the platform could
+decided not to do (with when to look again), the latest done items and changed references stand under the table. Shares are only the platform's own counts (an item's x/y commits on PROD, a goal's rollup), drawn as bars; there is no overall percentage. An item the platform could
 not measure (`unknown`) is said as "unmeasured", with the platform's reason. On a phone the rows are cards.
 
 - `lines` is `GET /api/v1/agentrt/ledger/lines` (engine: `/engine/v1/agents?read=ledger-lines`); `detail` is
@@ -16,3 +16,7 @@ not measure (`unknown`) is said as "unmeasured", with the platform's reason. On 
 - `done`, `decided`, `handed_out`, `handed_in`, `liveness` and a standard's `reading` came with the platform's second
   step; each is optional here, so an older platform still draws. The thread's lamp is the platform's word; its name
   takes a colour only when the lamp is not ok.
+
+- `northStar` is `GET /api/v1/agentrt/ledger/north-star` (ISSUE-126), drawn above the lines: the goal, then each rung in
+  order with the platform's state and its linked items' rollup as a bar; only `next` is open. A rung is reached only
+  by the audit's conclusion. Absent (an older platform): nothing is drawn; `northStarError` is said in its place.

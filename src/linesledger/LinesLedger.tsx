@@ -1,7 +1,8 @@
 import { LedgerGrid } from '../ledger/Ledger'
+import { CardView } from '../city/CardView'
 import type { Block, Cell } from '../city/cards'
 import { operatorTime } from '../city/clock'
-import { COUNT_ORDER, byGoal, countWord, lineWord, onOperatorClock, type LedgerItem, type LedgerLine, type LedgerLineDetail, type LedgerLines, type LedgerLiveness, type LedgerProgress, type LedgerReading, type LedgerRollup } from './model'
+import { COUNT_ORDER, byGoal, countWord, lineWord, onOperatorClock, type LedgerItem, type LedgerLine, type LedgerLineDetail, type LedgerLines, type LedgerLiveness, type LedgerNorthStar, type LedgerProgress, type LedgerReading, type LedgerRollup } from './model'
 import type { Word } from '../city/cards'
 
 export type LinesLedgerProps = {
@@ -14,6 +15,10 @@ export type LinesLedgerProps = {
   detail: LedgerLineDetail | null
   /** Why a read failed, said above what was read (never drawn as an empty ledger). */
   errors?: string[]
+  /** GET …/ledger/north-star, drawn above the lines; null while read; absent on a platform without it (nothing drawn). */
+  northStar?: LedgerNorthStar | null
+  /** Why the north-star read failed, said in its place. */
+  northStarError?: string
   /** Why the opened line's read failed (e.g. a misspelled line= gives 404). Said in its detail in place of "Reading…". */
   detailError?: string
   /** Where a commit or an audit conclusion opens in the host (an in-app address), or undefined. */
@@ -175,11 +180,47 @@ function lineBlocks(d: LedgerLineDetail, href?: LinesLedgerProps['evidenceHref']
 }
 
 /**
+ * The north star as blocks: the goal, then one group per rung in order. A rung's title carries the platform's state; the
+ * bar is its linked items' rollup (work toward it, which never reaches it on its own); only the next rung is open.
+ */
+export function northStarBlocks(ns: LedgerNorthStar): Block[] {
+  const rungs = Array.isArray(ns.rungs) ? ns.rungs : []
+  const blocks: Block[] = [{ kind: 'note', text: ns.statement }]
+  for (const r of rungs) {
+    const st = r.state?.status ?? 'unknown'
+    const isNext = r.id === ns.next
+    const sum = r.linked?.length && r.rollup ? rollupWords(r.rollup) : undefined
+    blocks.push({
+      kind: 'group',
+      title: `${isNext ? 'Next · ' : ''}${r.id} ${r.title}`,
+      tone: st === 'ok' || st === 'warn' || st === 'fail' ? st : isNext ? 'info' : undefined,
+      // The platform's reason may already open with the word ("unmeasured: …"); say it once.
+      sub: { text: (r.state?.status_reason ?? '').startsWith(countWord(st)) ? r.state.status_reason : `${countWord(st)} · ${r.state?.status_reason ?? ''}`, tone: st === 'ok' ? 'ok' : 'pending' },
+      ...(sum?.meter ? { meter: sum.meter } : {}),
+      folded: !isNext,
+      blocks: [
+        { kind: 'facts', rows: [
+          { label: 'Accumulates', value: r.accumulates },
+          { label: 'Breakthrough', value: r.breakthrough },
+          ...(r.state?.evidence?.length ? [{ label: 'Audit', value: { lines: r.state.evidence.map(e => ({ text: `${e.note ?? e.kind} · ${operatorTime(e.at)}`, title: e.ref })) } }] : []),
+        ] },
+        { kind: 'table', head: [{ label: 'Linked item' }, { label: 'Title' }, { label: 'State' }], empty: 'No ledger item linked yet', rows: (r.linked ?? []).map(it => ({
+          key: it.id, cells: [it.id, it.title, { lines: [{ text: countWord(it.status), tone: it.status }, ...progressWord(it)] }] as Cell[],
+        })) },
+      ],
+    })
+  }
+  if (!rungs.length) blocks.push({ kind: 'note', text: 'No rung written', tone: 'unknown' })
+  blocks.push({ kind: 'note', text: `Computed ${operatorTime(ns.computed_at)}; a rung is reached only by the audit's conclusion. No overall share.`, tone: 'pending' })
+  return blocks
+}
+
+/**
  * Every line's ledger on one page: each line's goal, the item the platform picked as needing a look now, and its items
  * counted by the state the platform computed; open a line for its items under their goals and its standards. Shares
  * are drawn only as the platform computed them; an item not measured says so.
  */
-export function LinesLedger({ lines, selected, onSelect, detail, errors = [], detailError, evidenceHref }: LinesLedgerProps) {
+export function LinesLedger({ lines, selected, onSelect, detail, errors = [], detailError, evidenceHref, northStar, northStarError }: LinesLedgerProps) {
   const list = Array.isArray(lines?.lines) ? lines.lines : []
   const table: Extract<Block, { kind: 'table' }> = {
     kind: 'table',
@@ -206,6 +247,12 @@ export function LinesLedger({ lines, selected, onSelect, detail, errors = [], de
   const scope = `the lines' ledgers the platform keeps; each item's state computed from commits, PROD releases and audit conclusions${lines?.window ? ` (commits read: ${lines.window})` : ''}${lines?.computed_at ? `, at ${operatorTime(lines.computed_at)}` : ''}; nothing typed in`
   return <section aria-label="Lines' ledgers" style={{ minWidth: 0 }}>
     {errors.map(e => <p key={e} role="alert" style={{ margin: '0 0 8px' }}>{e}</p>)}
+    {(northStar !== undefined || northStarError) && <section aria-label="North star" className="ledger-grid ledger-northstar">
+      <h2 className="ledger-northstar-title">North star</h2>
+      {northStarError ? <p role="alert" className="g2-card-note g2-fail">The north star could not be read: {northStarError}</p>
+        : northStar ? <CardView body={northStarBlocks(northStar)} />
+        : <p className="g2-card-note g2-unknown">Reading…</p>}
+    </section>}
     <LedgerGrid table={table} selected={selected} onSelect={onSelect} scope={scope} detailBeside backLabel="All lines"
       detail={key => key === detail?.id ? lineBlocks(detail, evidenceHref)
         : detailError && key === selected ? [{ kind: 'note', text: `This line could not be read: ${detailError}`, tone: 'fail' }]

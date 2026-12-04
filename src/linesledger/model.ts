@@ -82,6 +82,24 @@ export type LedgerProgress = { done: number; total: number; unit: string }
 /** A goal's (or a line's) sum of its items: items done, open and unmeasured (counted apart, not open), items by state, commits done of all. */
 export type LedgerRollup = { items_done: number; items_open: number; items_unknown?: number; by_state?: Partial<Record<StatusWord, number>>; commits_done?: number; commits_total?: number }
 /** A number the platform computes for a standard now: ok at or under the target, warn over it, unknown when not given. */
+/**
+ * GET …/ledger/north-star (ISSUE-126): the end goal and the capability ladder toward it. The texts are the platform's
+ * file; every state is computed: a rung is ok only on the audit's 达到 for north-star/<id>, pending while its linked
+ * items are worked on (their rollup), unknown when it links none. `next` is the first rung not reached ('' when all are).
+ * There is no overall share on purpose.
+ */
+export type NorthStarRung = {
+  id: string
+  title: string
+  accumulates: string
+  breakthrough: string
+  items: string[]
+  state: { status: StatusWord; status_reason: string; evidence: LedgerEvidence[] }
+  rollup: LedgerRollup
+  linked: LedgerItem[]
+}
+export type LedgerNorthStar = { statement: string; ideal: string; rungs: NorthStarRung[]; next: string; computed_at: string }
+
 export type LedgerReading = { source: string; name: string; target: number; unit?: string; value: number | null; status: StatusWord; reason: string }
 export type LedgerStandard = { id: string; version: number; title: string; text?: string; measure: string; parent?: string; changed_at: string; reading?: LedgerReading }
 export type LedgerRef = { item: string; standard: string; version_seen: number; version_now: number }
