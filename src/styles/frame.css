@@ -463,7 +463,7 @@
   :root [data-frame='row-box']:is(:hover, :has(> :not([data-frame='row']):focus-visible), :has(> :not([data-frame='row'])[data-state='open'])) [data-frame-part='meter'] { visibility: hidden; }
 }
 /* Under a finger the box's control is always there: the gauge keeps clear of it. */
-@media (pointer: coarse) { :root [data-frame='row-box'] [data-frame-part='meter'] { margin-inline-end: 38px; } }
+@media (pointer: coarse) { :root [data-frame='row-box'] [data-frame-part='meter'] { margin-inline-end: 44px; } }
 @media (prefers-reduced-motion: reduce) { :root [data-frame='agent'][data-fill]::before { transition: none; } }
 
 /* ── Shell measures, the same in dark and light ── */

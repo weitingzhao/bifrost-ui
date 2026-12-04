@@ -65,6 +65,11 @@ test('a row takes a drawn face and a meter in place of initials', () => {
   assert.doesNotMatch(html, />AB|data-frame="dot"/)
 })
 
+// 2026-12-04, STG b59855866 at 375: with 38px kept, the bars sat 2px from the row's 40px control.
+test('under a finger the meter keeps clear of the row control', () => {
+  assert.match(readFileSync(join(repoRoot, 'src/styles/frame.css'), 'utf8'), /\[data-frame='row-box'\] \[data-frame-part='meter'\] \{ margin-inline-end: 44px; \}/)
+})
+
 // OKLCH → linear sRGB (clipped), for contrast.
 function luminance(L, C, h) {
   const a = C * Math.cos((h * Math.PI) / 180), b = C * Math.sin((h * Math.PI) / 180)
