@@ -187,14 +187,20 @@ export interface LiveRowProps extends Omit<ButtonProps, 'title'> {
   /** Initials: a row for someone gets a face; any other row gets only its state dot. */
   face?: string
   faceHue?: FaceHue
+  /** A drawn face in place of initials, e.g. AgentTile; it carries the row's state itself, so no dot is added. */
+  avatar?: React.ReactNode
+  /** A small gauge at the row's end, e.g. SignalBars. Inside `data-frame="row-box"` it gives way to the box's own control. */
+  meter?: React.ReactNode
   selected?: boolean
 }
 
 /** One live thing, or one page. No symbol per kind: the section title and the second line say what it is. */
 export const LiveRow = React.forwardRef<HTMLButtonElement, LiveRowProps>(
-  ({ title, sub, trailing, trailingTone, tone, face, faceHue = 'neutral', selected, ...props }, ref) => (
+  ({ title, sub, trailing, trailingTone, tone, face, faceHue = 'neutral', avatar, meter, selected, ...props }, ref) => (
     <button ref={ref} type="button" data-frame="row" data-glide="" data-plain={sub ? undefined : ''} aria-current={selected ? 'true' : undefined} {...props}>
-      {face ? (
+      {avatar != null ? (
+        <span data-frame-part="avatar">{avatar}</span>
+      ) : face ? (
         <span data-frame="face" data-hue={faceHue}>
           {face}
           {tone ? <Dot tone={tone} /> : null}
@@ -211,6 +217,7 @@ export const LiveRow = React.forwardRef<HTMLButtonElement, LiveRowProps>(
           {trailing}
         </span>
       ) : null}
+      {meter != null ? <span data-frame-part="meter">{meter}</span> : null}
     </button>
   ),
 )

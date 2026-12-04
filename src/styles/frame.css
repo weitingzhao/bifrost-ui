@@ -432,3 +432,36 @@
   :root:not([data-glass='glass']) [data-frame] { --frame-glass: var(--frame-glass-solid); --frame-blur: none; --frame-dock: var(--frame-glass-solid); }
   :root:not([data-glass='glass']) [data-frame='sidebar'] { background: var(--frame-glass-solid); }
 }
+
+/* ── Agent tile and signal bars (task m_01M8ZPP2NXQXK86G24Y4V5MGK9, shape m_01M8ZQ2M53C5CTXKD8PY43SHXK) ─ */
+/* The domain's hue is --tile-h; tint, fill and icon are three lightness stops of it, so any hue keeps the
+   icon at 3:1 or more on both tint and fill (scripts/agent-tile.test.mjs). */
+:root [data-frame='agent'] { --tile-h: 260; --tile-c: 1; --tile-low: oklch(0.47 0.1 70); position: relative; isolation: isolate; display: grid; place-items: center; flex: none; box-sizing: border-box; width: var(--tile); height: var(--tile); border-radius: calc(var(--tile) * 0.31); background: oklch(0.3 calc(0.055 * var(--tile-c)) var(--tile-h)); color: oklch(0.93 calc(0.05 * var(--tile-c)) var(--tile-h)); }
+:root [data-frame='agent'][data-neutral] { --tile-c: 0.15; }
+:root [data-frame='agent'] > svg { width: 58%; height: 58%; }
+:root [data-frame='agent'][data-fill]::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: oklch(0.44 calc(0.095 * var(--tile-c)) var(--tile-h)); clip-path: inset(var(--tile-empty) 0 0 0); transition: clip-path 0.4s ease; }
+:root [data-frame='agent'][data-fill='low']::before { background: var(--tile-low); }
+:root [data-frame='agent'][data-ring] { outline: 1.5px solid transparent; outline-offset: 2px; }
+:root [data-frame='agent'][data-ring='run'] { outline-color: var(--frame-accent); }
+:root [data-frame='agent'][data-ring='ok'] { outline-color: var(--frame-dot-ok); }
+:root [data-frame='agent'][data-ring='warn'] { outline-color: var(--frame-dot-warn); }
+:root [data-frame='agent'][data-ring='fail'] { outline-color: var(--frame-dot-fail); }
+:root [data-frame='agent'][data-unknown] { background: transparent; border: 1.5px dashed var(--frame-mute); color: var(--frame-mute); }
+:root[data-ops-theme='light'] [data-frame='agent']:not([data-unknown]) { --tile-low: oklch(0.83 0.12 75); background: oklch(0.935 calc(0.035 * var(--tile-c)) var(--tile-h)); color: oklch(0.37 calc(0.11 * var(--tile-c)) var(--tile-h)); }
+:root[data-ops-theme='light'] [data-frame='agent'][data-fill='']::before { background: oklch(0.82 calc(0.085 * var(--tile-c)) var(--tile-h)); }
+:root[data-ops-theme='light'] [data-frame='agent'][data-fill='low']::before { background: var(--tile-low); }
+
+:root [data-frame='bars'] { --bar-low: oklch(0.88 0.06 250); --bar-top: oklch(0.65 0.17 258); display: inline-flex; flex: none; align-items: flex-end; gap: 1.5px; width: 14px; height: 10px; }
+:root[data-ops-theme='light'] [data-frame='bars'] { --bar-low: oklch(0.66 0.1 245); --bar-top: oklch(0.42 0.17 262); }
+:root [data-frame='bars'] > i { flex: 1; min-width: 0; border-radius: 1px; background: color-mix(in srgb, var(--frame-ink) 17%, transparent); }
+:root [data-frame='bars'] > i[data-lit] { background: color-mix(in oklch, var(--bar-top) var(--bar-t), var(--bar-low)); }
+:root [data-frame='bars'][data-unknown] > i { background: repeating-linear-gradient(to top, color-mix(in srgb, var(--frame-ink) 34%, transparent) 0 1.5px, transparent 1.5px 3px); }
+
+:root [data-frame='row'] > [data-frame-part='avatar'] { display: grid; place-items: center; flex: none; min-width: 28px; }
+:root [data-frame='row'] > [data-frame-part='meter'] { display: grid; place-items: center; flex: none; }
+@media (hover: hover) and (pointer: fine) {
+  :root [data-frame='row-box']:is(:hover, :has(> :not([data-frame='row']):focus-visible), :has(> :not([data-frame='row'])[data-state='open'])) [data-frame-part='meter'] { visibility: hidden; }
+}
+/* Under a finger the box's control is always there: the gauge keeps clear of it. */
+@media (pointer: coarse) { :root [data-frame='row-box'] [data-frame-part='meter'] { margin-inline-end: 38px; } }
+@media (prefers-reduced-motion: reduce) { :root [data-frame='agent'][data-fill]::before { transition: none; } }

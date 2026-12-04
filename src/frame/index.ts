@@ -24,6 +24,7 @@ export {
   type FrameTone,
   type FaceHue,
 } from './Frame'
+export { AgentTile, SignalBars, AGENT_LEVEL_LOW, type AgentTileProps, type AgentRing, type SignalBarsProps } from './AgentTile'
 export { editShortcuts, DOCK_MAX, type Shortcuts, type ShortcutEdit } from './shortcuts'
 export { useGlide, installGlide } from './glide'
 export { useHoverMenu, createHoverMenu, type HoverMenuOptions, type RestPointer } from './hoverMenu'
