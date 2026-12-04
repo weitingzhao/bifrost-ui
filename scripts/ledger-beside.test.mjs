@@ -29,3 +29,9 @@ test('control: the card rule stays unnamed, so the list and the detail each turn
 test('the opened row\'s tables wrap in every column', () => {
   assert.match(css, /\.ledger-detail \.g2-table td\s*\{\s*white-space:\s*normal/)
 })
+
+// 2026-12-03, PROD Work → CI at 390: a run with no Why left an empty card cell 2 px high, and its label lay over Node's.
+test('a card cell keeps one line even when it is empty', () => {
+  const cards = blocks.find(b => b.body.includes('data-label'))
+  assert.match(cards.body, /td\[data-label\]\s*\{[^}]*min-height:\s*calc\(1lh/)
+})
