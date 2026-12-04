@@ -1,0 +1,18 @@
+/* Parts of a card the engine draws (cards.ts) wherever a card is drawn: City, a Ledger's detail. Imported by CardView. */
+/* A computed share (cards.ts Meter): a thin bar; the words next to it carry the numbers. */
+.g2-meter { display: block; width: min(160px, 100%); height: 4px; margin: 3px 0 1px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, currentColor 14%, transparent); }
+.g2-meter-fill { display: block; height: 100%; border-radius: 2px; background: var(--ops-ok, #16a34a); }
+.g2-meter.g2-warn .g2-meter-fill { background: var(--ops-warn, #d97706); }
+.g2-meter.g2-fail .g2-meter-fill { background: var(--ops-fail, #dc2626); }
+.g2-meter.g2-pending .g2-meter-fill, .g2-meter.g2-unknown .g2-meter-fill { background: currentColor; }
+
+/* A titled group that folds (cards.ts group): the title, its bar and one line; its blocks under it. */
+.g2-group { margin: 0; }
+.g2-group > summary { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; padding: 6px 0; cursor: pointer; list-style: none; }
+.g2-group > summary::-webkit-details-marker { display: none; }
+.g2-group > summary::before { content: '▸'; grid-row: 1; font-size: 12px; color: var(--g2-mute, #64748b); transition: transform .15s; }
+.g2-group[open] > summary::before { transform: rotate(90deg); }
+.g2-group-title { grid-column: 2; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.g2-group > summary > .g2-meter, .g2-group-sub { grid-column: 2; }
+.g2-group-sub { font-size: 12px; }
+.g2-group + .g2-group { margin-top: 16px; }

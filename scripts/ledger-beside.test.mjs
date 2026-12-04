@@ -20,7 +20,7 @@ test('the beside and narrow rules ask the grid (container "ledger"), never the n
 })
 
 test('control: the card rule stays unnamed, so the list and the detail each turn into cards by their own width', () => {
-  const cards = blocks.find(b => b.body.includes('data-label'))
+  const cards = blocks.find(b => b.body.includes('td[data-label]::before'))
   assert.ok(cards, 'the card rule exists')
   assert.match(cards.query, /^\(max-width:\s*560px\)$/)
   assert.match(css, /:is\(\.ledger-list,\s*\.ledger-detail\)\s*\{\s*container-type:\s*inline-size/)
@@ -32,6 +32,6 @@ test('the opened row\'s tables wrap in every column', () => {
 
 // 2026-12-03, PROD Work → CI at 390: a run with no Why left an empty card cell 2 px high, and its label lay over Node's.
 test('a card cell keeps one line even when it is empty', () => {
-  const cards = blocks.find(b => b.body.includes('data-label'))
+  const cards = blocks.find(b => b.body.includes('td[data-label]::before'))
   assert.match(cards.body, /td\[data-label\]\s*\{[^}]*min-height:\s*calc\(1lh/)
 })

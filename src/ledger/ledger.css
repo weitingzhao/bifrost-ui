@@ -92,6 +92,9 @@
 .ledger-grid .ledger-detail { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--ledger-rule); }
 .ledger-grid .ledger-detail-title { margin: 0 0 8px; font-weight: 600; font-size: 14px; }
 /* The opened row's blocks (facts, then tables) stand apart from each other. */
+.ledger-grid .ledger-detail .g2-group { margin-top: 20px; }
+.ledger-grid .ledger-detail .g2-group > .g2-card-note { margin: 0 0 6px 18px; }
+.ledger-grid .ledger-detail .g2-group + .g2-table { margin-top: 20px; }
 .ledger-grid .ledger-detail .g2-table + .g2-table, .ledger-grid .ledger-detail .g2-table + .g2-card-note, .ledger-grid .ledger-detail .g2-card-note + .g2-table { margin-top: 20px; }
 /*
  * The opened row's tables wrap in every column, so a long title, reason or "why" never pushes the detail sideways
@@ -101,6 +104,11 @@
 .ledger-grid :is(.ledger-list, .ledger-detail) { container-type: inline-size; min-width: 0; }
 .ledger-grid .ledger-detail .g2-table td { white-space: normal; overflow-wrap: anywhere; }
 .ledger-grid .ledger-detail .g2-table td:last-child { min-width: 0; }
+/* An item's text now sits in its Title cell; beside it Evidence and State keep a readable width (768 px squeezed them to ~70 px).
+   After the rule above (same weight, later wins). Asked of the grid by name: the detail's own width is under 560 px beside the list at 1280, where its tables still draw as tables. */
+@container ledger (min-width: 600px) {
+  .ledger-grid .ledger-detail .g2-table td:is([data-label="Evidence"], [data-label="State"]) { min-width: 9rem; }
+}
 .ledger-grid .ledger-back { display: none; }
 
 /* Beside (opt-in, LedgerGrid detailBeside): list left, the opened row on the right, held in view while the list scrolls. */

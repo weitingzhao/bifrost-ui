@@ -1,0 +1,105 @@
+// The lines' ledgers by goal (2026-12-04, task m_01M8ZQEBCEFD9T59M2H5N616BR from the foundation line): on PROD a line's
+// item text sat only in a hover title (no hover on a phone), items were not under their goals, and the platform's
+// headline and review age were not on the page. Compiled like page-body.test.mjs and rendered with react-dom/server.
+import assert from 'node:assert/strict'
+import { rmSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import { join } from 'node:path'
+import { after, before, test } from 'node:test'
+import { pathToFileURL } from 'node:url'
+
+import { compileWithTsc } from './build.mjs'
+import { repoRoot } from './public-exports.mjs'
+
+const out = join(repoRoot, `dist.tmp-test-goals-${process.pid}`)
+let React, renderToStaticMarkup, LinesLedger, byGoal
+
+registerHooks({
+  resolve(specifier, context, next) {
+    // Ledger.tsx imports its stylesheet for the bundler; here it is nothing.
+    if (specifier.endsWith('.css')) return { url: 'data:text/javascript,', shortCircuit: true }
+    try {
+      return next(specifier, context)
+    } catch (err) {
+      if (!specifier.startsWith('.') || !context.parentURL?.includes('/dist.tmp-test-goals-')) throw err
+      try {
+        return next(`${specifier}.js`, context)
+      } catch {
+        return next(`${specifier}/index.js`, context)
+      }
+    }
+  },
+})
+
+before(async () => {
+  compileWithTsc(repoRoot, out)
+  React = await import('react')
+  ;({ renderToStaticMarkup } = await import('react-dom/server'))
+  ;({ LinesLedger } = await import(pathToFileURL(join(out, 'linesledger/LinesLedger.js')).href))
+  ;({ byGoal } = await import(pathToFileURL(join(out, 'linesledger/model.js')).href))
+})
+after(() => rmSync(out, { recursive: true, force: true }))
+
+const T = '2026-12-03T20:00:00Z'
+const item = (id, parent, extra = {}) => ({ id: `L/${id}`, kind: 'item', title: `title ${id}`, text: `text of ${id}`, parent, standards: [], work: [], version: 1, since: T, status: 'pending', status_reason: 'reason', evidence: [], ...extra })
+const detail = (items, goals = [item('G1', undefined, { kind: 'goal' }), item('G2', undefined, { kind: 'goal' })]) =>
+  ({ id: 'L', goal: 'g', goals, standards: [], items, refs: [], computed_at: T })
+const line = extra => ({ id: 'L', goal: 'g', counts: { pending: 1 }, unmeasured: 0, last_evidence_at: T, ...extra })
+const render = (d, lines = [line()]) => renderToStaticMarkup(React.createElement(LinesLedger, { lines: { lines }, selected: 'L', onSelect() {}, detail: d }))
+
+test('items stand under their goals, in the goals\' order; the rest under "Not under a goal"', () => {
+  const g = byGoal([item('G1'), item('G2')], [item('I1', 'L/G2'), item('I2', 'L/G1'), item('I3'), item('I4', 'L/G9')])
+  assert.deepEqual(g.map(x => [x.goal?.id ?? null, x.items.map(i => i.id)]), [['L/G1', ['L/I2']], ['L/G2', ['L/I1']], [null, ['L/I3', 'L/I4']]])
+  const html = render(detail([item('I1', 'L/G2'), item('I2', 'L/G1'), item('I3')]))
+  const at = s => html.indexOf(s)
+  assert.ok(at('G1 title G1') < at('title I2') && at('title I2') < at('G2 title G2') && at('G2 title G2') < at('title I1') && at('title I1') < at('Not under a goal') && at('Not under a goal') < at('title I3'))
+  assert.equal((html.match(/<details class="g2-group" open="">/g) ?? []).length, 3)
+})
+
+// Control for the case above: a line with no goals keeps one table of its items, with no group around it.
+test('control: a line with no goals draws its items without a goal title', () => {
+  const html = render(detail([item('I1')], []))
+  assert.match(html, /Not under a goal/)
+  assert.doesNotMatch(html, /G1 title/)
+})
+
+test('an item\'s text is in the cell, not only a hover title', () => {
+  const html = render(detail([item('I1', 'L/G1')]))
+  assert.match(html, />text of I1</)
+  assert.doesNotMatch(html, /title="text of I1"/)
+})
+
+// Platform 671b373e: progress is null for every item with no commits to count (waits, notes, unmeasured), so a null adds
+// no word of its own; the item's state word (boundary, info, unmeasured) already says it.
+test('an item\'s progress is the platform\'s x/y with a bar; null or absent adds nothing beside its state', () => {
+  const html = render(detail([item('I1', 'L/G1', { progress: { done: 7, total: 12, unit: 'commits_on_prod' } }), item('I2', 'L/G1', { progress: null, status: 'boundary' }), item('I3', 'L/G1')]))
+  assert.match(html, /7\/12 commits on PROD/)
+  assert.match(html, /role="meter" aria-valuemin="0" aria-valuemax="12" aria-valuenow="7"/)
+  assert.doesNotMatch(html, />unmeasured</)
+  assert.equal((html.match(/role="meter"/g) ?? []).length, 1)
+})
+
+test('a goal\'s rollup is its bar and words; without one the group counts its open items', () => {
+  const goals = [item('G1', undefined, { kind: 'goal', rollup: { items_done: 3, items_open: 8, items_unknown: 2, commits_done: 22, commits_total: 40 } }), item('G2', undefined, { kind: 'goal' })]
+  const html = render(detail([item('I1', 'L/G1'), item('I2', 'L/G2')], goals))
+  assert.match(html, /22\/40 commits on PROD · items 3 done · 8 open · 2 unmeasured/)
+  assert.match(html, /aria-valuemax="40" aria-valuenow="22"/)
+  assert.match(html, /1 open item</)
+})
+
+test('the line list says the platform\'s headline and how long since the line reviewed itself', () => {
+  const lines = [
+    line({ id: 'A', headline: { id: 'A/I12', title: 'walls not tied to a law', status: 'warn', status_reason: 'waited past 2026-12-03T18:52:00Z' }, last_review_at: null, review_age_days: null }),
+    line({ id: 'B', headline: null, last_review_at: T, review_age_days: 1 }),
+    line({ id: 'C', review_age_days: 9, last_review_at: T, rollup: { items_done: 1, items_open: 2, items_unknown: 0, commits_done: 5, commits_total: 8 } }),
+  ]
+  const html = renderToStaticMarkup(React.createElement(LinesLedger, { lines: { lines }, selected: '', onSelect() {}, detail: null }))
+  assert.match(html, /walls not tied to a law/)
+  assert.match(html, /warn · waited past Dec 3, 12:52 CST/)
+  assert.match(html, /never reviewed itself/)
+  assert.match(html, /nothing waiting/)
+  assert.match(html, /<span class="g2-warn"[^>]*>reviewed 9 d ago/)
+  assert.match(html, /<span class="g2-pending"[^>]*>reviewed 1 d ago/)
+  assert.match(html, /5\/8 commits on PROD/)
+  assert.match(html, /aria-valuemax="8" aria-valuenow="5"/)
+})

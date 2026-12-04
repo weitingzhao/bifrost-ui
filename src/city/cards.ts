@@ -21,7 +21,12 @@ export type Tone = 'good' | 'ok' | 'warn' | 'fail' | 'boundary' | 'unknown' | 'p
  * `sort`: what a Ledger column orders this word by when the written text would order it wrong, e.g. the ISO time
  * behind "Dec 2, 13:12 CST" (2026-12-02, Ledger line). Absent, a column orders by the text (numbers as numbers).
  */
-export type Word = string | number | { text: string | number; tone?: Tone; title?: string; mark?: { text: string; tone?: Tone }; sort?: string | number }
+/**
+ * `meter`: a thin bar under the word, `done` of `of`, for a share the system computed (2026-12-04, Ledgers: an item's
+ * commits on PROD). Never a number a content made up; absent, no bar.
+ */
+export type Meter = { done: number; of: number; tone?: Tone }
+export type Word = string | number | { text: string | number; tone?: Tone; title?: string; mark?: { text: string; tone?: Tone }; sort?: string | number; meter?: Meter }
 /** A cell: one word, or a short list of them ("+N more" when the list is longer than shown). */
 export type Cell = Word | { lines: Word[]; more?: number; empty?: string }
 
@@ -47,6 +52,11 @@ export type Block =
   }
   | { kind: 'facts'; rows: { label: string; value: Cell; note?: Cell; tone?: Tone }[] }
   | { kind: 'note'; text: string; tone?: Tone; title?: string }
+  /**
+   * A titled group of blocks that folds (2026-12-04, Ledgers: a line's items under each of its goals). `meter` is the
+   * group's computed share, drawn as a bar beside the title; `sub` is one line under the title. Open unless `folded`.
+   */
+  | { kind: 'group'; title: string; sub?: Word; meter?: Meter; tone?: Tone; folded?: boolean; blocks: Block[] }
 
 /**
  * What a card says: its blocks, or a read that brings them (the engine says "reading" while it runs and

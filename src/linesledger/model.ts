@@ -3,7 +3,8 @@
  * /ledger/lines/{line}; through the engine as /engine/v1/agents?read=ledger-lines|ledger-line). Each line writes its
  * goals, standards and items; the platform computes every item's state from evidence (commits and their Work ids,
  * PROD releases, audit conclusions) in the world's seven words. The view draws what it is given and judges nothing:
- * no percentage, no state typed in; an item the platform could not measure is unknown, shown as "unmeasured".
+ * no state typed in and no number of its own; a share is drawn only when the platform computed it (progress, rollup),
+ * and an item the platform could not measure is unknown, shown as "unmeasured".
  */
 
 import type { StatusWord } from '../city/world'
@@ -37,6 +38,12 @@ export type LedgerLine = {
   domain?: string
   seat?: string
   thread_title?: string
+  /** The one item the platform picked as what this line needs looked at now (fail > warn > pending > wait > unmeasured); absent when only ok/info/done are left. */
+  headline?: { id: string; title: string; status: StatusWord; status_reason: string; until?: string }
+  /** The line's last self-review, and its age in whole days; null when it never reviewed itself. */
+  last_review_at?: string | null
+  review_age_days?: number | null
+  rollup?: LedgerRollup
 }
 export type LedgerLines = { lines: LedgerLine[]; computed_at?: string; window?: string }
 
@@ -63,8 +70,17 @@ export type LedgerItem = {
   since: string
   status: StatusWord
   status_reason: string
+  /** When a wait runs out (RFC 3339), as the platform computed it. */
+  until?: string
+  /** The platform's count for the item (e.g. commits on PROD); null when it could not measure it. Absent on older platforms. */
+  progress?: LedgerProgress | null
+  /** On a goal: what its items add up to, computed by the platform. */
+  rollup?: LedgerRollup
   evidence: LedgerEvidence[]
 }
+export type LedgerProgress = { done: number; total: number; unit: string }
+/** A goal's (or a line's) sum of its items: items done, open and unmeasured (counted apart, not open), items by state, commits done of all. */
+export type LedgerRollup = { items_done: number; items_open: number; items_unknown?: number; by_state?: Partial<Record<StatusWord, number>>; commits_done?: number; commits_total?: number }
 /** A number the platform computes for a standard now: ok at or under the target, warn over it, unknown when not given. */
 export type LedgerReading = { source: string; name: string; target: number; unit?: string; value: number | null; status: StatusWord; reason: string }
 export type LedgerStandard = { id: string; version: number; title: string; text?: string; measure: string; parent?: string; changed_at: string; reading?: LedgerReading }
@@ -82,7 +98,18 @@ export type LedgerLineDetail = {
   handed_in?: LedgerItem[]
   refs: LedgerRef[]
   liveness?: LedgerLiveness
+  rollup?: LedgerRollup
   computed_at: string
+}
+
+/** Items under each goal, in the goals' order; items naming no goal (or a goal not on the line) come last, under null. */
+export function byGoal(goals: LedgerItem[], items: LedgerItem[]): { goal: LedgerItem | null; items: LedgerItem[] }[] {
+  const known = new Map(goals.map(g => [g.id, [] as LedgerItem[]]))
+  const loose: LedgerItem[] = []
+  for (const it of items) (it.parent && known.get(it.parent) || loose).push(it)
+  const groups: { goal: LedgerItem | null; items: LedgerItem[] }[] = goals.map(g => ({ goal: g, items: known.get(g.id)! }))
+  if (loose.length) groups.push({ goal: null, items: loose })
+  return groups
 }
 
 /** The order a line's counts are said in: what needs a look first. "unknown" is said as "unmeasured". */

@@ -1,15 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { isRead, type Block, type CardBody, type Cell, type Tone, type Word } from './cards'
+import './cardParts.css'
+import { isRead, type Block, type CardBody, type Cell, type Meter, type Tone, type Word } from './cards'
 
 /** The engine draws a card from its data (cards.ts); the content never writes the markup. */
 
 const TONE: Record<Tone, string> = { good: '', ok: '', warn: 'g2-warn', fail: 'g2-fail', boundary: 'g2-boundary', unknown: 'g2-unknown', pending: 'g2-pending', info: 'g2-info' }
 const toneClass = (t?: Tone) => (t ? TONE[t] : '')
 
+/** A computed share as a thin bar; the words beside it say the numbers (the bar alone is never the only reading). */
+function MeterBar({ m }: { m: Meter }) {
+  const share = m.of > 0 ? Math.max(0, Math.min(1, m.done / m.of)) : 0
+  return <span className={cx('g2-meter', toneClass(m.tone))} role="meter" aria-valuemin={0} aria-valuemax={m.of} aria-valuenow={m.done} aria-label={`${m.done} of ${m.of}`}>
+    <span className="g2-meter-fill" style={{ width: `${share * 100}%` }} />
+  </span>
+}
+
 function WordView({ w }: { w: Word }) {
   if (typeof w !== 'object') return <>{w}</>
   return <span className={toneClass(w.tone)} title={w.title}>
     {w.text}{w.mark && <span className={toneClass(w.mark.tone ?? 'warn')}> · {w.mark.text}</span>}
+    {w.meter && <MeterBar m={w.meter} />}
   </span>
 }
 
@@ -34,6 +44,10 @@ function CellView({ c }: { c: Cell }) {
 const isInApp = (href: string) => href.startsWith('#') && !/^#\s*$/.test(href)
 
 function BlockView({ b, open }: { b: Block; open?: (id: string) => void }) {
+  if (b.kind === 'group') return <details className="g2-group" open={!b.folded}>
+    <summary><span className={cx('g2-group-title', toneClass(b.tone))}>{b.title}</span>{b.meter && <MeterBar m={b.meter} />}{b.sub !== undefined && <span className="g2-group-sub"><WordView w={b.sub} /></span>}</summary>
+    {b.blocks.map((c, i) => <BlockView key={i} b={c} open={open} />)}
+  </details>
   if (b.kind === 'note') return <p className={`g2-card-note ${toneClass(b.tone ?? 'unknown')}`} title={b.title}>{b.text}</p>
   if (b.kind === 'facts') return <table className="g2-table">
     <tbody>{b.rows.map(r => <tr key={r.label}>

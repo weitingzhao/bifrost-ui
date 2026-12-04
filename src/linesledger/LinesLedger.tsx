@@ -1,7 +1,8 @@
 import { LedgerGrid } from '../ledger/Ledger'
 import type { Block, Cell } from '../city/cards'
 import { operatorTime } from '../city/clock'
-import { COUNT_ORDER, countWord, lineWord, onOperatorClock, type LedgerItem, type LedgerLineDetail, type LedgerLines, type LedgerLiveness, type LedgerReading } from './model'
+import { COUNT_ORDER, byGoal, countWord, lineWord, onOperatorClock, type LedgerItem, type LedgerLine, type LedgerLineDetail, type LedgerLines, type LedgerLiveness, type LedgerProgress, type LedgerReading, type LedgerRollup } from './model'
+import type { Word } from '../city/cards'
 
 export type LinesLedgerProps = {
   /** GET …/ledger/lines, or null before the first answer. */
@@ -19,18 +20,63 @@ export type LinesLedgerProps = {
   evidenceHref?: (kind: string, ref: string) => string | undefined
 }
 
-const counts = (c: Partial<Record<string, number>>, done?: number): Cell => {
-  const words = COUNT_ORDER.filter(w => (c[w] ?? 0) > 0).map(w => ({ text: `${countWord(w)} ${c[w]}`, tone: w }))
+const counts = (c: Partial<Record<string, number>>, done?: number, r?: LedgerRollup): Cell => {
+  const words: Word[] = COUNT_ORDER.filter(w => (c[w] ?? 0) > 0).map(w => ({ text: `${countWord(w)} ${c[w]}`, tone: w }))
   if (done) words.push({ text: `done ${done}`, tone: 'pending' })
+  // The platform's commits on PROD over the line's measured items, as a bar under the counts.
+  if (r?.commits_total) words.unshift({ text: `${r.commits_done ?? 0}/${r.commits_total} commits on PROD`, meter: { done: r.commits_done ?? 0, of: r.commits_total } })
   return { lines: words, empty: 'no items' }
 }
 
 /** The thread's lamp and the platform's reason; the colour only when it is not ok. */
-const liveCell = (l?: LedgerLiveness, written?: string): Cell => {
+const liveCell = (l?: LedgerLiveness, written?: string, review?: Word): Cell => {
   // An older platform gives no liveness: the line's last ledger write is what is known of its thread.
-  if (!l) return written ? { text: `wrote ${operatorTime(written)}`, title: written, sort: written } : { text: 'not read', tone: 'unknown', sort: '' }
+  if (!l) {
+    const w: Word = written ? { text: `wrote ${operatorTime(written)}`, title: written, sort: written } : { text: 'not read', tone: 'unknown', sort: '' }
+    return review !== undefined ? { lines: [w, review] } : w
+  }
   const loud = l.lamp !== 'ok'
-  return { lines: [{ text: l.reason || l.lamp, ...(loud ? { tone: l.lamp } : {}) }, ...(l.unread ? [{ text: `${l.unread} unread`, tone: 'pending' as const }] : [])], sort: l.last_commit_at ?? '' }
+  return { lines: [{ text: l.reason || l.lamp, ...(loud ? { tone: l.lamp } : {}) }, ...(l.unread ? [{ text: `${l.unread} unread`, tone: 'pending' as const }] : []), ...(review !== undefined ? [review] : [])], sort: l.last_commit_at ?? '' }
+}
+
+/** How long since the line reviewed itself (the platform's whole days); a week or more stands out, never is said quietly (most lines). */
+const STALE_REVIEW_DAYS = 7
+function reviewWord(l: LedgerLine): Word | undefined {
+  if (!('review_age_days' in l)) return undefined
+  const d = l.review_age_days
+  if (d == null) return { text: 'never reviewed itself', tone: 'unknown' }
+  const text = d === 0 ? 'reviewed today' : `reviewed ${d} d ago`
+  return { text, tone: d >= STALE_REVIEW_DAYS ? 'warn' : 'pending', ...(l.last_review_at ? { title: operatorTime(l.last_review_at) } : {}) }
+}
+
+/** What the platform picked as the line's thing to look at now, with its state and reason. */
+function nowCell(l: LedgerLine): Cell {
+  if (!('headline' in l)) return { text: 'not given', tone: 'unknown' }
+  const h = l.headline
+  if (!h) return { text: 'nothing waiting', tone: 'pending' }
+  const loud = h.status === 'fail' || h.status === 'warn'
+  return { lines: [{ text: h.title, ...(loud ? { tone: h.status } : {}) }, { text: `${countWord(h.status)} · ${onOperatorClock(h.status_reason, iso => operatorTime(iso))}`, tone: loud ? h.status : 'pending', title: h.id }] }
+}
+
+/** A unit the platform names in snake case, said in words: commits_on_prod is "commits on PROD". */
+const unitWords = (u: string) => u.replace(/_/g, ' ').replace(/\bprod\b/i, 'PROD').replace(/\bstg\b/i, 'STG')
+
+/**
+ * An item's count as the platform computed it: x/y with a bar. Null (a wait, a note, an unmeasured item: no commits to
+ * count) adds nothing, its state word already says what it is; absent (an older platform) says nothing either.
+ */
+function progressWord(it: { progress?: LedgerProgress | null }): Word[] {
+  const p = it.progress
+  if (!p || !(p.total > 0)) return []
+  return [{ text: `${p.done}/${p.total} ${unitWords(p.unit)}`, meter: { done: p.done, of: p.total, tone: p.done >= p.total ? 'ok' : 'pending' } }]
+}
+
+/** A goal's (or the line's) sum as the platform computed it: commits done of all with a bar, then items done and open. */
+function rollupWords(r: LedgerRollup): { sub: Word; meter?: { done: number; of: number } } {
+  const items = `${r.items_done} done · ${r.items_open} open${r.items_unknown ? ` · ${r.items_unknown} unmeasured` : ''}`
+  if (r.commits_total && r.commits_total > 0) return { sub: `${r.commits_done ?? 0}/${r.commits_total} commits on PROD · items ${items}`, meter: { done: r.commits_done ?? 0, of: r.commits_total } }
+  const all = r.items_done + r.items_open + (r.items_unknown ?? 0)
+  return { sub: `items ${items}`, ...(all > 0 ? { meter: { done: r.items_done, of: all } } : {}) }
 }
 
 const at = (iso: string | null | undefined) => (iso ? operatorTime(iso) : 'never')
@@ -52,23 +98,25 @@ const own = (id: string, line: string) => id.startsWith(line + '/') ? id.slice(l
 
 function itemRows(items: LedgerItem[], line: string, href?: LinesLedgerProps['evidenceHref']) {
   return items.map(it => ({
-    key: it.id, title: it.text || undefined,
+    key: it.id,
     cells: [
       { lines: [own(it.id, line), ...(it.work.length ? [{ text: it.work.join(' '), tone: 'pending' as const }] : [])] },
-      it.title,
+      // The item's text in the cell itself, not only on hover (a phone has no hover).
+      { lines: [it.title, ...(it.text ? [{ text: it.text, tone: 'pending' as const }] : [])] },
       { lines: it.evidence.slice(0, 3).map(e => ({ text: `${e.kind} ${shortRef(e.ref)} · ${operatorTime(e.at)}`, tone: 'pending' as const, title: href?.(e.kind, e.ref) ?? e.ref })), empty: '—', more: Math.max(0, it.evidence.length - 3) },
       // Last, so the platform's reason (a wait, an audit's word) wraps instead of widening the table.
-      { lines: [{ text: countWord(it.status), tone: it.status }, { text: onOperatorClock(it.status_reason, iso => operatorTime(iso)), title: it.status_reason, tone: 'pending' as const }] },
+      { lines: [{ text: countWord(it.status), tone: it.status }, ...progressWord(it), { text: onOperatorClock(it.status_reason, iso => operatorTime(iso)), title: it.status_reason, tone: 'pending' as const }] },
     ] as Cell[],
   }))
 }
 
-/** The opened line: its goals, standards (with version), items with their computed state, and changed references. */
+/** The opened line: its open items under their goals, standards (with version), changed references, and what was handed, decided and done. */
 function lineBlocks(d: LedgerLineDetail, href?: LinesLedgerProps['evidenceHref']): Block[] {
   const blocks: Block[] = []
   const l = d.liveness
+  const total = d.rollup ? rollupWords(d.rollup) : undefined
   blocks.push({ kind: 'facts', rows: [
-    { label: 'Goals', value: { lines: d.goals.length ? d.goals.map(g => `${own(g.id, d.id)} ${g.title}`) : [], empty: 'none written' } },
+    ...(total ? [{ label: 'Progress', value: total.meter ? { text: String(total.sub), meter: total.meter } : total.sub }] : []),
     ...(l ? [
       { label: 'Thread', value: { lines: [{ text: l.reason || l.lamp, ...(l.lamp !== 'ok' ? { tone: l.lamp } : {}) }, ...(l.thread ? [{ text: l.thread, tone: 'pending' as const }] : [])] } },
       { label: 'Last', value: { lines: [`commit ${at(l.last_commit_at)}`, `mail read ${at(l.last_mail_read_at)}${l.unread ? ` · ${l.unread} unread` : ''}`, `ledger ${at(l.last_ledger_at)}`] } },
@@ -79,10 +127,26 @@ function lineBlocks(d: LedgerLineDetail, href?: LinesLedgerProps['evidenceHref']
   if (d.refs.length) blocks.push({ kind: 'table', head: [{ label: 'Item' }, { label: 'Changed standard' }], rows: d.refs.map(r => ({
     key: `${r.item}>${r.standard}`, cells: [own(r.item, d.id), { text: `${own(r.standard, d.id)}: read at v${r.version_seen}, now v${r.version_now}`, tone: 'warn' }] as Cell[],
   })) })
+  // Open items under their goals, each goal a group that folds, with the platform's sum when it gives one.
+  const head = [{ label: 'Item · work' }, { label: 'Title' }, { label: 'Evidence' }, { label: 'State' }]
+  const groups = byGoal(d.goals, d.items)
+  if (!groups.length) blocks.push({ kind: 'table', head, empty: 'No open items', rows: [] })
+  for (const { goal, items } of groups) {
+    const sum = goal?.rollup ? rollupWords(goal.rollup) : undefined
+    blocks.push({
+      kind: 'group',
+      title: goal ? `${own(goal.id, d.id)} ${goal.title}` : 'Not under a goal',
+      sub: sum?.sub ?? { text: `${items.length} open item${items.length === 1 ? '' : 's'}`, tone: 'pending' },
+      ...(sum?.meter ? { meter: sum.meter } : {}),
+      blocks: [
+        ...(goal?.text ? [{ kind: 'note' as const, text: goal.text, tone: 'pending' as const }] : []),
+        { kind: 'table', head, empty: 'No open items under this goal', rows: itemRows(items, d.id, href) },
+      ],
+    })
+  }
   blocks.push({ kind: 'table', head: [{ label: 'Standard' }, { label: 'Title' }, { label: 'Reading now' }, { label: 'Changed' }, { label: 'Measured by' }], empty: 'No standards written', rows: d.standards.map(s => ({
-    key: s.id, title: s.text || undefined, cells: [`${own(s.id, d.id)} v${s.version}`, s.title, readingCell(s.reading), operatorTime(s.changed_at), s.measure] as Cell[],
+    key: s.id, cells: [`${own(s.id, d.id)} v${s.version}`, { lines: [s.title, ...(s.text ? [{ text: s.text, tone: 'pending' as const }] : [])] }, readingCell(s.reading), operatorTime(s.changed_at), s.measure] as Cell[],
   })) })
-  blocks.push({ kind: 'table', head: [{ label: 'Item · work' }, { label: 'Title' }, { label: 'Evidence' }, { label: 'State' }], empty: 'No open items', rows: itemRows(d.items, d.id, href) })
   const handed = [...(d.handed_out ?? []).map(it => ({ it, way: `to ${it.handed_to?.line ?? '?'}`, when: it.handed_to?.at })), ...(d.handed_in ?? []).map(it => ({ it, way: `from ${it.line ?? '?'}`, when: it.since }))]
   if (handed.length) blocks.push({ kind: 'table', head: [{ label: 'Handed' }, { label: 'Item' }, { label: 'State' }, { label: 'When' }], rows: handed.map(({ it, way, when }) => ({
     key: `${way}>${it.id}`, cells: [way, `${own(it.id, d.id)} ${it.title}`, { text: countWord(it.status), tone: it.status }, when ? operatorTime(when) : '—'] as Cell[],
@@ -97,14 +161,15 @@ function lineBlocks(d: LedgerLineDetail, href?: LinesLedgerProps['evidenceHref']
 }
 
 /**
- * Every line's ledger on one page: each line's goal and its items counted by the state the platform computed;
- * open a line for its standards and items. No percentage anywhere; an item not measured says so.
+ * Every line's ledger on one page: each line's goal, the item the platform picked as needing a look now, and its items
+ * counted by the state the platform computed; open a line for its items under their goals and its standards. Shares
+ * are drawn only as the platform computed them; an item not measured says so.
  */
 export function LinesLedger({ lines, selected, onSelect, detail, errors = [], detailError, evidenceHref }: LinesLedgerProps) {
   const list = Array.isArray(lines?.lines) ? lines.lines : []
   const table: Extract<Block, { kind: 'table' }> = {
     kind: 'table',
-    head: [{ label: 'Line' }, { label: 'Items' }, { label: 'Thread' }, { label: 'Last evidence' }, { label: 'Goal' }],
+    head: [{ label: 'Line' }, { label: 'Now' }, { label: 'Items' }, { label: 'Thread' }, { label: 'Last evidence' }, { label: 'Goal' }],
     empty: lines ? 'No line has written its ledger yet' : 'Reading…',
     rows: list.map(l => {
       const word = lineWord(l.counts ?? {})
@@ -114,8 +179,9 @@ export function LinesLedger({ lines, selected, onSelect, detail, errors = [], de
         key: l.id, open: l.id, tone: loud,
         cells: [
           { lines: [{ text: l.id, ...(loud ? { tone: loud } : {}) }, ...(l.thread_title ? [{ text: l.thread_title, tone: 'pending' as const }] : [])] },
-          counts(l.counts ?? {}, l.done),
-          liveCell(l.liveness, l.last_write_at),
+          nowCell(l),
+          counts(l.counts ?? {}, l.done, l.rollup),
+          liveCell(l.liveness, l.last_write_at, reviewWord(l)),
           l.last_evidence_at ? { text: operatorTime(l.last_evidence_at), title: l.last_evidence_at, sort: l.last_evidence_at } : { text: 'none', tone: 'unknown', sort: '' },
           // Last: the one column that wraps, so a long goal never pushes the times off the screen.
           l.goal || { text: 'no goal written', tone: 'unknown' },
