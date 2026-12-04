@@ -71,6 +71,10 @@ export {
 // componentSrcMap do, and the design agent needs the .d.ts
 // (.design-sync/NOTES.md, .design-sync/config.json).
 export { BifrostLogoMark, BifrostLogoFull } from './branding/BifrostLogo'
+// design-keep: vendor marks and model names for the Console's Crew rows and name plates
+export { ModelMark, ModelTag, type ModelMarkProps, type ModelTagProps } from './branding/ModelMark'
+// design-keep: the id-to-vendor and model-name rules the Console's rows read
+export { modelVendor, modelName, MODEL_VENDOR_LABEL, type ModelVendor } from './branding/modelVendors'
 
 export type {
   ShellNavGroup,
