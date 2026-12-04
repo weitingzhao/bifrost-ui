@@ -70,6 +70,12 @@ test('under a finger the meter keeps clear of the row control', () => {
   assert.match(readFileSync(join(repoRoot, 'src/styles/frame.css'), 'utf8'), /\[data-frame='row-box'\] \[data-frame-part='meter'\] \{ margin-inline-end: 44px; \}/)
 })
 
+// m_01M90BEXTKW64KC9GM6ASQZ1FX: a state that was not read looked the same as asleep, both without a ring.
+test('an unread state has its own dashed ring', () => {
+  assert.match(tile({ ring: 'unknown' }), /data-ring="unknown"/)
+  assert.match(readFileSync(join(repoRoot, 'src/styles/frame.css'), 'utf8'), /\[data-ring='unknown'\] \{ outline-style: dashed; outline-color: var\(--frame-mute\); \}/)
+})
+
 // OKLCH → linear sRGB (clipped), for contrast.
 function luminance(L, C, h) {
   const a = C * Math.cos((h * Math.PI) / 180), b = C * Math.sin((h * Math.PI) / 180)

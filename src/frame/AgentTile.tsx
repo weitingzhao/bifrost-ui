@@ -8,7 +8,8 @@
 import * as React from 'react'
 import type { LucideIcon } from 'lucide-react'
 
-export type AgentRing = 'run' | 'warn' | 'fail' | 'ok' | 'none'
+/** `unknown` is a dashed muted ring: the state was not read. `none` draws nothing. */
+export type AgentRing = 'run' | 'warn' | 'fail' | 'ok' | 'unknown' | 'none'
 
 /** Below this the fill takes the warn tone. */
 export const AGENT_LEVEL_LOW = 0.15

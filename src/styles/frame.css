@@ -446,6 +446,7 @@
 :root [data-frame='agent'][data-ring='ok'] { outline-color: var(--frame-dot-ok); }
 :root [data-frame='agent'][data-ring='warn'] { outline-color: var(--frame-dot-warn); }
 :root [data-frame='agent'][data-ring='fail'] { outline-color: var(--frame-dot-fail); }
+:root [data-frame='agent'][data-ring='unknown'] { outline-style: dashed; outline-color: var(--frame-mute); }
 :root [data-frame='agent'][data-unknown] { background: transparent; border: 1.5px dashed var(--frame-mute); color: var(--frame-mute); }
 :root[data-ops-theme='light'] [data-frame='agent']:not([data-unknown]) { --tile-low: oklch(0.83 0.12 75); background: oklch(0.935 calc(0.035 * var(--tile-c)) var(--tile-h)); color: oklch(0.37 calc(0.11 * var(--tile-c)) var(--tile-h)); }
 :root[data-ops-theme='light'] [data-frame='agent'][data-fill='']::before { background: oklch(0.82 calc(0.085 * var(--tile-c)) var(--tile-h)); }
