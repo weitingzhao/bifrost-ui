@@ -138,6 +138,6 @@ line on a phone: `BifrostIBGatewayDisconnected` reads `IBGateway / Disconnected`
 
 A long group label (more than 11 characters, or a CamelCase name of several words) takes two lines at every width, not only on a phone.
 
-0.112.0 (additive): RuntimeWorld takes `layer` (the layer it opens on when Flows is projected, so an address can land on Flows) and `flowsTools` (the host's own node drawn under the Flows board, e.g. a lookup by event id that lamps cannot hold).
+0.112.1 (additive; 0.112.0 was also given to StageBars, so this change takes the next number): RuntimeWorld takes `layer` (the layer it opens on when Flows is projected, so an address can land on Flows) and `flowsTools` (the host's own node drawn under the Flows board, e.g. a lookup by event id that lamps cannot hold).
 
 The Readings | Flows switch is the shared SegmentControl and the control room's Pin snapshot / All signals are the shared Button (secondary, ghost); on a phone they are at least 40px tall. The page's own button rule no longer touches shared parts.
