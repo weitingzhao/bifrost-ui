@@ -2734,6 +2734,14 @@ button[data-sr-reading-row][aria-expanded] {
   font-style: normal;
   white-space: nowrap;
 }
+[data-sr-rhythm-ticks] > i[data-close-end] {
+  display: none;
+}
+@container (max-width: 1099.98px) {
+  [data-sr-rhythm-ticks] > i[data-near-end] {
+    display: none;
+  }
+}
 [data-sr-rhythm-ticks] > i[data-end] {
   right: 0;
   transform: none;

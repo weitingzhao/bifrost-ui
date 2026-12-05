@@ -212,6 +212,19 @@ test('a commit is a run main → STG → PROD on the clock; a stop not reached i
   assert.match(s, /data-sr-rhythm-more="">1 more</)
 })
 
+// LANE-FACE2-STAGES, task m_01M939YZFT review, 2026-12-05: at 768 the tick "Dec 5" ran into the end label
+// "now 10:31 AM". A tick close to the end is never drawn, one near it only on a wide track; its control is a tick far
+// from the end, drawn as before.
+test('a tick close to the end label is hidden, one near it only on narrow tracks, others as they were', () => {
+  const s = html('DeliveryRhythm', {
+    from: 0, to: 100, ticks: [{ at: 20, label: 'far' }, { at: 80, label: 'near' }, { at: 95, label: 'close' }], end: 'now',
+    rows: [],
+  })
+  assert.match(s, /<i style="left:20%">far<\/i>/)
+  assert.match(s, /<i style="left:80%" data-near-end="">near<\/i>/)
+  assert.match(s, /<i style="left:95%" data-close-end="">close<\/i>/)
+})
+
 // LANE-FACE2-ROUNDS, task m_01M93DQ207, 2026-12-05: 10-cockpit's R1 ended with 6 items carried into R2; the track has
 // to say how many went over, mark the round going on, and on a phone open only the round picked.
 test('rounds on one track: the link says what went over, now is marked, the picked round is the one open', () => {

@@ -141,7 +141,12 @@ export function DeliveryRhythm({ from, to, ticks = [], end, rows, foot, phoneFir
       <div data-sr-rhythm-axis="" aria-hidden="true">
         <span />
         <span data-sr-rhythm-ticks="">
-          {ticks.map((t, i) => <i key={i} style={{ left: `${((t.at - from) / span) * 100}%` }}>{t.label}</i>)}
+          {ticks.map((t, i) => {
+            // How far from the end label the tick sits (0 to 1 of the track): close ones are hidden, near ones on narrow
+            // tracks, so a tick's label never runs into the end's ("now 10:31 AM") at 768.
+            const f = (t.at - from) / span, near = end != null ? 1 - f : 1
+            return <i key={i} style={{ left: `${f * 100}%` }} {...(near < 0.12 ? { 'data-close-end': '' } : near < 0.3 ? { 'data-near-end': '' } : {})}>{t.label}</i>
+          })}
           {end != null ? <i data-end="">{end}</i> : null}
         </span>
         <span />
