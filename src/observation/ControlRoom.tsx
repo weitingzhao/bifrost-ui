@@ -6,8 +6,8 @@ import { IconActionButton } from '../data-display/IconActionButton'
 import { Disclosure } from '../ui/disclosure'
 
 /**
- * 0.69.0: Signals' first screen, a control room (ISSUE-9: like a power plant's big screen, not a wall of cards;
- * 箭10 approved the prototype, cockpit/ui-signals/control-room). One screen at 1280 and 390:
+ * 0.69.0: Signals' first screen, a control room (ISSUE-9): one board of lamps rather than a wall of cards.
+ * One screen at 1280 and 390:
  * - the title counts what needs attention (fail, warn); "can't be read" (unknown) is its own line; boundary is quiet;
  * - the annunciator lists only those, worst first, each with one plain sentence; the source's words are in evidence;
  * - the flow shows the stages in order, each stage's lit lamps and how many are quiet;
