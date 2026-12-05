@@ -1032,7 +1032,7 @@ div:has(> [data-sr-kpi='hero']) {
   border-radius: 50%;
   background: var(--look-quiet, color-mix(in srgb, var(--foreground) 10%, transparent));
   color: var(--muted-foreground);
-  font: italic 600 11px/18px Georgia, serif;
+  font: italic 600 12px/18px Georgia, serif;
   cursor: pointer;
 }
 /* 40px to hit, 18px to see. */
@@ -1108,7 +1108,7 @@ div:has(> [data-sr-kpi='hero']) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--muted-foreground);
 }
@@ -1174,7 +1174,7 @@ div:has(> [data-sr-kpi='hero']) {
   gap: 5px;
   min-width: 0;
   text-align: center;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
 }
@@ -1214,6 +1214,10 @@ div:has(> [data-sr-kpi='hero']) {
 }
 [data-sr-daybars] b {
   font-weight: 500;
+}
+/* Set outright: a bare <small> is drawn below its parent's size. */
+[data-sr-daybars] small {
+  font-size: 12px;
 }
 
 [data-sr-goals] {
@@ -1364,7 +1368,7 @@ button[data-sr-goal][aria-pressed='true'] {
   border-radius: 999px;
   background: var(--look-quiet, color-mix(in srgb, var(--foreground) 10%, transparent));
   color: var(--muted-foreground);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 17px;
   white-space: nowrap;
@@ -1428,7 +1432,7 @@ button[data-sr-plan-row][aria-expanded] {
   align-items: center;
   gap: 7px;
   color: var(--muted-foreground);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 [data-sr-plan-progress]:empty {
@@ -1477,7 +1481,7 @@ button[data-sr-plan-row][aria-expanded] {
   }
   [data-sr-plan-head] {
     color: var(--muted-foreground);
-    font-size: 11.5px;
+    font-size: 12px;
   }
   [data-sr-plan-head] > span {
     grid-column: auto;
@@ -1515,7 +1519,7 @@ button[data-sr-plan-row][aria-expanded] {
     flex: 0 100 auto;
     overflow: hidden;
     color: var(--muted-foreground);
-    font-size: 11.5px;
+    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1611,5 +1615,12 @@ button[data-sr-plan-row][aria-expanded] {
   [data-sr-note-more] {
     height: 44px;
     width: 100%;
+  }
+}
+/* Under a finger every row that does something is at least 44px, in table form too. */
+@media (pointer: coarse) {
+  button[data-sr-plan-row][aria-expanded],
+  button[data-sr-goal][aria-pressed] {
+    min-height: 44px;
   }
 }

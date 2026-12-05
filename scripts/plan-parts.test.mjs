@@ -1,6 +1,6 @@
 // The plan parts (LANE-UILOOK). Compiled like frame.test.mjs. Every name and number here is made up.
 import assert from 'node:assert/strict'
-import { rmSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
@@ -79,4 +79,17 @@ test('a note is folded, signed and marked stale only when told; a row opens only
   // The part not yet there is empty track, not a sixth colour.
   assert.match(half, /data-s="done".*data-s="rest"/)
   assert.match(html('SegmentBar', { segments: [{ state: 'done', value: 1 }, { state: 'rest', value: 3 }] }), /aria-label="1 done"/)
+})
+
+// 2026-12-05, review of 0.105.0 (m_01M92DWVPX0KQQVY2CFHC0A214): five labels were 10.5 to 11.5px on a phone, and an
+// expanding row in table form was 36px under a finger.
+test('no plan part is set under 12px, and a row that opens is 44px under a finger', () => {
+  const css = readFileSync(join(repoRoot, 'src', 'styles', 'patterns.css'), 'utf8')
+  const mine = css.slice(css.indexOf('Plan parts (LANE-UILOOK)'))
+  const sizes = [...mine.matchAll(/(?:font-size: |font: italic 600 )([\d.]+)px/g)].map((m) => Number(m[1]))
+  assert.ok(sizes.length > 10)
+  assert.deepEqual(sizes.filter((n) => n < 12), [])
+  // The day label is a <small>, which the browser shrinks unless a size is set on it.
+  assert.match(mine, /\[data-sr-daybars\] small \{\s*font-size: 12px/)
+  assert.match(mine, /pointer: coarse[^@]*button\[data-sr-plan-row\]\[aria-expanded\][^@]*min-height: 44px/)
 })
