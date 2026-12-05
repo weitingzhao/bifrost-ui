@@ -13,6 +13,7 @@ import { repoRoot } from './public-exports.mjs'
 
 const out = join(repoRoot, `dist.tmp-test-segdrag-${process.pid}`)
 let drag
+let bead
 
 registerHooks({
   resolve(specifier, context, next) {
@@ -28,6 +29,7 @@ registerHooks({
 before(async () => {
   compileWithTsc(repoRoot, out)
   drag = await import(pathToFileURL(join(out, 'data-display', 'segmentDrag.js')).href)
+  bead = await import(pathToFileURL(join(out, 'data-display', 'useSegmentBead.js')).href)
 })
 after(() => rmSync(out, { recursive: true, force: true }))
 
@@ -94,4 +96,30 @@ test('with reduced motion the bead does not follow, the choice still changes', (
   assert.equal(s.style.get('--bead-x'), '3px')
   s.win('pointerup', 300)
   assert.deepEqual(s.clicked, [2])
+})
+
+// 2026-12-05, Signals at 390 on PROD: the bead stood 61px below the Readings | Flows switch, over the heading. A group
+// shown again after its bead was cleared was measured before `data-bead` made it the buttons' offsetParent, so the
+// offsets were from an outer box; the size held, so nothing measured again.
+test('the bead is measured from the group, with the group already its buttons\' offsetParent', () => {
+  globalThis.document ??= { body: {} }
+  const style = new Map()
+  const group = {
+    dataset: {}, children: [], parentElement: null, scrollWidth: 0, clientWidth: 0,
+    hasAttribute: () => false,
+    style: { setProperty: (k, v) => style.set(k, v) },
+  }
+  // Offsets as a browser gives them: from the group once it is positioned (data-bead), else from a box 9px left, 61px up.
+  const placed = () => 'bead' in group.dataset
+  const on = {
+    offsetWidth: 70, offsetHeight: 39,
+    get offsetLeft() { return placed() ? 3 : 12 },
+    get offsetTop() { return placed() ? 3 : 64 },
+  }
+  group.querySelector = () => on
+  group.children = [on]
+  bead.placeBead(group)
+  assert.equal(style.get('--bead-x'), '3px')
+  assert.equal(style.get('--bead-y'), '3px')
+  assert.ok(placed())
 })

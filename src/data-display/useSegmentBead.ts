@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { attachBeadDrag } from './segmentDrag'
 
 /** Writes the selected button's box on the group; no selection = no bead and nothing to drag. */
-function placeBead(group: HTMLElement) {
+export function placeBead(group: HTMLElement) {
   // A held bead follows the finger; a re-render or a resize must not pull it back.
   if (group.hasAttribute('data-held')) return
   const on = group.querySelector<HTMLElement>(':scope > button[aria-pressed="true"]')
@@ -10,11 +10,13 @@ function placeBead(group: HTMLElement) {
     clearBead(group)
     return
   }
+  // `data-bead` makes the group the buttons' offsetParent (styles/ops-look), so it goes on before the offsets are
+  // read: read on a group without it, they are from an outer box, and nothing re-measures while the size holds.
+  group.dataset.bead = ''
   group.style.setProperty('--bead-x', `${on.offsetLeft}px`)
   group.style.setProperty('--bead-y', `${on.offsetTop}px`)
   group.style.setProperty('--bead-w', `${on.offsetWidth}px`)
   group.style.setProperty('--bead-h', `${on.offsetHeight}px`)
-  group.dataset.bead = ''
   if (canDrag(group)) group.dataset.drag = ''
   else delete group.dataset.drag
 }
