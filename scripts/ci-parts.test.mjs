@@ -31,6 +31,7 @@ before(async () => {
     ...(await import(pathToFileURL(join(dir, 'Plan.js')).href)),
     ...(await import(pathToFileURL(join(dir, 'Spark.js')).href)),
     ...(await import(pathToFileURL(join(dir, 'Readings.js')).href)),
+    ...(await import(pathToFileURL(join(dir, 'Delivery.js')).href)),
   }
   React = (await import('react')).default
   render = (await import('react-dom/server')).renderToStaticMarkup
@@ -168,4 +169,44 @@ test('a chip gives way to the name and keeps its whole text in title', async () 
   const css = readFileSync(new URL('../src/styles/patterns.css', import.meta.url), 'utf8')
   assert.match(css, /\[data-sr-plan-name\] > b \{\s*min-width: min\(50%, 14em\);/)
   assert.match(css, /\[data-sr-plan-name\] > \[data-sr-plan-chip\] \{\s*flex: 0 1 auto;\s*min-width: 0;[^}]*text-overflow: ellipsis;/)
+})
+
+// LANE-FACE2-STAGES, task m_01M939YZFT, 2026-12-05: the plan page's share by release stage. An item set that releases
+// nothing must not read 0% (it is not measured there), and what the counts leave out is said, not folded in.
+test('a stage with nothing to count is not measured, never 0%; what is left out is listed', () => {
+  const s = html('StageBars', {
+    stages: [
+      { key: 'main', label: 'At main', value: 6, of: 7, sub: '46 of 47 commits' },
+      { key: 'stg', label: 'At STG', value: 0, of: null },
+      { key: 'prod', label: 'At PROD', value: 0, of: 0 },
+      { key: 'done', label: 'Done', value: 1, of: 8, apart: true },
+    ],
+    apart: [{ key: 'nr', count: 2, text: 'release nothing' }],
+  })
+  assert.match(s, /data-sr-stage="main".*<b>86%<\/b> 6 of 7.*46 of 47 commits/)
+  assert.match(s, /data-sr-stage="stg" data-nm="".*aria-label="not measured".*<b>not measured<\/b>/)
+  // Measured and empty: 0 of 0 reads 0%, with no bar drawn.
+  assert.match(s, /data-sr-stage="prod"><span data-sr-stage-l="">At PROD<\/span><span data-sr-stage-bar="" role="img" aria-label="0%: 0 of 0"><\/span>/)
+  assert.match(s, /data-sr-stage="done" data-apart=""/)
+  assert.match(s, /data-sr-stages-apart=""><li><b>2<\/b> release nothing<\/li>/)
+})
+
+// Its control: a run is drawn from main to its furthest stop on the clock, a stop not reached is left out, and only
+// the newest run is solid. A row with no run says why.
+test('a commit is a run main → STG → PROD on the clock; a stop not reached is not drawn', () => {
+  const h = 3_600_000
+  const s = html('DeliveryRhythm', {
+    from: 0, to: 10 * h, ticks: [{ at: 5 * h, label: '5' }], end: 'now',
+    rows: [
+      { key: 'a', name: 'A', id: 'I1', state: 'done', runs: [{ main: 1 * h, stg: 2 * h, prod: 3 * h }, { main: 5 * h, stg: 6 * h }], stops: [{ at: 'main', text: '5:00' }, { at: 'stg', text: '6:00' }] },
+      { key: 'b', name: 'B', runs: [], quiet: 'no commit in the window' },
+    ],
+    phoneFirst: 1,
+  })
+  assert.match(s, /data-sr-run="prod" style="left:10%;width:20%"><i data-at="main"><\/i><i data-at="stg" style="left:50%"><\/i><i data-at="prod" style="left:100%"><\/i>/)
+  assert.match(s, /data-sr-run="stg" data-newest="" style="left:50%;width:10%"><i data-at="main"><\/i><i data-at="stg" style="left:100%"><\/i><\/span>/)
+  assert.equal(count(s, /data-newest/g), 1)
+  assert.match(s, /data-sr-rhythm-row="progress" data-quiet="" data-later="">.*no commit in the window/)
+  assert.match(s, />main 5:00<.*>STG 6:00</)
+  assert.match(s, /data-sr-rhythm-more="">1 more</)
 })

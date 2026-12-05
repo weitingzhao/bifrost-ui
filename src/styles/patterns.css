@@ -2609,3 +2609,274 @@ button[data-sr-reading-row][aria-expanded] {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Stage bars and delivery rhythm (LANE-FACE2-STAGES): how far a plan's work got through main, STG and PROD, and when
+   each commit passed them. Each part asks its own box for its width. */
+[data-sr-stages] {
+  container-type: inline-size;
+}
+[data-sr-stages] > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+[data-sr-stage] {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr) auto;
+  grid-template-areas: 'l b n' '. s s';
+  gap: 2px 10px;
+  align-items: center;
+}
+[data-sr-stage][data-apart] {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+[data-sr-stage-l] {
+  grid-area: l;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+[data-sr-stage-bar] {
+  grid-area: b;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--muted-foreground) 15%, transparent);
+}
+[data-sr-stage][data-nm] [data-sr-stage-bar] {
+  background: none;
+  border: 1px dashed var(--muted-foreground);
+  box-sizing: border-box;
+}
+[data-sr-stage-bar] > i {
+  display: block;
+  height: 100%;
+  background: var(--color-info, #3b82f6);
+}
+[data-sr-stage='main'] [data-sr-stage-bar] > i {
+  background: color-mix(in oklab, var(--color-info, #3b82f6) 55%, transparent);
+}
+[data-sr-stage='stg'] [data-sr-stage-bar] > i {
+  background: color-mix(in oklab, var(--color-info, #3b82f6) 78%, transparent);
+}
+[data-sr-stage='done'] [data-sr-stage-bar] > i {
+  background: var(--color-lamp-green, #16a34a);
+}
+[data-sr-stage-n] {
+  grid-area: n;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+[data-sr-stage-n] > b {
+  margin-right: 4px;
+  font-size: 16px;
+  color: var(--foreground);
+}
+[data-sr-stage][data-apart] [data-sr-stage-n] > b {
+  font-size: 13px;
+}
+[data-sr-stage-s] {
+  grid-area: s;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+[data-sr-stages-apart] {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed var(--border);
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+[data-sr-stages-apart] b {
+  margin-right: 4px;
+  color: var(--foreground);
+}
+@container (max-width: 420px) {
+  [data-sr-stage] {
+    grid-template-columns: 4em minmax(0, 1fr) auto;
+  }
+}
+
+[data-sr-rhythm] {
+  container-type: inline-size;
+}
+[data-sr-rhythm] > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+[data-sr-rhythm-axis],
+[data-sr-rhythm-row] {
+  display: grid;
+  grid-template-columns: minmax(8em, 13em) minmax(0, 1fr) minmax(10em, 13em);
+  gap: 12px;
+  align-items: center;
+}
+[data-sr-rhythm-ticks] {
+  position: relative;
+  height: 16px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+[data-sr-rhythm-ticks] > i {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-style: normal;
+  white-space: nowrap;
+}
+[data-sr-rhythm-ticks] > i[data-end] {
+  right: 0;
+  transform: none;
+  color: var(--color-info, #3b82f6);
+}
+[data-sr-rhythm-row] {
+  padding: 7px 0;
+  border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+}
+[data-sr-rhythm-name] {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+[data-sr-rhythm-name] > b {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-sr-rhythm-row][data-quiet] [data-sr-rhythm-name] > b {
+  color: var(--muted-foreground);
+}
+[data-sr-rhythm-id] {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+[data-sr-rhythm-track] {
+  position: relative;
+  height: 18px;
+  border-right: 1px solid color-mix(in oklab, var(--color-info, #3b82f6) 50%, transparent);
+}
+[data-sr-run] {
+  position: absolute;
+  top: 8px;
+  height: 2px;
+  min-width: 1px;
+  background: color-mix(in oklab, var(--color-info, #3b82f6) 45%, transparent);
+}
+[data-sr-run]:not([data-newest]) {
+  opacity: 0.45;
+}
+[data-sr-run] > i,
+[data-sr-rhythm-legend] > i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1.5px solid var(--color-info, #3b82f6);
+  background: var(--background);
+}
+[data-sr-run] > i {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  transform: translateX(-50%);
+}
+[data-sr-run] > i[data-at='stg'],
+[data-sr-rhythm-legend] > i[data-at='stg'] {
+  background: color-mix(in oklab, var(--color-info, #3b82f6) 45%, var(--background));
+}
+[data-sr-run] > i[data-at='prod'],
+[data-sr-rhythm-legend] > i[data-at='prod'] {
+  background: var(--color-info, #3b82f6);
+}
+[data-sr-rhythm-row='done'] [data-sr-run] > i[data-at='prod'] {
+  border-color: var(--color-lamp-green, #16a34a);
+  background: var(--color-lamp-green, #16a34a);
+}
+[data-sr-rhythm-quiet] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-sr-rhythm-sum] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+[data-sr-rhythm-stops] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+[data-sr-rhythm-stops] > [data-at='prod'] {
+  color: var(--foreground);
+}
+[data-sr-rhythm-more] {
+  display: none;
+}
+[data-sr-rhythm-legend] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+[data-sr-rhythm-legend] > i:not(:first-child) {
+  margin-left: 6px;
+}
+@container (max-width: 599.98px) {
+  [data-sr-rhythm-axis] {
+    display: none;
+  }
+  [data-sr-rhythm-row] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  [data-sr-rhythm-track] {
+    height: 14px;
+  }
+  [data-sr-run] {
+    top: 6px;
+  }
+  [data-sr-rhythm]:not([data-all]) [data-sr-rhythm-row][data-later] {
+    display: none;
+  }
+  [data-sr-rhythm-more] {
+    display: block;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-info, #3b82f6);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+}
