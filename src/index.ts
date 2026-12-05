@@ -202,7 +202,39 @@ export {
   type GoalRowsProps,
   type PlanRowProps,
   type AgentNoteProps,
+  type MetricDelta,
 } from './data-display/Plan'
+// design-keep: reading parts for the CI progress page (LANE-FACE1-CIPAGE); the Console takes them when it pins
+// this version, and the plan page's sections move onto Section after it.
+export {
+  Section,
+  SectionPage,
+  Verdict,
+  CompareBars,
+  ReadingRows,
+  ReadingRow,
+  WeekLines,
+  FlowRiver,
+  StopLines,
+  StepGroups,
+  StepGroup,
+  type SectionProps,
+  type SectionPageProps,
+  type CompareItem,
+  type CompareBarsProps,
+  type ReadingColumn,
+  type ReadingCell,
+  type ReadingRowsProps,
+  type ReadingRowProps,
+  type WeekSeries,
+  type WeekLinesProps,
+  type FlowStop,
+  type StopLine,
+  type FailedStep,
+  type StepGroupProps,
+} from './data-display/Readings'
+// design-keep: the week line inside MetricTile, also usable alone (LANE-FACE1-CIPAGE).
+export { Spark, type SparkProps, type DayValue } from './data-display/Spark'
 export { FilterBar } from './data-display/FilterBar'
 export { InspectorPanel, InspectorField } from './data-display/InspectorPanel'
 export { TokenSearchField, type SearchToken, type TokenSuggestion } from './data-display/TokenSearchField'

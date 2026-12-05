@@ -10,6 +10,7 @@ import * as React from 'react'
 
 import { cn } from '../lib/cn'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
+import { Spark, type SparkProps } from './Spark'
 
 export type PlanState = 'done' | 'progress' | 'waiting' | 'overdue' | 'idle'
 
@@ -100,11 +101,22 @@ export interface MetricTileProps {
   info?: React.ReactNode
   /** The number's own ink. */
   tone?: 'warn' | 'bad'
+  /** The change against the window before, under the number; `short` is what a narrow box shows. */
+  delta?: MetricDelta
+  /** Seven days under the text in place of the bottom bar; `caption` says whose days they are. */
+  spark?: SparkProps & { caption?: React.ReactNode }
   notMeasured?: boolean
   className?: string
 }
 
-export function MetricTile({ label, value, sub, shortSub, segments, info, tone, notMeasured = false, className }: MetricTileProps) {
+export interface MetricDelta {
+  text: React.ReactNode
+  short?: React.ReactNode
+  /** worse = yellow, bad = red, better = green; left out = quiet. */
+  tone?: 'worse' | 'bad' | 'better'
+}
+
+export function MetricTile({ label, value, sub, shortSub, segments, info, tone, delta, spark, notMeasured = false, className }: MetricTileProps) {
   return (
     <div data-sr-metric={notMeasured ? 'none' : ''} className={className}>
       <div data-sr-metric-top="">
@@ -114,19 +126,35 @@ export function MetricTile({ label, value, sub, shortSub, segments, info, tone, 
       <span data-sr-metric-v="" data-tone={tone}>
         {notMeasured ? 'not measured' : value}
       </span>
+      {delta != null && !notMeasured ? (
+        <span data-sr-metric-d="" data-tone={delta.tone}>
+          <span data-sr-long="">{delta.text}</span>
+          <span data-sr-short="">{delta.short ?? delta.text}</span>
+        </span>
+      ) : null}
       <span data-sr-metric-s="">
         <span data-sr-long="">{sub}</span>
         <span data-sr-short="">{shortSub ?? sub}</span>
       </span>
-      {notMeasured || segments !== undefined ? <SegmentBar size="mini" segments={notMeasured ? null : (segments ?? null)} /> : null}
+      {spark != null && !notMeasured ? (
+        <>
+          <Spark now={spark.now} before={spark.before} floor={spark.floor} label={spark.label} />
+          {spark.caption != null ? <span data-sr-spark-cap="">{spark.caption}</span> : null}
+        </>
+      ) : notMeasured || segments !== undefined ? (
+        <SegmentBar size="mini" segments={notMeasured ? null : (segments ?? null)} />
+      ) : null}
     </div>
   )
 }
 
-/** Eight across a wide box, four in a middle one, two on a phone. */
-export function MetricGrid({ children, className }: { children: React.ReactNode; className?: string }) {
+/**
+ * Eight across a wide box, four in a middle one, two on a phone. With `count` 4 (or fewer) the tiles fill one row
+ * of a wide box instead of half of an eight-column one: two across up to 900px, then four.
+ */
+export function MetricGrid({ children, count, className }: { children: React.ReactNode; count?: number; className?: string }) {
   return (
-    <div data-sr-metrics="" className={className}>
+    <div data-sr-metrics="" data-n={count != null && count <= 4 ? '4' : undefined} className={className}>
       <div>{children}</div>
     </div>
   )
