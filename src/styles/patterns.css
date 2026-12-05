@@ -1771,6 +1771,11 @@ button[data-sr-plan-row][aria-expanded] {
 [data-sr-sec-page] > a {
   margin-left: auto;
 }
+[data-sr-sec-page] + [data-sr-sec-goal] {
+  margin: -6px 0 12px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
 [data-sr-pill] {
   display: inline-flex;
   height: 28px;

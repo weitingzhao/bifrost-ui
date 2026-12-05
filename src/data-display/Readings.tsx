@@ -72,13 +72,15 @@ export interface SectionPageProps {
   title: React.ReactNode
   /** When it was read. */
   read?: React.ReactNode
+  /** The one sentence of what this section answers, under the head. */
+  goal?: React.ReactNode
   /** Back to the whole page. */
   wholeHref: string
   children: React.ReactNode
 }
 
 /** One section shown alone: a small head names it, so the section's own name and its "only this" link are not drawn. */
-export function SectionPage({ topic, title, read, wholeHref, children }: SectionPageProps) {
+export function SectionPage({ topic, title, read, goal, wholeHref, children }: SectionPageProps) {
   return (
     <div data-sr-sec-alone="">
       <header data-sr-sec-page="">
@@ -89,6 +91,7 @@ export function SectionPage({ topic, title, read, wholeHref, children }: Section
           Whole page
         </a>
       </header>
+      {goal != null ? <p data-sr-sec-goal="">{goal}</p> : null}
       {children}
     </div>
   )

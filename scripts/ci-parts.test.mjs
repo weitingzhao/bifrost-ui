@@ -88,6 +88,9 @@ test('a section names itself and links to itself alone; a section page heads it 
   assert.match(whole, /id="sec-worse".*<small>CI ·<\/small>Got worse.*data-sr-alone="" href="\?only=worse".*data-sr-sec-meta="">week</)
   const alone = render(el('SectionPage', { topic: 'CI', title: 'Got worse', read: '02:25', wholeHref: '#' }, sec))
   assert.match(alone, /^<div data-sr-sec-alone="">.*CI ›.*<b>Got worse<\/b>.*read 02:25.*data-sr-pill="" href="#">Whole page/)
+  // LANE-FACE2-LIVE (4), 2026-12-05: a section shown alone heads itself with the one sentence of what it answers.
+  const goal = render(el('SectionPage', { topic: 'Plan', title: 'Recent', goal: 'What happened in the last 24 hours', wholeHref: '#' }, sec))
+  assert.match(goal, /<\/header><p data-sr-sec-goal="">What happened in the last 24 hours<\/p>/)
 })
 
 // CI page draft, Got worse: a step failing for the first time had no bar before; it was drawn as a zero-width bar
