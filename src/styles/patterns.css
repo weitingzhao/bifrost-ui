@@ -1491,9 +1491,17 @@ button[data-sr-plan-row][aria-expanded] {
   color: var(--muted-foreground);
   font-size: 12.5px;
 }
-/* The activity line sits under its row: under the card on a phone, under the name in a table. */
+/* The activity line sits under its row: the bottom of the row's card on a phone, under the name in a table. */
+[data-sr-plan-item]:has(> [data-sr-plan-activity]) > [data-sr-plan-row] {
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
 [data-sr-plan-activity] {
-  padding: 4px 4px 2px 12px;
+  padding: 0 12px 10px 30px;
+  border: 1px solid var(--card-border, var(--border));
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  background: var(--card);
 }
 @container (min-width: 600px) {
   [data-sr-plan-head],
@@ -1576,6 +1584,9 @@ button[data-sr-plan-row][aria-expanded] {
   [data-sr-plan-activity] {
     margin-top: -6px;
     padding: 0 0 8px 19px;
+    border: 0;
+    border-radius: 0;
+    background: none;
   }
 }
 @container (min-width: 760px) {
