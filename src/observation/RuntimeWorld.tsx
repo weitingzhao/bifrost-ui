@@ -26,30 +26,34 @@ export type RuntimeWorldFrame = Pick<WorldFrameProps, 'hrefs' | 'env' | 'identit
   /** 0.74.0: the host's own words for the frame's second row, after the observation's (e.g. what the address came with). */
   note?: ReactNode
 }
-/** focus / onFocus (0.74.0): the control room's opened item, held by the host (its address); see ControlRoom. */
-export type RuntimeWorldProps = { links?: Links; frame?: RuntimeWorldFrame; focus?: string | null; onFocus?: (id: string | null) => void } & (
+/**
+ * focus / onFocus (0.74.0): the control room's opened item, held by the host (its address); see ControlRoom.
+ * layer (0.112.0): the layer the scene opens on when the host projects Flows (an address such as Signals' Flows).
+ * flowsTools (0.112.0): the host's own tools under the Flows board, e.g. a lookup the board's lamps cannot hold.
+ */
+export type RuntimeWorldProps = { links?: Links; frame?: RuntimeWorldFrame; focus?: string | null; onFocus?: (id: string | null) => void; layer?: 'readings' | 'flows'; flowsTools?: ReactNode } & (
   | { snapshot: ObservationSnapshot; observation?: never }
   | { observation: RuntimeWorldControl; snapshot?: never }
 )
 /** Standalone owns one context; controlled mode mounts no private pin or clock. */
 export function RuntimeWorld(props: RuntimeWorldProps) {
   return props.observation
-    ? <RuntimeWorldScene observation={props.observation} links={props.links} frame={props.frame} focus={props.focus} onFocus={props.onFocus}/>
-    : <IndependentRuntimeWorld snapshot={props.snapshot} links={props.links} frame={props.frame} focus={props.focus} onFocus={props.onFocus}/>
+    ? <RuntimeWorldScene observation={props.observation} links={props.links} frame={props.frame} focus={props.focus} onFocus={props.onFocus} layer={props.layer} flowsTools={props.flowsTools}/>
+    : <IndependentRuntimeWorld snapshot={props.snapshot} links={props.links} frame={props.frame} focus={props.focus} onFocus={props.onFocus} layer={props.layer} flowsTools={props.flowsTools}/>
 }
-type Focus = { focus?: string | null; onFocus?: (id: string | null) => void }
-function IndependentRuntimeWorld({snapshot, links, frame, focus, onFocus}: {snapshot: ObservationSnapshot; links?: Links; frame?: RuntimeWorldFrame} & Focus) {
+type Focus = { focus?: string | null; onFocus?: (id: string | null) => void; layer?: 'readings' | 'flows'; flowsTools?: ReactNode }
+function IndependentRuntimeWorld({snapshot, ...rest}: {snapshot: ObservationSnapshot; links?: Links; frame?: RuntimeWorldFrame} & Focus) {
   const observation = useObservationContext(snapshot)
-  return <RuntimeWorldScene observation={observation} links={links} frame={frame} focus={focus} onFocus={onFocus}/>
+  return <RuntimeWorldScene observation={observation} {...rest}/>
 }
-function RuntimeWorldScene({observation, links = [], frame, focus, onFocus}: {observation: RuntimeWorldControl; links?: Links; frame?: RuntimeWorldFrame} & Focus) {
+function RuntimeWorldScene({observation, links = [], frame, focus, onFocus, layer: openOn, flowsTools}: {observation: RuntimeWorldControl; links?: Links; frame?: RuntimeWorldFrame} & Focus) {
   const [sourceSelection,setSourcePanel]=useState<string|null>(null)
   const [panel,setPanel]=useState<'evidence'|'alerts'|'communication'|'readings'|null>(null)
   const [alerts,setAlerts]=useState(true)
   // 0.69.0: the control room is the first screen when the host projects one; the card wall stays behind "All signals".
   const [all,setAll]=useState(false)
   // 0.79.0: Readings | Flows when the host projects Flows; one layer at a time (a phone shows one board).
-  const [layer,setLayer]=useState<'readings'|'flows'>('readings')
+  const [layer,setLayer]=useState<'readings'|'flows'>(openOn??'readings')
   const {snapshot:shown,latest:snapshot,context,pinned,select,setMetrics,pin,resume}=observation
   const {selected,metrics,at}=context
   useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setPanel(null)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[])
@@ -71,7 +75,7 @@ function RuntimeWorldScene({observation, links = [], frame, focus, onFocus}: {ob
     <div className="rw-body">
     {shown.flows&&!all&&<SegmentControl className="rw-layers" size="md" ariaLabel="Signals layer" value={layer} onChange={v=>setLayer(v as 'readings'|'flows')} options={[{value:'readings',label:'Readings'},{value:'flows',label:'Flows'}]}/>}
     {shown.flows&&!all&&layer==='flows'
-      ? <ControlRoom model={shown.flows} onAll={()=>setAll(true)} actions={<Button variant="secondary" data-hit="" onClick={()=>pinned?resume():pin()}>{pinned?'Return to live':'Pin snapshot'}</Button>}/>
+      ? <><ControlRoom model={shown.flows} onAll={()=>setAll(true)} actions={<Button variant="secondary" data-hit="" onClick={()=>pinned?resume():pin()}>{pinned?'Return to live':'Pin snapshot'}</Button>}/>{flowsTools}</>
       : shown.controlRoom&&!all
       ? <ControlRoom model={shown.controlRoom} focus={focus} onFocus={onFocus} onAll={()=>setAll(true)} actions={<Button variant="secondary" data-hit="" onClick={()=>pinned?resume():pin()}>{pinned?'Return to live':'Pin snapshot'}</Button>}/>
       : <>
