@@ -333,9 +333,11 @@ export interface PlanRowProps {
   /** Opens under the row on tap. */
   detail?: React.ReactNode
   defaultOpen?: boolean
+  /** One line under the row, always shown: who is on it and when it last moved (an Activity). */
+  activity?: React.ReactNode
 }
 
-export function PlanRow({ state, name, id, chips, progress, stuck, due, overdue, changed, detail, defaultOpen = false }: PlanRowProps) {
+export function PlanRow({ state, name, id, chips, progress, stuck, due, overdue, changed, detail, defaultOpen = false, activity }: PlanRowProps) {
   const [open, setOpen] = React.useState(defaultOpen)
   const expands = detail != null
   return (
@@ -370,6 +372,7 @@ export function PlanRow({ state, name, id, chips, progress, stuck, due, overdue,
         </span>
         <span data-sr-plan-changed="">{changed}</span>
       </button>
+      {activity != null ? <div data-sr-plan-activity="">{activity}</div> : null}
       {expands && open ? <div data-sr-plan-detail="">{detail}</div> : null}
     </div>
   )

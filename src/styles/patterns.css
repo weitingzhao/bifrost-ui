@@ -1491,6 +1491,10 @@ button[data-sr-plan-row][aria-expanded] {
   color: var(--muted-foreground);
   font-size: 12.5px;
 }
+/* The activity line sits under its row: under the card on a phone, under the name in a table. */
+[data-sr-plan-activity] {
+  padding: 4px 4px 2px 12px;
+}
 @container (min-width: 600px) {
   [data-sr-plan-head],
   [data-sr-plan-row] {
@@ -1568,6 +1572,10 @@ button[data-sr-plan-row][aria-expanded] {
   }
   [data-sr-plan-detail] {
     padding: 2px 0 9px 19px;
+  }
+  [data-sr-plan-activity] {
+    margin-top: -6px;
+    padding: 0 0 8px 19px;
   }
 }
 @container (min-width: 760px) {
@@ -2503,4 +2511,76 @@ button[data-sr-reading-row][aria-expanded] {
   [data-sr-ftests] li {
     grid-template-columns: minmax(0, 1fr) 2.5em 5em;
   }
+}
+
+/* Activity (LANE-FACE2-LIVE): who is on a piece of work and when it last moved. */
+[data-sr-activity] {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+}
+[data-sr-activity] > i {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-lamp-gray, #8f96a6);
+}
+[data-sr-activity='none'] > i {
+  border: 1px dashed var(--muted-foreground);
+  background: none;
+}
+[data-sr-activity='awake'] > i {
+  background: var(--color-lamp-green, #16a34a);
+  opacity: 0.6;
+}
+[data-sr-activity='moving'] > i {
+  background: var(--color-lamp-green, #16a34a);
+}
+[data-sr-activity='moving'] > i::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--color-lamp-green, #16a34a);
+  border-radius: 50%;
+  animation: sr-activity-pulse 1.8s ease-out infinite;
+}
+@keyframes sr-activity-pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sr-activity='moving'] > i::after {
+    animation: none;
+    opacity: 0.45;
+  }
+}
+[data-sr-activity] > b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+[data-sr-activity='moving'] > [data-sr-activity-s] {
+  color: var(--color-lamp-green, #15803d);
+  font-weight: 600;
+}
+[data-sr-activity-w] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-sr-activity-ago] {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }

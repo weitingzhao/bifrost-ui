@@ -233,6 +233,9 @@ export {
   type FailedStep,
   type StepGroupProps,
 } from './data-display/Readings'
+// design-keep: the activity line under a plan row (LANE-FACE2-LIVE); the Console's plan page takes it when it pins
+// this version.
+export { Activity, type ActivityProps, type ActivityState } from './data-display/Activity'
 // design-keep: the week line inside MetricTile, also usable alone (LANE-FACE1-CIPAGE).
 export { Spark, type SparkProps, type DayValue } from './data-display/Spark'
 export { FilterBar } from './data-display/FilterBar'

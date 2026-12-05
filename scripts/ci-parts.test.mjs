@@ -143,3 +143,17 @@ test('a stop not measured says so and its link is dashed', () => {
   assert.match(s, /data-w="none".*data-none="">not measured<.*in: <span>not measured<\/span>/)
   assert.match(s, /<b>17<\/b>/)
 })
+
+// Task m_01M92R02MSKK8X2G1NRDYJPX1R (LANE-FACE2-LIVE): a row nobody's record ties to anyone must not read as moving,
+// and the plan row carries the line under it only when given one.
+test('activity says not measured when no record names a doer; a plan row draws it under the row', async () => {
+  const { Activity } = await import(pathToFileURL(join(out, 'data-display', 'Activity.js')).href)
+  const none = render(React.createElement(Activity, { state: 'none', what: 'no commit names LANE-X' }))
+  assert.match(none, /data-sr-activity="none".*aria-label="not measured".*no commit names LANE-X/)
+  assert.doesNotMatch(none, /moving|<b>/)
+  const moving = render(React.createElement(Activity, { state: 'moving', who: 'ui-design', what: 'commit', ago: '2m' }))
+  assert.match(moving, /data-sr-activity="moving".*<b>ui-design<\/b>.*>moving<.*>commit<.*>2m ago</)
+  const row = html('PlanRow', { state: 'progress', name: 'n', activity: 'A' })
+  assert.match(row, /<\/button><div data-sr-plan-activity="">A<\/div>/)
+  assert.doesNotMatch(html('PlanRow', { state: 'progress', name: 'n' }), /data-sr-plan-activity/)
+})
