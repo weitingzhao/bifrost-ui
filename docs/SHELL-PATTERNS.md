@@ -1,5 +1,7 @@
 # Shell patterns
 
+Colour, shape, controls and motion are in [VISUAL-LANGUAGE.md](VISUAL-LANGUAGE.md).
+
 How an app frame built from the `data-frame` parts is measured and behaves. Source: Console shell spec of
 2026-12-03, sections 2, 3, 5 and 8 (letter m_01M8ZQPQ90SJ9XYZ9D6M7TT4W2).
 

@@ -623,6 +623,10 @@
   :root[data-ops-theme][data-ops-style] [data-slot='button']:active { scale: none; }
   :root[data-ops-theme][data-ops-style] input[type='range']::-webkit-slider-thumb { transition: none; }
   :root[data-ops-theme][data-ops-style] [data-slot='segment-control'][data-bead]::before { transition: none; }
+  /* What floats appears in place: no zoom, slide or fade on the way in or out. */
+  :root[data-ops-theme][data-ops-style] :is([data-slot='dialog-overlay'], [data-slot='dialog-content'], [data-slot='popover-content'], [data-slot='context-menu-content'], [data-slot='context-menu-sub-content'], [data-slot='tooltip-content'], [data-slot='sheet-overlay'], [data-slot='sheet-content']) {
+    animation: none;
+  }
 }
 :root[data-ops-theme][data-ops-style][data-glass='solid'] {
   --popper-bg: var(--look-popper-solid);
