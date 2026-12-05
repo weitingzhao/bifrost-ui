@@ -32,6 +32,7 @@ before(async () => {
     ...(await import(pathToFileURL(join(dir, 'Spark.js')).href)),
     ...(await import(pathToFileURL(join(dir, 'Readings.js')).href)),
     ...(await import(pathToFileURL(join(dir, 'Delivery.js')).href)),
+    ...(await import(pathToFileURL(join(dir, 'Rounds.js')).href)),
   }
   React = (await import('react')).default
   render = (await import('react-dom/server')).renderToStaticMarkup
@@ -209,4 +210,23 @@ test('a commit is a run main → STG → PROD on the clock; a stop not reached i
   assert.match(s, /data-sr-rhythm-row="progress" data-quiet="" data-later="">.*no commit in the window/)
   assert.match(s, />main 5:00<.*>STG 6:00</)
   assert.match(s, /data-sr-rhythm-more="">1 more</)
+})
+
+// LANE-FACE2-ROUNDS, task m_01M93DQ207, 2026-12-05: 10-cockpit's R1 ended with 6 items carried into R2; the track has
+// to say how many went over, mark the round going on, and on a phone open only the round picked.
+test('rounds on one track: the link says what went over, now is marked, the picked round is the one open', () => {
+  const s = html('RoundTrack', {
+    rounds: [
+      { key: 'R1', when: 'past', tag: 'R1', name: 'one', href: '#r1', main: { value: '100%', label: 'done' }, bar: [{ state: 'done', n: 5 }, { state: 'carry', n: 6 }], lines: ['5 done · 6 carried to R2'], step: { label: 'R1', sub: '5 done' } },
+      { key: 'R2', when: 'now', tag: 'R2 · now', name: 'two', step: { label: 'R2 now', sub: '13%' } },
+      { key: 'next', when: 'next', tag: 'Next', name: 'not scheduled', main: { value: 5, label: 'candidates' }, step: { label: 'Next' } },
+    ],
+    links: ['6 →', null],
+    picked: 'R1',
+  })
+  assert.equal(count(s, /aria-current="page"/g), 2)
+  assert.match(s, /data-sr-round="past" aria-current="page"><a href="#r1">/)
+  assert.match(s, /data-sr-rounds-link="" aria-hidden="true"><i><\/i><span>6 →<\/span>/)
+  assert.match(s, /data-sr-round-bar="" role="img" aria-label="5 done, 6 carry"/)
+  assert.match(s, /data-sr-round="next"><div>/)
 })

@@ -249,6 +249,9 @@ export {
   type RhythmState,
   type DeliveryRhythmProps,
 } from './data-display/Delivery'
+// design-keep: a line's rounds on one track, past, current and next (LANE-FACE2-ROUNDS); the Console's plan page takes
+// it when it pins this version.
+export { RoundTrack, type RoundCard, type RoundTrackProps, type RoundWhen } from './data-display/Rounds'
 // design-keep: the week line inside MetricTile, also usable alone (LANE-FACE1-CIPAGE).
 export { Spark, type SparkProps, type DayValue } from './data-display/Spark'
 export { FilterBar } from './data-display/FilterBar'
