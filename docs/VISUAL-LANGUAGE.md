@@ -97,6 +97,18 @@ press area is at least 44px.
 A menu a mouse moves over uses the gliding hover: the current item keeps its own mark while the capsule moves. Do not
 change an item's weight or width on hover. Only a switcher that goes somewhere on hover moves the current mark.
 
+## Plan and progress
+
+`SegmentBar`, `MetricTile` in a `MetricGrid`, `InfoDot`, `DayBars`, `GoalRows`, `PlanRows` / `PlanRow` /
+`PlanChip`, `AgentNote`. Styles come with `@bifrost/ui/styles`; each part lays itself out by the width of its own
+box (600px: table rows; 760px: the Changed column; metrics 2 / 4 / 8 across at under 600 / 600 / 1100).
+
+- Five states, one colour each: done green, in progress blue, waiting yellow, overdue red, not started gray.
+- Not measured is dashed and says so. A measured zero is a plain empty track, and 0 on a day sits on the baseline.
+- How a number is counted goes in its `InfoDot`, not on the page.
+- A goal's bar is as wide as its share of the plan. Items under no goal get their own row.
+- An agent's words sit in `AgentNote`: dashed, signed, three lines until asked for more.
+
 ## The reader's switches
 
 - `prefers-reduced-motion`: the shimmer, the sliding drop, the gliding hover, press scaling and the entrance of

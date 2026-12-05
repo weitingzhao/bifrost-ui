@@ -38,6 +38,9 @@
   --color-lamp-red: #ff6b61;
   --color-lamp-gray: #8f96a6;
   --color-info: #4da3ff;
+  --look-fill-ok: #3dd07a;
+  --look-fill-warn: #ffb84d;
+  --look-fill-fail: #ff6b61;
 
   /* The one filled button on a screen. */
   --look-solid: #1a6fe0;
@@ -137,6 +140,9 @@
   --color-lamp-red: #b3221a;
   --color-lamp-gray: #555c6d;
   --color-info: #0860ca;
+  --look-fill-ok: #188f4d;
+  --look-fill-warn: #c27400;
+  --look-fill-fail: #d92e24;
 
   --look-solid: #0a6ce0;
   --look-solid-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.35);

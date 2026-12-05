@@ -1,0 +1,347 @@
+/**
+ * Plan parts (LANE-UILOOK, task m_01M92BZ9BTQVCGEPDABTSWYAY2): how much a plan holds, how far it got, what it is
+ * made of and what is stuck. Markup carries `data-sr-*`; the look is in `styles/patterns.css`. Each part that
+ * changes with width asks its own box (a container query), not the window.
+ *
+ * Two rules run through all of them: a reading that was not measured is dashed and says so, while a measured zero
+ * is a plain empty track; and a state is one of the five below, each with one colour.
+ */
+import * as React from 'react'
+
+import { cn } from '../lib/cn'
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
+
+export type PlanState = 'done' | 'progress' | 'waiting' | 'overdue' | 'idle'
+
+const LABEL: Record<PlanState, string> = {
+  done: 'done',
+  progress: 'in progress',
+  waiting: 'waiting',
+  overdue: 'overdue',
+  idle: 'not started',
+}
+const ORDER: readonly PlanState[] = ['done', 'progress', 'waiting', 'overdue', 'idle']
+
+export interface Segment {
+  /** `rest` is the empty part of the whole: it takes room, has no colour and is not read out. */
+  state: PlanState | 'rest'
+  value: number
+}
+
+export interface SegmentBarProps {
+  /** `null` = not measured (a dashed line). An empty list or all zeros = measured, nothing there. */
+  segments: readonly Segment[] | null
+  size?: 'md' | 'mini'
+  /** All five states with their counts under the bar. */
+  legend?: boolean
+  /** The spoken reading; by default the non-zero counts. */
+  label?: string
+  className?: string
+}
+
+export function SegmentBar({ segments, size = 'md', legend = false, label, className }: SegmentBarProps) {
+  if (segments == null) {
+    return <span data-sr-seg="none" role="img" aria-label={label ?? 'not measured'} className={className} />
+  }
+  const count = (state: PlanState) => segments.reduce((n, s) => (s.state === state ? n + s.value : n), 0)
+  const spoken = ORDER.filter((s) => count(s) > 0).map((s) => `${count(s)} ${LABEL[s]}`)
+  const bar = (
+    <span data-sr-seg={size} role="img" aria-label={label ?? (spoken.join(', ') || 'none')} className={legend ? undefined : className}>
+      {segments.map((s, i) => (s.value > 0 ? <i key={i} data-s={s.state} style={{ flexGrow: s.value }} /> : null))}
+    </span>
+  )
+  if (!legend) return bar
+  return (
+    <div className={className}>
+      {bar}
+      <ul data-sr-legend="">
+        {ORDER.map((s) => (
+          <li key={s}>
+            <i data-s={s} />
+            {LABEL[s]} <b>{count(s)}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export interface InfoDotProps {
+  /** What the button is called, e.g. "How Flow is measured". */
+  label: string
+  children: React.ReactNode
+}
+
+/** The one place a page keeps how a number is counted: an `i` that opens it. */
+export function InfoDot({ label, children }: InfoDotProps) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" data-sr-info="" aria-label={label}>
+          i
+        </button>
+      </PopoverTrigger>
+      <PopoverContent compact="keep" align="end" data-sr-info-body="">
+        {children}
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+export interface MetricTileProps {
+  label: string
+  value?: React.ReactNode
+  /** The explanation under the number, and the one line a narrow box shows instead. */
+  sub?: React.ReactNode
+  shortSub?: React.ReactNode
+  /** The bar on the bottom edge: counts, or `null` for a dashed line (no history to draw). */
+  segments?: readonly Segment[] | null
+  /** How it is counted; opens from the `i`. */
+  info?: React.ReactNode
+  /** The number's own ink. */
+  tone?: 'warn' | 'bad'
+  notMeasured?: boolean
+  className?: string
+}
+
+export function MetricTile({ label, value, sub, shortSub, segments, info, tone, notMeasured = false, className }: MetricTileProps) {
+  return (
+    <div data-sr-metric={notMeasured ? 'none' : ''} className={className}>
+      <div data-sr-metric-top="">
+        <span data-sr-metric-l="">{label}</span>
+        {info != null ? <InfoDot label={`How ${label} is measured`}>{info}</InfoDot> : null}
+      </div>
+      <span data-sr-metric-v="" data-tone={tone}>
+        {notMeasured ? 'not measured' : value}
+      </span>
+      <span data-sr-metric-s="">
+        <span data-sr-long="">{sub}</span>
+        <span data-sr-short="">{shortSub ?? sub}</span>
+      </span>
+      {notMeasured || segments !== undefined ? <SegmentBar size="mini" segments={notMeasured ? null : (segments ?? null)} /> : null}
+    </div>
+  )
+}
+
+/** Eight across a wide box, four in a middle one, two on a phone. */
+export function MetricGrid({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div data-sr-metrics="" className={className}>
+      <div>{children}</div>
+    </div>
+  )
+}
+
+export interface DayBar {
+  key: string
+  /** Under the column (`04`). */
+  label: string
+  /** `null` = that day was not read; it shows a dash, never 0. */
+  value: number | null
+  title?: string
+}
+
+export function DayBars({ days, label, className }: { days: readonly DayBar[]; label: string; className?: string }) {
+  const max = Math.max(1, ...days.map((d) => d.value ?? 0))
+  const spoken = days.map((d) => `${d.label} ${d.value ?? 'not read'}`).join(', ')
+  return (
+    <div data-sr-daybars="" role="img" aria-label={`${label}: ${spoken}`} className={className}>
+      {days.map((d) => (
+        <span key={d.key} title={d.title}>
+          <span data-sr-day-col="">
+            <i data-v={d.value == null ? 'none' : d.value === 0 ? 'zero' : 'some'} style={d.value ? { height: `${(d.value / max) * 100}%` } : undefined} />
+          </span>
+          <b>{d.value ?? '–'}</b>
+          <small>{d.label}</small>
+        </span>
+      ))}
+    </div>
+  )
+}
+
+export interface GoalReading {
+  key: string
+  value: React.ReactNode
+  label: React.ReactNode
+  tone?: 'warn' | 'bad' | 'mute'
+  /** Left out where the box is too narrow for every reading. */
+  wideOnly?: boolean
+}
+
+export interface PlanGoal {
+  id: string
+  name: React.ReactNode
+  /** How many of the plan's items sit under this goal. */
+  items: number
+  segments: readonly Segment[]
+  readings: readonly GoalReading[]
+}
+
+export interface GoalRowsProps {
+  goals: readonly PlanGoal[]
+  /** Items in the whole plan; what no goal holds gets its own row. */
+  total: number
+  selected?: string | null
+  onSelect?: (id: string) => void
+  className?: string
+}
+
+/** One row per goal: its bar is as wide as its share of the plan and starts where the goal before it ended. */
+export function GoalRows({ goals, total, selected, onSelect, className }: GoalRowsProps) {
+  const whole = Math.max(total, 1)
+  const loose = total - goals.reduce((n, g) => n + g.items, 0)
+  let before = 0
+  return (
+    <div data-sr-goals="" className={className}>
+      {goals.map((g) => {
+        const left = (before / whole) * 100
+        before += g.items
+        return (
+          <button type="button" key={g.id} data-sr-goal="" aria-pressed={selected === g.id} onClick={() => onSelect?.(g.id)}>
+            <span data-sr-goal-name="">
+              <b>{g.id}</b>
+              <span>{g.name}</span>
+            </span>
+            <span data-sr-goal-track="">
+              <span style={{ left: `${left}%`, width: `${(g.items / whole) * 100}%` }}>
+                <SegmentBar segments={g.segments} />
+              </span>
+            </span>
+            <span data-sr-goal-share="">
+              {g.items} of {total}
+            </span>
+            <span data-sr-goal-readings="">
+              {g.readings.map((r) => (
+                <span key={r.key} data-tone={r.tone} data-wide={r.wideOnly ? '' : undefined}>
+                  <b>{r.value}</b> {r.label}
+                </span>
+              ))}
+            </span>
+          </button>
+        )
+      })}
+      {loose > 0 ? (
+        <div data-sr-goal="loose">
+          <span data-sr-goal-name="">
+            <b>no goal</b>
+          </span>
+          <span data-sr-goal-share="">
+            {loose} of {total}
+          </span>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+export function PlanChip({ tone = 'quiet', children }: { tone?: 'quiet' | 'warn'; children: React.ReactNode }) {
+  return <span data-sr-plan-chip={tone}>{children}</span>
+}
+
+export interface PlanRowProps {
+  state: PlanState
+  name: React.ReactNode
+  /** The work key or ledger id. */
+  id?: React.ReactNode
+  /** Marks beside the name: "blocked by …", "blocks 2". */
+  chips?: React.ReactNode
+  /** `null` = nothing counts it yet. */
+  progress?: { done: number; total: number } | null
+  stuck?: React.ReactNode
+  due?: React.ReactNode
+  overdue?: boolean
+  changed?: React.ReactNode
+  /** Opens under the row on tap. */
+  detail?: React.ReactNode
+  defaultOpen?: boolean
+}
+
+export function PlanRow({ state, name, id, chips, progress, stuck, due, overdue, changed, detail, defaultOpen = false }: PlanRowProps) {
+  const [open, setOpen] = React.useState(defaultOpen)
+  const expands = detail != null
+  return (
+    <div data-sr-plan-item="">
+      <button type="button" data-sr-plan-row="" aria-expanded={expands ? open : undefined} onClick={expands ? () => setOpen((o) => !o) : undefined}>
+        <i data-s={state} role="img" aria-label={LABEL[state]} />
+        <span data-sr-plan-name="">
+          <b>{name}</b>
+          {chips}
+          {id != null ? <code>{id}</code> : null}
+        </span>
+        <span data-sr-plan-progress="">
+          {progress ? (
+            <>
+              <SegmentBar
+                size="mini"
+                segments={[
+                  { state: state === 'done' ? 'done' : 'progress', value: progress.done },
+                  { state: 'rest', value: Math.max(0, progress.total - progress.done) },
+                ]}
+                label={`${progress.done} of ${progress.total}`}
+              />
+              <span aria-hidden="true">
+                {progress.done}/{progress.total}
+              </span>
+            </>
+          ) : null}
+        </span>
+        <span data-sr-plan-stuck="">{stuck ?? '–'}</span>
+        <span data-sr-plan-due="" data-overdue={overdue ? '' : undefined} data-empty={due == null ? '' : undefined}>
+          {due ?? '–'}
+        </span>
+        <span data-sr-plan-changed="">{changed}</span>
+      </button>
+      {expands && open ? <div data-sr-plan-detail="">{detail}</div> : null}
+    </div>
+  )
+}
+
+/** The list of rows: table rows in a wide box, cards in a narrow one. */
+export function PlanRows({ head = true, children, className }: { head?: boolean; children: React.ReactNode; className?: string }) {
+  return (
+    <div data-sr-plan="" className={cn(className)}>
+      {head ? (
+        <div data-sr-plan-head="" aria-hidden="true">
+          <span />
+          <span>Item</span>
+          <span data-sr-plan-progress="">Commits on PROD</span>
+          <span data-sr-plan-stuck="">Stuck at</span>
+          <span data-sr-plan-due="">Due</span>
+          <span data-sr-plan-changed="">Changed</span>
+        </div>
+      ) : null}
+      {children}
+    </div>
+  )
+}
+
+export interface AgentNoteProps {
+  title?: string
+  /** Who wrote it and when. */
+  by: React.ReactNode
+  /** Written before the thing it describes last changed. */
+  stale?: boolean
+  caveat?: React.ReactNode
+  children: React.ReactNode
+  defaultOpen?: boolean
+  className?: string
+}
+
+/** An agent's own words, set apart from readings: a dashed frame, a byline, three lines until asked for more. */
+export function AgentNote({ title = 'Line’s note', by, stale, caveat = 'An agent’s words; numbers in it are not readings.', children, defaultOpen = false, className }: AgentNoteProps) {
+  const [open, setOpen] = React.useState(defaultOpen)
+  return (
+    <section data-sr-note="" className={className}>
+      <header>
+        <h3>{title}</h3>
+        {stale ? <span data-sr-plan-chip="warn">older than the last change</span> : null}
+      </header>
+      <p data-sr-note-by="">{by}</p>
+      <div data-sr-note-text={open ? 'open' : ''}>{children}</div>
+      <button type="button" data-sr-note-more="" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {open ? 'Show less' : 'Read all'}
+      </button>
+      <p data-sr-note-by="">{caveat}</p>
+    </section>
+  )
+}

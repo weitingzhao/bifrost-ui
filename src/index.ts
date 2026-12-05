@@ -173,6 +173,31 @@ export { NUMERIC, stepValue } from './data-display/numberStep'
 // design-keep: KPI row. No app imports these; the 0.5.0 Design preview and
 // componentSrcMap pin both (.design-sync/NOTES.md, .design-sync/previews/KpiStrip.tsx).
 export { KpiCard, KpiStrip } from './data-display/Kpi'
+// design-keep: plan page parts (LANE-UILOOK, task m_01M92BZ9BTQVCGEPDABTSWYAY2). The Console's #brief
+// line-plan takes them with a later ui pin; drop this once it imports them.
+export {
+  SegmentBar,
+  InfoDot,
+  MetricTile,
+  MetricGrid,
+  DayBars,
+  GoalRows,
+  PlanRows,
+  PlanRow,
+  PlanChip,
+  AgentNote,
+  type PlanState,
+  type Segment,
+  type SegmentBarProps,
+  type InfoDotProps,
+  type MetricTileProps,
+  type DayBar,
+  type GoalReading,
+  type PlanGoal,
+  type GoalRowsProps,
+  type PlanRowProps,
+  type AgentNoteProps,
+} from './data-display/Plan'
 export { FilterBar } from './data-display/FilterBar'
 export { InspectorPanel, InspectorField } from './data-display/InspectorPanel'
 export { TokenSearchField, type SearchToken, type TokenSuggestion } from './data-display/TokenSearchField'
