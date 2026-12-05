@@ -125,6 +125,11 @@
 - 守法：机器，控制室模型有测试；人眼
 - 在哪：`observation/ControlRoom.tsx`、`observation/model.ts`
 
+**RULE-UI-20 · 块有登记 id，画它的模块声明出来。** 页面上每一节、每个场景类视图都是登记里的一块，id 用 kebab-case，块和成品之间全局唯一，一般写成「成品-块」：`ci-worse`、`plan-stages`、`scene-city`；简报里原有的块直接用它在地址里的 `b=` 值（`services-reach`、`line-plan`）。地址里原有的 `b=`、`part=` 值不变，登记里记在 `url`。每块的 `owner` 是领域归属表的领域 id，一块只属一家。画块的模块在顶层调一次 `defineBlocks('ci-glance', 'ci-worse', …)`，参数只写字面 id（扫描器静态读，不认变量和拼接）；场景类视图在页面入口文件声明。不画登记块的一般组件不声明。节名和「回答什么」从登记读，不在页面代码里另写一份。
+- 执行：ZONE-2
+- 守法：机器，`scripts/ui-blocks/scan.py` 报登记外的 id 个数（只报不拦）；Console 的 `blockRegistry.test.ts` 守计划、CI、简报各节都在登记里
+- 在哪：登记 `bifrost-platform/console/ui-blocks.json`，声明 `console/src/pages/brief/blockRegistry.ts`
+
 ---
 
 ## 怎么改这一页
