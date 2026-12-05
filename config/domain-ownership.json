@@ -5,6 +5,7 @@
     "src": { "domains": ["ui"], "basis": "the shared component library every console and app of the city builds on" },
     "src/city": { "domains": ["ui"], "basis": "the City world: its rules and its catalogue of things, which any domain binds its state to and never draws (2026-11-20)" },
     "scripts": { "domains": ["ui"], "basis": "the library's build and its export checks" },
+    "docs": { "domains": ["ui"], "basis": "the library's design rules: shell patterns, UI rules and visual language" },
     ".design-sync": { "domains": ["ui"], "basis": "the library's components synced to the design tool" },
     "config": { "domains": ["ui"], "basis": "this repo's own declarations (this ownership table)" }
   }
