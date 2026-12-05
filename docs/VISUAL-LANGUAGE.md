@@ -106,6 +106,7 @@ box (600px: table rows; 760px: the Changed column; metrics 2 / 4 / 8 across at u
 - Five states, one colour each: done green, in progress blue, waiting yellow, overdue red, not started gray.
 - Not measured is dashed and says so. A measured zero is a plain empty track, and 0 on a day sits on the baseline.
 - How a number is counted goes in its `InfoDot`, not on the page.
+- `DayBars` with `series` draws one row per count, each on its own scale, over one line of dates.
 - A goal's bar is as wide as its share of the plan. Items under no goal get their own row.
 - An agent's words sit in `AgentNote`: dashed, signed, three lines until asked for more.
 

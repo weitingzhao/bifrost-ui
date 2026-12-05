@@ -132,29 +132,80 @@ export function MetricGrid({ children, className }: { children: React.ReactNode;
   )
 }
 
-export interface DayBar {
+export interface DayColumn {
   key: string
   /** Under the column (`04`). */
   label: string
-  /** `null` = that day was not read; it shows a dash, never 0. */
-  value: number | null
   title?: string
 }
 
-export function DayBars({ days, label, className }: { days: readonly DayBar[]; label: string; className?: string }) {
-  const max = Math.max(1, ...days.map((d) => d.value ?? 0))
-  const spoken = days.map((d) => `${d.label} ${d.value ?? 'not read'}`).join(', ')
+export interface DayBar extends DayColumn {
+  /** `null` = that day was not read; it shows a dash, never 0. */
+  value: number | null
+}
+
+export interface DaySeries {
+  key: string
+  /** What is counted ("commits reached PROD"). */
+  label: string
+  /** One per day, in the days' order; `null` or missing = not read. */
+  values: readonly (number | null)[]
+}
+
+export type DayBarsProps = {
+  /** What the chart is called, spoken before the numbers. */
+  label: string
+  className?: string
+} & ({ days: readonly DayBar[]; series?: undefined } | { days: readonly DayColumn[]; series: readonly DaySeries[] })
+
+function Columns({ days, values }: { days: readonly DayColumn[]; values: readonly (number | null)[] }) {
+  const max = Math.max(1, ...values.map((v) => v ?? 0))
   return (
-    <div data-sr-daybars="" role="img" aria-label={`${label}: ${spoken}`} className={className}>
-      {days.map((d) => (
-        <span key={d.key} title={d.title}>
-          <span data-sr-day-col="">
-            <i data-v={d.value == null ? 'none' : d.value === 0 ? 'zero' : 'some'} style={d.value ? { height: `${(d.value / max) * 100}%` } : undefined} />
+    <span data-sr-day-row="">
+      {days.map((d, i) => {
+        const v = values[i] ?? null
+        return (
+          <span key={d.key} title={d.title}>
+            <span data-sr-day-col="">
+              <i data-v={v == null ? 'none' : v === 0 ? 'zero' : 'some'} style={v ? { height: `${(v / max) * 100}%` } : undefined} />
+            </span>
+            <b>{v ?? '–'}</b>
           </span>
-          <b>{d.value ?? '–'}</b>
-          <small>{d.label}</small>
-        </span>
-      ))}
+        )
+      })}
+    </span>
+  )
+}
+
+/**
+ * Counts by day. With `series`, each count gets its own row on its own scale over one shared line of dates:
+ * counts of different things (commits, items, versions) are not put on one axis, where the small one is a
+ * hairline. Each row's heading says what its tallest column stands for.
+ */
+export function DayBars({ days, series, label, className }: DayBarsProps) {
+  const rows: readonly DaySeries[] = series ?? [{ key: 'only', label, values: days.map((d) => (d as DayBar).value) }]
+  const spoken = rows.map((r) => `${series ? `${r.label}: ` : ''}${days.map((d, i) => `${d.label} ${r.values[i] ?? 'not read'}`).join(', ')}`).join('; ')
+  return (
+    <div data-sr-daybars={series ? 'series' : ''} role="img" aria-label={`${label}: ${spoken}`} className={className}>
+      {rows.map((r) => {
+        const read = days.map((_, i) => r.values[i]).filter((v): v is number => v != null)
+        return (
+          <React.Fragment key={r.key}>
+            {series ? (
+              <span data-sr-day-name="">
+                {r.label}
+                <small>{read.length ? `top ${Math.max(...read)}` : 'not measured'}</small>
+              </span>
+            ) : null}
+            <Columns days={days} values={r.values} />
+          </React.Fragment>
+        )
+      })}
+      <span data-sr-day-row="dates">
+        {days.map((d) => (
+          <small key={d.key}>{d.label}</small>
+        ))}
+      </span>
     </div>
   )
 }

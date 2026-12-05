@@ -93,3 +93,22 @@ test('no plan part is set under 12px, and a row that opens is 44px under a finge
   assert.match(mine, /\[data-sr-daybars\] small \{\s*font-size: 12px/)
   assert.match(mine, /pointer: coarse[^@]*button\[data-sr-plan-row\]\[aria-expanded\][^@]*min-height: 44px/)
 })
+
+// 2026-12-05, m_01M92F017M91QZBEQC568FETS8: the plan page draws three counts by day. On one axis the smallest was a
+// hairline, and a series the read did not cover must not stand as 0.
+test('each day series has its own row and scale; an unread series says so', () => {
+  const s = html('DayBars', {
+    label: 'By day',
+    days: [{ key: 'a', label: '01' }, { key: 'b', label: '02' }],
+    series: [
+      { key: 'c', label: 'commits', values: [100, 50] },
+      { key: 'd', label: 'items', values: [0, 2] },
+      { key: 'e', label: 'versions', values: [null] },
+    ],
+  })
+  assert.equal(count(s, /data-sr-day-name/g), 3)
+  assert.equal(count(s, /height:100%/g), 2)
+  assert.match(s, /commits<small>top 100<.*items<small>top 2<.*versions<small>not measured</)
+  assert.equal(count(s, /data-v="none"/g), 2)
+  assert.match(s, /aria-label="By day: commits: 01 100, 02 50; items: 01 0, 02 2; versions: 01 not read, 02 not read"/)
+})
