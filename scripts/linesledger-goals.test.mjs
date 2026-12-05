@@ -151,3 +151,31 @@ test('control: no northStar prop draws no north star; an error is said in its pl
   assert.doesNotMatch(renderStar({}), /North star/)
   assert.match(renderStar({ northStarError: 'HTTP 404' }), /The north star could not be read: HTTP 404/)
 })
+
+// The platform's share (5-approvals 8ed865fe: percent_done and rule on every rollup, all lines' rollup on the list read;
+// the old Ledgers page drew bars only and no overall share, while the plan page said one, 2026-12-05).
+const rollup = extra => ({ items_done: 9, items_open: 12, items_unknown: 4, items_not_started: 2, commits_done: 367, commits_total: 374, percent_done: 39.1, rule: 'items-v3: done of done, open and not started', ...extra })
+
+test('all lines\' rollup stands above the table with the platform\'s share and its rule', () => {
+  const html = renderToStaticMarkup(React.createElement(LinesLedger, { lines: { lines: [line()], rollup: rollup() }, selected: '', onSelect() {}, detail: null }))
+  assert.match(html, /aria-label="All lines"/)
+  assert.match(html, /39\.1% done · 367\/374 commits on PROD · items 9 done · 12 open · 2 not started · 4 unmeasured/)
+  assert.match(html, /title="items-v3: done of done, open and not started"/)
+  assert.ok(html.indexOf('All lines') < html.indexOf('<table'))
+})
+
+test('a line\'s row and its goals say the platform\'s share', () => {
+  const g = item('G1', undefined, { kind: 'goal', rollup: rollup({ percent_done: 50, commits_total: 0 }) })
+  const html = render({ ...detail([item('I1', 'L/G1')], [g]), rollup: rollup() }, [line({ rollup: rollup({ percent_done: 12.5 }) })])
+  assert.match(html, /12\.5% done/)
+  assert.match(html, /50% done · items 9 done/)
+  assert.match(html, /39\.1% done · 367\/374/)
+})
+
+// Control: with no percent_done (an older platform, or items not read yet) no percentage is said and no total drawn.
+test('control: no percent_done, no percentage; no lines.rollup, no total', () => {
+  const html = render({ ...detail([item('I1', 'L/G1')]), rollup: rollup({ percent_done: null, items_unread: 3 }) }, [line({ rollup: rollup({ percent_done: undefined }) })])
+  assert.doesNotMatch(html, /% done/)
+  assert.doesNotMatch(html, /aria-label="All lines"/)
+  assert.match(html, /3 not read yet/)
+})

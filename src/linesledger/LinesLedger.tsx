@@ -25,11 +25,17 @@ export type LinesLedgerProps = {
   evidenceHref?: (kind: string, ref: string) => string | undefined
 }
 
+/** The platform's share of items done, with its rule as the title; nothing when it gave none. */
+const pct = (r?: LedgerRollup): Word | undefined =>
+  typeof r?.percent_done === 'number' ? { text: `${r.percent_done}% done`, ...(r.rule ? { title: r.rule } : {}), sort: r.percent_done } : undefined
+
 const counts = (c: Partial<Record<string, number>>, done?: number, r?: LedgerRollup): Cell => {
   const words: Word[] = COUNT_ORDER.filter(w => (c[w] ?? 0) > 0).map(w => ({ text: `${countWord(w)} ${c[w]}`, tone: w }))
   if (done) words.push({ text: `done ${done}`, tone: 'pending' })
   // The platform's commits on PROD over the line's measured items, as a bar under the counts.
   if (r?.commits_total) words.unshift({ text: `${r.commits_done ?? 0}/${r.commits_total} commits on PROD`, meter: { done: r.commits_done ?? 0, of: r.commits_total } })
+  const share = pct(r)
+  if (share) words.unshift(share)
   return { lines: words, empty: 'no items' }
 }
 
@@ -86,14 +92,20 @@ function waitWord(it: Pick<LedgerItem, 'wait'>): Word[] {
   return [{ text: `since ${operatorTime(w.since)}${w.escalate_to ? ` · past it: ${w.escalate_to}` : ''}`, tone: 'pending' }]
 }
 
-/** A goal's (or the line's) sum as the platform computed it: commits done of all with a bar, then items done and open. */
+/**
+ * A goal's (or the line's, or all lines') sum as the platform computed it: its share of items done first (the rule as
+ * the title), then commits done of all with a bar, then items done, open, not started and unmeasured.
+ */
 function rollupWords(r: LedgerRollup): { sub: Word; meter?: { done: number; of: number } } {
-  const items = `${r.items_done} done · ${r.items_open} open${r.items_unknown ? ` · ${r.items_unknown} unmeasured` : ''}`
-  if (r.commits_total && r.commits_total > 0) return { sub: `${r.commits_done ?? 0}/${r.commits_total} commits on PROD · items ${items}`, meter: { done: r.commits_done ?? 0, of: r.commits_total } }
+  const items = `${r.items_done} done · ${r.items_open} open${r.items_not_started ? ` · ${r.items_not_started} not started` : ''}${r.items_unknown ? ` · ${r.items_unknown} unmeasured` : ''}${r.items_unread ? ` · ${r.items_unread} not read yet` : ''}`
+  const share = typeof r.percent_done === 'number' ? `${r.percent_done}% done · ` : ''
+  const word = (text: string): Word => (share && r.rule ? { text, title: r.rule } : text)
+  if (r.commits_total && r.commits_total > 0) return { sub: word(`${share}${r.commits_done ?? 0}/${r.commits_total} commits on PROD · items ${items}`), meter: { done: r.commits_done ?? 0, of: r.commits_total } }
   const all = r.items_done + r.items_open + (r.items_unknown ?? 0)
-  return { sub: `items ${items}`, ...(all > 0 ? { meter: { done: r.items_done, of: all } } : {}) }
+  return { sub: word(`${share}items ${items}`), ...(all > 0 ? { meter: { done: r.items_done, of: all } } : {}) }
 }
 
+const wordObj = (w: Word): Exclude<Word, string | number> => (typeof w === 'object' ? w : { text: w })
 const at = (iso: string | null | undefined) => (iso ? operatorTime(iso) : 'never')
 const num = (v: number, unit?: string) => `${v}${unit ? ` ${unit}` : ''}`
 const readingCell = (r?: LedgerReading): Cell => r
@@ -135,7 +147,7 @@ function lineBlocks(d: LedgerLineDetail, href?: LinesLedgerProps['evidenceHref']
   const l = d.liveness
   const total = d.rollup ? rollupWords(d.rollup) : undefined
   blocks.push({ kind: 'facts', rows: [
-    ...(total ? [{ label: 'Progress', value: total.meter ? { text: String(total.sub), meter: total.meter } : total.sub }] : []),
+    ...(total ? [{ label: 'Progress', value: total.meter ? { ...wordObj(total.sub), meter: total.meter } : total.sub }] : []),
     ...(l ? [
       { label: 'Thread', value: { lines: [{ text: l.reason || l.lamp, ...(l.lamp !== 'ok' ? { tone: l.lamp } : {}) }, ...(l.thread ? [{ text: l.thread, tone: 'pending' as const }] : [])] } },
       { label: 'Last', value: { lines: [`commit ${at(l.last_commit_at)}`, `mail read ${at(l.last_mail_read_at)}${l.unread ? ` · ${l.unread} unread` : ''}`, `ledger ${at(l.last_ledger_at)}`] } },
@@ -215,6 +227,12 @@ export function northStarBlocks(ns: LedgerNorthStar): Block[] {
   return blocks
 }
 
+/** All lines summed as the platform computed it (GET …/ledger/lines `rollup`): the page's one overall share. */
+function totalBlocks(r: LedgerRollup): Block[] {
+  const t = rollupWords(r)
+  return [{ kind: 'facts', rows: [{ label: 'All lines', value: t.meter ? { ...wordObj(t.sub), meter: t.meter } : t.sub }] }]
+}
+
 /**
  * Every line's ledger on one page: each line's goal, the item the platform picked as needing a look now, and its items
  * counted by the state the platform computed; open a line for its items under their goals and its standards. Shares
@@ -252,6 +270,9 @@ export function LinesLedger({ lines, selected, onSelect, detail, errors = [], de
       {northStarError ? <p role="alert" className="g2-card-note g2-fail">The north star could not be read: {northStarError}</p>
         : northStar ? <CardView body={northStarBlocks(northStar)} />
         : <p className="g2-card-note g2-unknown">Reading…</p>}
+    </section>}
+    {lines?.rollup && <section aria-label="All lines" className="ledger-grid ledger-total">
+      <CardView body={totalBlocks(lines.rollup)} />
     </section>}
     <LedgerGrid table={table} selected={selected} onSelect={onSelect} scope={scope} detailBeside backLabel="All lines"
       detail={key => key === detail?.id ? lineBlocks(detail, evidenceHref)

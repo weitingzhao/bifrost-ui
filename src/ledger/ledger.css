@@ -180,4 +180,7 @@
    (walk-through of STG a3e882d16, 2026-12-04). "All lines" brings both back. */
 @media (max-width: 959.98px) {
   .ledger-northstar:has(~ .ledger-grid[data-open]) { display: none; }
+  .ledger-total:has(~ .ledger-grid[data-open]) { display: none; }
 }
+/* All lines summed (the platform's rollup over every line): one row above the table. */
+.ledger-total { margin: 0 0 12px; }

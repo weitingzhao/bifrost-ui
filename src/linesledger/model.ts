@@ -45,7 +45,8 @@ export type LedgerLine = {
   review_age_days?: number | null
   rollup?: LedgerRollup
 }
-export type LedgerLines = { lines: LedgerLine[]; computed_at?: string; window?: string }
+/** `rollup` (platform 8ed865fe on): every line's items summed, drawn as the page's one overall share. */
+export type LedgerLines = { lines: LedgerLine[]; computed_at?: string; window?: string; rollup?: LedgerRollup }
 
 export type LedgerEvidence = { kind: string; ref: string; at: string; note?: string; link?: string }
 export type LedgerItem = {
@@ -79,8 +80,25 @@ export type LedgerItem = {
   evidence: LedgerEvidence[]
 }
 export type LedgerProgress = { done: number; total: number; unit: string }
-/** A goal's (or a line's) sum of its items: items done, open and unmeasured (counted apart, not open), items by state, commits done of all. */
-export type LedgerRollup = { items_done: number; items_open: number; items_unknown?: number; by_state?: Partial<Record<StatusWord, number>>; commits_done?: number; commits_total?: number }
+/**
+ * A goal's (or a line's, or all lines') sum of its items: items done, open and unmeasured (counted apart, not open),
+ * items by state, commits done of all. `percent_done` is the platform's share by its `rule` (a versioned text, e.g.
+ * "items-v3: …"); null when it gives none, e.g. while `items_unread` items are not read yet. The view never computes it.
+ */
+export type LedgerRollup = {
+  items_done: number
+  items_open: number
+  items_unknown?: number
+  /** Measured items with no evidence yet: counted as 0 done in the share. */
+  items_not_started?: number
+  /** Items whose state was not read on this page; while any is, there is no share. */
+  items_unread?: number
+  by_state?: Partial<Record<StatusWord, number>>
+  commits_done?: number
+  commits_total?: number
+  percent_done?: number | null
+  rule?: string
+}
 /**
  * GET …/ledger/north-star (ISSUE-126): the end goal and the capability ladder toward it. The texts are the platform's
  * file; every state is computed: a rung is ok only on the audit's 达到 for north-star/<id>, pending while its linked
