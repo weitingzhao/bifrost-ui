@@ -160,3 +160,12 @@ test('activity says not measured when no record names a doer; a plan row draws i
   assert.match(row, /<\/button><div data-sr-plan-activity="">A<\/div>/)
   assert.doesNotMatch(html('PlanRow', { state: 'progress', name: 'n' }), /data-sr-plan-activity/)
 })
+
+// LANE-FACE2-LIVE, 2026-12-05: at 768 a long stage chip took the whole name cell and the item's name was gone.
+test('a chip gives way to the name and keeps its whole text in title', async () => {
+  const { readFileSync } = await import('node:fs')
+  assert.match(html('PlanChip', { title: 'the whole reason' }, 'short'), /<span data-sr-plan-chip="quiet" title="the whole reason">short<\/span>/)
+  const css = readFileSync(new URL('../src/styles/patterns.css', import.meta.url), 'utf8')
+  assert.match(css, /\[data-sr-plan-name\] > b \{\s*min-width: min\(50%, 14em\);/)
+  assert.match(css, /\[data-sr-plan-name\] > \[data-sr-plan-chip\] \{\s*flex: 0 1 auto;\s*min-width: 0;[^}]*text-overflow: ellipsis;/)
+})

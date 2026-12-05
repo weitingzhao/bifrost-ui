@@ -313,8 +313,13 @@ export function GoalRows({ goals, total, selected, onSelect, className }: GoalRo
   )
 }
 
-export function PlanChip({ tone = 'quiet', children }: { tone?: 'quiet' | 'warn'; children: React.ReactNode }) {
-  return <span data-sr-plan-chip={tone}>{children}</span>
+/** A short mark beside a row's name; the whole of what it stands for goes in `title`. */
+export function PlanChip({ tone = 'quiet', title, children }: { tone?: 'quiet' | 'warn'; title?: string; children: React.ReactNode }) {
+  return (
+    <span data-sr-plan-chip={tone} title={title}>
+      {children}
+    </span>
+  )
 }
 
 export interface PlanRowProps {

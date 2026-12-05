@@ -1556,8 +1556,17 @@ button[data-sr-plan-row][aria-expanded] {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A chip gives way to the name: the name keeps at least half the cell, the chip is cut with its whole in title. */
+  [data-sr-plan-name] > b {
+    min-width: min(50%, 14em);
+  }
   [data-sr-plan-name] > [data-sr-plan-chip] {
+    flex: 0 1 auto;
+    min-width: 0;
     margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   [data-sr-plan-progress],
   [data-sr-plan-progress]:empty,
