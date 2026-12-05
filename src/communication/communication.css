@@ -246,3 +246,8 @@
    STG ui 3c23fc23: a 388px pane at 768 kept 20px). Phones also take less above and below. */
 .comm-studio{padding-inline:clamp(0px,calc(25% - 115px),20px)}
 @media(max-width:767px){.comm-studio{padding-block:8px}}
+.agent-world .agent-note{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.agent-world .agent-note textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--background);color:var(--foreground);resize:vertical}
+.agent-world .agent-world-panel button.agent-note-send{align-self:flex-start;background:var(--foreground);color:var(--background);border:0;border-radius:5px;padding:7px 14px;min-height:40px;font-size:13px;font-weight:600}
+.agent-world .agent-world-panel button.agent-note-send:disabled{opacity:.5}
+.agent-world .agent-note .agent-note-help{margin:0;font-size:12px;line-height:1.5;color:var(--muted-foreground)}
