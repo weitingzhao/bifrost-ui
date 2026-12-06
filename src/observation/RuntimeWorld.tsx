@@ -4,6 +4,7 @@ import { CardView } from '../city/CardView'
 import { meterText, type Path } from '../city/places'
 import { SignalMap } from './SignalMap'
 import { ControlRoom } from './ControlRoom'
+import { HealthOverview } from './HealthOverview'
 import { SegmentControl } from '../data-display/SegmentControl'
 import { Button } from '../ui/button'
 import { IconActionButton } from '../data-display/IconActionButton'
@@ -54,6 +55,10 @@ function RuntimeWorldScene({observation, links = [], frame, focus, onFocus, laye
   const [all,setAll]=useState(false)
   // 0.79.0: Readings | Flows when the host projects Flows; one layer at a time (a phone shows one board).
   const [layer,setLayer]=useState<'readings'|'flows'>(openOn??'readings')
+  // 0.115.0: the health overview is the first screen; a system card opens a board at its stage. An address that names
+  // Flows lands on the Flows board, as before.
+  const [board,setBoard]=useState<{stage?:string}|null>(openOn==='flows'?{}:null)
+  const openBoard=(b:'readings'|'flows',stage?:string)=>{setLayer(b);setBoard({stage})}
   const {snapshot:shown,latest:snapshot,context,pinned,select,setMetrics,pin,resume}=observation
   const {selected,metrics,at}=context
   useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setPanel(null)};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[])
@@ -64,6 +69,7 @@ function RuntimeWorldScene({observation, links = [], frame, focus, onFocus, laye
   const choose=(p:Path)=>{select(p);setSourcePanel(null);setPanel('evidence')}
   const blocks=panel==='alerts'?anomalyLayer.present(shown,context):panel==='readings'?readingView.present(shown,context):panel==='communication'?shown.layerPanels?.communication??[]:[]
   const firing=shown.content.alerts?.alerts
+  const pinBtn=<Button variant="secondary" data-hit="" onClick={()=>pinned?resume():pin()}>{pinned?'Return to live':'Pin snapshot'}</Button>
   return <main className={frame?'runtime-world rw-framed':'runtime-world'} style={worldVars()} aria-label="Runtime observation mode">
     <style>{STYLE}</style>
 
@@ -73,17 +79,21 @@ function RuntimeWorldScene({observation, links = [], frame, focus, onFocus, laye
           context={<>{shown.provenance==='fixture'?'Simulated observation':shown.provenance==='recorded'?'Recorded observation':pinned?'Pinned observation':'Live observation'} · captured <time dateTime={shown.capturedAt} title={shown.capturedAt}>{local(shown.capturedAt)}</time>{pinned?` · latest incoming ${local(snapshot.capturedAt)}`:''}{frame.note}</>}/>
       : <header className="rw-top"><div><span className="rw-eyebrow">BIFROST / SIGNALS</span><h1>Signal village.</h1></div><nav aria-label="Observation mode"><span aria-current="page">Signals</span>{links.map(link=><a key={link.label} href={link.href}>{link.label}</a>)}</nav></header>}
     <div className="rw-body">
+    {shown.controlRoom&&!all&&!board
+      ? <HealthOverview readings={shown.controlRoom} flows={shown.flows} at={at} focus={focus} onFocus={onFocus} onBoard={openBoard} actions={<>{pinBtn}<Button variant="ghost" data-hit="" onClick={()=>setAll(true)}>All signals</Button></>}/>
+      : <>
     {shown.flows&&!all&&<SegmentControl className="rw-layers" size="md" ariaLabel="Signals layer" value={layer} onChange={v=>setLayer(v as 'readings'|'flows')} options={[{value:'readings',label:'Readings'},{value:'flows',label:'Flows'}]}/>}
     {shown.flows&&!all&&layer==='flows'
-      ? <><ControlRoom model={shown.flows} onAll={()=>setAll(true)} actions={<Button variant="secondary" data-hit="" onClick={()=>pinned?resume():pin()}>{pinned?'Return to live':'Pin snapshot'}</Button>}/>{flowsTools}</>
+      ? <><ControlRoom model={shown.flows} stage={layer==='flows'?board?.stage:undefined} onAll={()=>setAll(true)} actions={<><Button variant="ghost" data-hit="" onClick={()=>setBoard(null)}>‹ Health</Button>{pinBtn}</>}/>{flowsTools}</>
       : shown.controlRoom&&!all
-      ? <ControlRoom model={shown.controlRoom} focus={focus} onFocus={onFocus} onAll={()=>setAll(true)} actions={<Button variant="secondary" data-hit="" onClick={()=>pinned?resume():pin()}>{pinned?'Return to live':'Pin snapshot'}</Button>}/>
+      ? <ControlRoom model={shown.controlRoom} stage={board?.stage} focus={focus} onFocus={onFocus} onAll={()=>setAll(true)} actions={<><Button variant="ghost" data-hit="" onClick={()=>setBoard(null)}>‹ Health</Button>{pinBtn}</>}/>
       : <>
     <div className="rw-status">{/* Framed: mode and time live in the frame; the scene keeps only what it holds. */}{!frame&&<><span className="rw-signal"/><strong>{shown.provenance==='fixture'?'SIMULATED':pinned?'PINNED OBSERVATION':shown.provenance==='recorded'?'RECORDED OBSERVATION':'LIVE OBSERVATION'}</strong></>}<span>{shown.layerPanels?.domains?.length??'?'} domains · {shown.layerPanels?.ci?.length??'?'} CI pipelines · {shown.layerPanels?.data?.length??'?'} data stations · {devices.length} devices{shown.layerPanels?.workloads?` · ${shown.layerPanels.workloads.length} namespaces`:''}</span>{!frame&&<time>{shown.capturedAt}</time>}</div>
-    <div className="rw-tools" aria-label="Scene layers"><label className="rw-switch"><Switch checked={metrics} onCheckedChange={setMetrics}/>Measurements</label><label className="rw-switch"><Switch checked={alerts} onCheckedChange={setAlerts}/>Alert markers</label><Button variant="secondary" data-hit="" aria-pressed={panel==='communication'} onClick={()=>setPanel(panel==='communication'?null:'communication')}>Communication</Button><Button variant="secondary" data-hit="" onClick={()=>pinned?resume():pin()}>{pinned?'Return to live':'Pin snapshot'}</Button>{shown.controlRoom&&<Button variant="ghost" data-hit="" onClick={()=>setAll(false)}>Overview</Button>}</div>
+    <div className="rw-tools" aria-label="Scene layers"><label className="rw-switch"><Switch checked={metrics} onCheckedChange={setMetrics}/>Measurements</label><label className="rw-switch"><Switch checked={alerts} onCheckedChange={setAlerts}/>Alert markers</label><Button variant="secondary" data-hit="" aria-pressed={panel==='communication'} onClick={()=>setPanel(panel==='communication'?null:'communication')}>Communication</Button><Button variant="secondary" data-hit="" onClick={()=>pinned?resume():pin()}>{pinned?'Return to live':'Pin snapshot'}</Button>{shown.controlRoom&&<Button variant="ghost" data-hit="" onClick={()=>{setAll(false);setBoard(null)}}>Overview</Button>}</div>
     {selected.length>0&&!object&&<p role="status">Selected object {key} is not represented in this snapshot. Selection retained.</p>}
     <SignalMap snapshot={shown} at={at} metrics={metrics} onSelect={choose} onEvidence={p=>{setSourcePanel(p.id);setPanel('evidence')}}/>
     {alerts&&<div className="sm-alerts">{firing?`${firing.length} reported alerts`:'Alert coverage unknown'} · <Button variant="ghost" data-hit="" onClick={()=>setPanel('alerts')}>Read alert evidence ↗</Button></div>}<footer className="rw-bottom"><div><span className="rw-eyebrow">OPERATING CONTEXT</span><p>{pinned?'Background reads continue. This scene retains its captured evidence.':'Reported state, not an invented health score.'}</p><small>{pinned?`Latest incoming: ${snapshot.capturedAt}`:'All regions on one page · select evidence for source and time'}</small></div><div className="rw-bottom-actions"><Button variant="ghost" data-hit="" className="rw-alert-button" onClick={()=>setPanel('alerts')}>{firing?`${firing.length} reported alerts`:'Alert coverage unknown'} <span>↗</span></Button><label className="rw-selector">Inspect device<SelectMenu aria-label="Inspect device" placeholder="Select a device" value={devices.find(d=>key===pathKey(d.path)||key.startsWith(pathKey(d.path)+'/'))?.path.map(encodeURIComponent).join('/')??''} onValueChange={v=>choose(v.split('/').filter(Boolean).map(decodeURIComponent))} options={[{value:'',label:'No device'},...devices.map(d=>({value:pathKey(d.path),label:d.place.label}))]}/></label><Button variant="ghost" data-hit="" onClick={()=>setPanel('readings')}>Readings ↗</Button></div></footer>
+      </>}
       </>}
     </div>
     {panel&&<aside className="rw-panel" aria-label="Runtime evidence"><header><span className="rw-eyebrow">{panel==='evidence'?'SOURCE EVIDENCE':panel.toUpperCase()}</span><IconActionButton variant="close" ariaLabel="Close evidence" onClick={()=>setPanel(null)}/></header>

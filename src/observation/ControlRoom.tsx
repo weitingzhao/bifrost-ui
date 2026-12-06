@@ -58,15 +58,17 @@ const redFirst = (xs: readonly SignalItem[]) => [...xs.filter(i => i.word === 'f
  * `focus` is the opened item's id (null: none); `onFocus` hears every open and close. Without them the room keeps
  * its own. A focus the snapshot does not have opens nothing.
  */
-export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: ControlRoomModel; onAll: () => void; actions?: ReactNode; focus?: string | null; onFocus?: (id: string | null) => void }) {
+export function ControlRoom({ model, onAll, actions, focus, onFocus, stage }: { model: ControlRoomModel; onAll: () => void; actions?: ReactNode; focus?: string | null; onFocus?: (id: string | null) => void
+  /** 0.115.0: the stage to bring into view on opening (a system card of the health overview names it). */
+  stage?: string }) {
   const [own, setOwn] = useState<string | null>(null)
   const openId = focus !== undefined ? focus : own
   const open = openId ? model.items.find(i => i.id === openId) ?? null : null
   const setOpen = (i: SignalItem | null) => { if (onFocus) onFocus(i?.id ?? null); else setOwn(i?.id ?? null) }
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
+  useEffect(() => { if (stage) [...document.querySelectorAll<HTMLElement>('[data-cr-stage]')].find(e => e.dataset.crStage === stage)?.scrollIntoView?.({ block: 'start' }) }, [stage])
   const lit = lampOrder(model.items)
   const attention = lit.filter(needsAttention), unread = lit.filter(cannotRead)
-  const byId = new Map(model.items.map(i => [i.id, i]))
   // 0.83.5: on a wide screen the open evidence sits beside the board, not over its right edge and the trends.
   return <section className={open ? 'cr cr-has-panel' : 'cr'} aria-label="Control room">
     <style>{STYLE}</style>
@@ -91,9 +93,9 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
                 <span className={(camel(i.name) && words(i.name).length > 1) || labels[n].join('').length > 11 ? 'cr-gname cr-gname2' : 'cr-gname'}>{labels[n].map((w, k) => <span key={k}>{k ? <wbr/> : null}{breakable(w)}</span>)}</span><span className="cr-glamps">{lamps.map((l, k) => <i key={k} className={'cr-l cr-' + l.word}/>)}</span></button>
             })}</div>
           // 0.79.0: a folded stage stays closed until opened; its summary says how many groups it holds.
-          return s.folded
-            ? <Disclosure className="cr-stage cr-fold" key={s.id} title={<h3>{s.label}{legend ? <span> · {legend}</span> : null}</h3>} count={xs.length}>{groups}</Disclosure>
-            : <div className="cr-stage" key={s.id}><h3>{s.label}{legend ? <span> · {legend}</span> : null}</h3>{groups}</div>
+          return <div key={s.id} data-cr-stage={s.id} className="cr-stage-at">{s.folded
+            ? <Disclosure className="cr-stage cr-fold" defaultOpen={s.id === stage} title={<h3>{s.label}{legend ? <span> · {legend}</span> : null}</h3>} count={xs.length}>{groups}</Disclosure>
+            : <div className="cr-stage"><h3>{s.label}{legend ? <span> · {legend}</span> : null}</h3>{groups}</div>}</div>
         })}
       </div>
       <div className="cr-ann" role="list" aria-label="Not right">
@@ -104,23 +106,33 @@ export function ControlRoom({ model, onAll, actions, focus, onFocus }: { model: 
     </div>
     <footer className="cr-trends">{model.trends.map(t => <Trend key={t.id} t={t}/>)}</footer>
     {model.notes?.length || model.notesWhy?.length ? <div className="cr-notes">{model.notes?.join(' · ')}{model.notesWhy?.length ? <details className="cr-why"><summary aria-label="Why some numbers are missing">?</summary><ul>{model.notesWhy.map((w, i) => <li key={i}>{w}</li>)}</ul></details> : null}</div> : null}
-    {open && <aside className="rw-panel" aria-label="Signal evidence"><header><span className="rw-eyebrow">SIGNAL EVIDENCE</span><IconActionButton variant="close" ariaLabel="Close evidence" onClick={() => setOpen(null)}/></header>
-      <h2>{open.name}</h2><p><strong className={'cr-word cr-' + open.word}>{open.word}</strong> · {model.stages.find(s => s.id === open.stage)?.label ?? open.stage}</p>
-      <p>{open.plain}</p>
-      {open.lamps?.length ? <ul className="cr-lamplist">{open.lamps.map((l, k) => <li key={k}><i className={'cr-l cr-' + l.word}/><span><b>{l.label}</b><small>{l.word}{l.detail ? ' · ' + l.detail : ''}</small></span></li>)}</ul> : null}
-      {open.source && (open.lamps?.length ? <Disclosure className="cr-said" title={<span className="rw-eyebrow">SOURCE SAYS</span>}><p>{open.source}</p></Disclosure> : <><p className="rw-eyebrow">SOURCE SAYS</p><p>{open.source}</p></>)}
-      {open.links?.length ? <p className="cr-links">{open.links.map(l => <Button key={l.href} variant="ghost" asChild><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a></Button>)}</p> : null}
-      {open.meters?.map(m => <p key={m.label}>{m.label}: {m.share == null ? 'not read' : Math.round(m.share * 100) + '%'}</p>)}
-      {open.uses?.length ? <p>Uses: {open.uses.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
-      {open.usedBy?.length ? <p>Used by: {open.usedBy.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
-      {!open.evidence.length && <p>Source evidence not supplied. Unknown.</p>}
+    {open && <SignalEvidence item={open} model={model} onClose={() => setOpen(null)}/>}
+  </section>
+}
+
+/**
+ * One signal's evidence panel: its word and stage, its lamps, the source's words, its links and meters, what it uses,
+ * and every read grouped by source. The control room and the health overview (0.115.0) open the same panel; it carries
+ * its own styles, so it looks the same wherever it opens.
+ */
+export function SignalEvidence({ item, model, onClose }: { item: SignalItem; model: ControlRoomModel; onClose: () => void }) {
+  const byId = new Map(model.items.map(i => [i.id, i]))
+  return <aside className="rw-panel" aria-label="Signal evidence"><style>{STYLE}</style><header><span className="rw-eyebrow">SIGNAL EVIDENCE</span><IconActionButton variant="close" ariaLabel="Close evidence" onClick={onClose}/></header>
+      <h2>{item.name}</h2><p><strong className={'cr-word cr-' + item.word}>{item.word}</strong> · {model.stages.find(s => s.id === item.stage)?.label ?? item.stage}</p>
+      <p>{item.plain}</p>
+      {item.lamps?.length ? <ul className="cr-lamplist">{item.lamps.map((l, k) => <li key={k}><i className={'cr-l cr-' + l.word}/><span><b>{l.label}</b><small>{l.word}{l.detail ? ' · ' + l.detail : ''}</small></span></li>)}</ul> : null}
+      {item.source && (item.lamps?.length ? <Disclosure className="cr-said" title={<span className="rw-eyebrow">SOURCE SAYS</span>}><p>{item.source}</p></Disclosure> : <><p className="rw-eyebrow">SOURCE SAYS</p><p>{item.source}</p></>)}
+      {item.links?.length ? <p className="cr-links">{item.links.map(l => <Button key={l.href} variant="ghost" asChild><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label} ↗</a></Button>)}</p> : null}
+      {item.meters?.map(m => <p key={m.label}>{m.label}: {m.share == null ? 'not read' : Math.round(m.share * 100) + '%'}</p>)}
+      {item.uses?.length ? <p>Uses: {item.uses.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
+      {item.usedBy?.length ? <p>Used by: {item.usedBy.map(id => byId.get(id)?.name ?? id).join(', ')}</p> : null}
+      {!item.evidence.length && <p>Source evidence not supplied. Unknown.</p>}
       {/* 0.83.3: evidence grouped by source; each read keeps its outcome, then its times on the operator's clock (ISO in the title). */}
-      {[...new Set(open.evidence.map(r => r.source))].map(src => <section className="cr-ev" key={src}><p className="cr-ev-src" title={src}><span>Source</span><code>{src}</code></p>
-        {open.evidence.filter(r => r.source === src).map((r, k) => <Disclosure defaultOpen key={k} title={<><b className={'cr-ev-out cr-ev-' + r.outcome}>{r.outcome}{r.status ? ` · HTTP ${r.status}` : ''}</b> {r.detail ?? 'Source evidence'}</>}>
+      {[...new Set(item.evidence.map(r => r.source))].map(src => <section className="cr-ev" key={src}><p className="cr-ev-src" title={src}><span>Source</span><code>{src}</code></p>
+        {item.evidence.filter(r => r.source === src).map((r, k) => <Disclosure defaultOpen key={k} title={<><b className={'cr-ev-out cr-ev-' + r.outcome}>{r.outcome}{r.status ? ` · HTTP ${r.status}` : ''}</b> {r.detail ?? 'Source evidence'}</>}>
           <dl className="cr-ev-times"><dt>Evaluated</dt><dd title={r.evaluatedAt}>{clock(r.evaluatedAt) ?? 'Unknown'}</dd><dt>Received</dt><dd title={r.receivedAt}>{clock(r.receivedAt) ?? 'Unknown'}</dd><dt>Refresh deadline</dt><dd title={r.expiresAt}>{clock(r.expiresAt) ?? 'Not supplied'}</dd></dl></Disclosure>)}</section>)}
       <p className="rw-disclaimer">Read-only evidence.</p>
-    </aside>}
-  </section>
+    </aside>
 }
 
 function Trend({ t }: { t: SignalTrend }) {
@@ -149,6 +161,7 @@ const STYLE = `
 .cr-unread{color:var(--w-unknown-ink)}
 .cr-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);gap:12px;min-height:0;align-items:start}
 .cr-board{display:grid;gap:10px;border:1px solid var(--border,#2a3646);border-radius:8px;padding:10px;background:color-mix(in srgb,var(--background,#0d1117) 70%,#000)}
+.cr-stage-at{scroll-margin-top:120px}
 .cr-stage h3{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground,#9aa7b8)}
 
 .cr-stage h3 span{font-weight:400;letter-spacing:0;text-transform:none}
