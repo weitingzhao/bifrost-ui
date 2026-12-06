@@ -25,6 +25,9 @@ export type LinesLedgerProps = {
   evidenceHref?: (kind: string, ref: string) => string | undefined
 }
 
+/** The bar for the platform's share of items done: the same number the words say, out of 100. */
+const shareMeter = (p: number) => ({ done: p, of: 100 })
+
 /** The platform's share of items done, with its rule as the title; nothing when it gave none. */
 const pct = (r?: LedgerRollup): Word | undefined =>
   typeof r?.percent_done === 'number' ? { text: `${r.percent_done}% done`, ...(r.rule ? { title: r.rule } : {}), sort: r.percent_done } : undefined
@@ -32,10 +35,10 @@ const pct = (r?: LedgerRollup): Word | undefined =>
 const counts = (c: Partial<Record<string, number>>, done?: number, r?: LedgerRollup): Cell => {
   const words: Word[] = COUNT_ORDER.filter(w => (c[w] ?? 0) > 0).map(w => ({ text: `${countWord(w)} ${c[w]}`, tone: w }))
   if (done) words.push({ text: `done ${done}`, tone: 'pending' })
-  // The platform's commits on PROD over the line's measured items, as a bar under the counts.
-  if (r?.commits_total) words.unshift({ text: `${r.commits_done ?? 0}/${r.commits_total} commits on PROD`, meter: { done: r.commits_done ?? 0, of: r.commits_total } })
+  // Commits on PROD are said in words only: the bar is the share of items done, so the row's words and bar agree.
+  if (r?.commits_total) words.unshift({ text: `${r.commits_done ?? 0}/${r.commits_total} commits on PROD` })
   const share = pct(r)
-  if (share) words.unshift(share)
+  if (share) words.unshift(typeof r?.percent_done === 'number' ? { ...wordObj(share), meter: shareMeter(r.percent_done) } : share)
   return { lines: words, empty: 'no items' }
 }
 
@@ -94,15 +97,17 @@ function waitWord(it: Pick<LedgerItem, 'wait'>): Word[] {
 
 /**
  * A goal's (or the line's, or all lines') sum as the platform computed it: its share of items done first (the rule as
- * the title), then commits done of all with a bar, then items done, open, not started and unmeasured.
+ * the title) with the bar, then commits done of all in words, then items done, open, not started and unmeasured.
  */
 function rollupWords(r: LedgerRollup): { sub: Word; meter?: { done: number; of: number } } {
   const items = `${r.items_done} done · ${r.items_open} open${r.items_not_started ? ` · ${r.items_not_started} not started` : ''}${r.items_unknown ? ` · ${r.items_unknown} unmeasured` : ''}${r.items_unread ? ` · ${r.items_unread} not read yet` : ''}`
   const share = typeof r.percent_done === 'number' ? `${r.percent_done}% done · ` : ''
   const word = (text: string): Word => (share && r.rule ? { text, title: r.rule } : text)
-  if (r.commits_total && r.commits_total > 0) return { sub: word(`${share}${r.commits_done ?? 0}/${r.commits_total} commits on PROD · items ${items}`), meter: { done: r.commits_done ?? 0, of: r.commits_total } }
-  const all = r.items_done + r.items_open + (r.items_unknown ?? 0)
-  return { sub: word(`${share}items ${items}`), ...(all > 0 ? { meter: { done: r.items_done, of: all } } : {}) }
+  // The bar is the platform's share only; with none given (an older platform, items not read yet) there is no bar,
+  // never one drawn from commits, which would say a different number than the words.
+  const meter = typeof r.percent_done === 'number' ? { meter: shareMeter(r.percent_done) } : {}
+  if (r.commits_total && r.commits_total > 0) return { sub: word(`${share}${r.commits_done ?? 0}/${r.commits_total} commits on PROD · items ${items}`), ...meter }
+  return { sub: word(`${share}items ${items}`), ...meter }
 }
 
 const wordObj = (w: Word): Exclude<Word, string | number> => (typeof w === 'object' ? w : { text: w })

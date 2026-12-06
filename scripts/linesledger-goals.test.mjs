@@ -79,11 +79,14 @@ test('an item\'s progress is the platform\'s x/y with a bar; null or absent adds
   assert.equal((html.match(/role="meter"/g) ?? []).length, 1)
 })
 
+// 2026-12-06, I94 review of 0.115.0: the bar was drawn from commits (2214/2520, ~90%) beside words saying 52.4% done,
+// two numbers in one row. The bar is the platform's share of items done; commits are said in words only.
 test('a goal\'s rollup is its bar and words; without one the group counts its open items', () => {
-  const goals = [item('G1', undefined, { kind: 'goal', rollup: { items_done: 3, items_open: 8, items_unknown: 2, commits_done: 22, commits_total: 40 } }), item('G2', undefined, { kind: 'goal' })]
+  const goals = [item('G1', undefined, { kind: 'goal', rollup: { items_done: 3, items_open: 8, items_unknown: 2, commits_done: 22, commits_total: 40, percent_done: 27.3 } }), item('G2', undefined, { kind: 'goal' })]
   const html = render(detail([item('I1', 'L/G1'), item('I2', 'L/G2')], goals))
   assert.match(html, /22\/40 commits on PROD · items 3 done · 8 open · 2 unmeasured/)
-  assert.match(html, /aria-valuemax="40" aria-valuenow="22"/)
+  assert.match(html, /aria-valuemax="100" aria-valuenow="27.3"/)
+  assert.doesNotMatch(html, /aria-valuemax="40"/)
   assert.match(html, /1 open item</)
 })
 
@@ -91,7 +94,7 @@ test('the line list says the platform\'s headline and how long since the line re
   const lines = [
     line({ id: 'A', headline: { id: 'A/I12', title: 'walls not tied to a law', status: 'warn', status_reason: 'waited past 2026-12-03T18:52:00Z' }, last_review_at: null, review_age_days: null }),
     line({ id: 'B', headline: null, last_review_at: T, review_age_days: 1 }),
-    line({ id: 'C', review_age_days: 9, last_review_at: T, rollup: { items_done: 1, items_open: 2, items_unknown: 0, commits_done: 5, commits_total: 8 } }),
+    line({ id: 'C', review_age_days: 9, last_review_at: T, rollup: { items_done: 1, items_open: 2, items_unknown: 0, commits_done: 5, commits_total: 8, percent_done: 33.3 } }),
   ]
   const html = renderToStaticMarkup(React.createElement(LinesLedger, { lines: { lines }, selected: '', onSelect() {}, detail: null }))
   assert.match(html, /walls not tied to a law/)
@@ -101,7 +104,17 @@ test('the line list says the platform\'s headline and how long since the line re
   assert.match(html, /<span class="g2-warn"[^>]*>reviewed 9 d ago/)
   assert.match(html, /<span class="g2-pending"[^>]*>reviewed 1 d ago/)
   assert.match(html, /5\/8 commits on PROD/)
-  assert.match(html, /aria-valuemax="8" aria-valuenow="5"/)
+  assert.match(html, /aria-valuemax="100" aria-valuenow="33.3"/)
+  assert.doesNotMatch(html, /aria-valuemax="8"/)
+})
+
+// Control for the two cases above: with no percent_done (an older platform, items not read yet) no bar is drawn,
+// not one from commits; the commits are still said.
+test('control: a rollup without percent_done draws no bar', () => {
+  const goals = [item('G1', undefined, { kind: 'goal', rollup: { items_done: 3, items_open: 8, commits_done: 22, commits_total: 40, items_unread: 1 } })]
+  const html = render(detail([item('I1', 'L/G1')], goals))
+  assert.match(html, /22\/40 commits on PROD/)
+  assert.doesNotMatch(html, /role="meter"/)
 })
 
 // 2026-12-04, review of 0.100.0: a phone card with an item's whole text (up to ~700 characters on PROD) ran several
