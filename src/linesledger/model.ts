@@ -82,8 +82,9 @@ export type LedgerItem = {
 export type LedgerProgress = { done: number; total: number; unit: string }
 /**
  * A goal's (or a line's, or all lines') sum of its items: items done, open and unmeasured (counted apart, not open),
- * items by state, commits done of all. `percent_done` is the platform's share by its `rule` (a versioned text, e.g.
- * "items-v3: …"); null when it gives none, e.g. while `items_unread` items are not read yet. The view never computes it.
+ * items by state, commits done of all. `items_delivered` of `items_total` are the items whose commits delivered them
+ * (delivery only, apart from readings and audit), `percent_delivered` their share; null while items are not read yet.
+ * `percent_done` is the platform's older share by its `rule` (it mixes in verification). The view never computes either.
  */
 export type LedgerRollup = {
   items_done: number
@@ -98,6 +99,12 @@ export type LedgerRollup = {
   commits_total?: number
   percent_done?: number | null
   rule?: string
+  /** Every item the rollup sums, unmeasured ones included. */
+  items_total?: number
+  /** Items whose commits delivered them: delivery only, not verification. */
+  items_delivered?: number
+  /** items_delivered of items_total in percent, one decimal; null when there are none or any is not read yet. */
+  percent_delivered?: number | null
 }
 /**
  * GET …/ledger/north-star (ISSUE-126): the end goal and the capability ladder toward it. The texts are the platform's

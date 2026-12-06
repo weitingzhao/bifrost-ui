@@ -80,12 +80,15 @@ test('an item\'s progress is the platform\'s x/y with a bar; null or absent adds
 })
 
 // 2026-12-06, I94 review of 0.115.0: the bar was drawn from commits (2214/2520, ~90%) beside words saying 52.4% done,
-// two numbers in one row. The bar is the platform's share of items done; commits are said in words only.
+// two numbers in one row. The bar is the platform's share; commits are said in words only. Same day, I94 again:
+// delivery and verification read apart, so the share and bar are items delivered of all (percent_delivered), not
+// percent_done, which mixes in verification.
 test('a goal\'s rollup is its bar and words; without one the group counts its open items', () => {
-  const goals = [item('G1', undefined, { kind: 'goal', rollup: { items_done: 3, items_open: 8, items_unknown: 2, commits_done: 22, commits_total: 40, percent_done: 27.3 } }), item('G2', undefined, { kind: 'goal' })]
+  const goals = [item('G1', undefined, { kind: 'goal', rollup: { items_done: 3, items_open: 8, items_unknown: 2, commits_done: 22, commits_total: 40, percent_done: 60, items_total: 13, items_delivered: 4, percent_delivered: 30.8 } }), item('G2', undefined, { kind: 'goal' })]
   const html = render(detail([item('I1', 'L/G1'), item('I2', 'L/G2')], goals))
-  assert.match(html, /22\/40 commits on PROD · items 3 done · 8 open · 2 unmeasured/)
-  assert.match(html, /aria-valuemax="100" aria-valuenow="27.3"/)
+  assert.match(html, /4 of 13 delivered · 30\.8% · 22\/40 commits on PROD · items 3 done · 8 open · 2 unmeasured/)
+  assert.match(html, /aria-valuemax="100" aria-valuenow="30.8"/)
+  assert.doesNotMatch(html, /aria-valuenow="60"|60% done/)
   assert.doesNotMatch(html, /aria-valuemax="40"/)
   assert.match(html, /1 open item</)
 })
@@ -94,7 +97,7 @@ test('the line list says the platform\'s headline and how long since the line re
   const lines = [
     line({ id: 'A', headline: { id: 'A/I12', title: 'walls not tied to a law', status: 'warn', status_reason: 'waited past 2026-12-03T18:52:00Z' }, last_review_at: null, review_age_days: null }),
     line({ id: 'B', headline: null, last_review_at: T, review_age_days: 1 }),
-    line({ id: 'C', review_age_days: 9, last_review_at: T, rollup: { items_done: 1, items_open: 2, items_unknown: 0, commits_done: 5, commits_total: 8, percent_done: 33.3 } }),
+    line({ id: 'C', review_age_days: 9, last_review_at: T, rollup: { items_done: 1, items_open: 2, items_unknown: 0, commits_done: 5, commits_total: 8, percent_done: 90, items_total: 3, items_delivered: 1, percent_delivered: 33.3 } }),
   ]
   const html = renderToStaticMarkup(React.createElement(LinesLedger, { lines: { lines }, selected: '', onSelect() {}, detail: null }))
   assert.match(html, /walls not tied to a law/)
@@ -103,17 +106,18 @@ test('the line list says the platform\'s headline and how long since the line re
   assert.match(html, /nothing waiting/)
   assert.match(html, /<span class="g2-warn"[^>]*>reviewed 9 d ago/)
   assert.match(html, /<span class="g2-pending"[^>]*>reviewed 1 d ago/)
+  assert.match(html, /1 of 3 delivered · 33\.3%/)
   assert.match(html, /5\/8 commits on PROD/)
   assert.match(html, /aria-valuemax="100" aria-valuenow="33.3"/)
   assert.doesNotMatch(html, /aria-valuemax="8"/)
 })
 
-// Control for the two cases above: with no percent_done (an older platform, items not read yet) no bar is drawn,
-// not one from commits; the commits are still said.
-test('control: a rollup without percent_done draws no bar', () => {
-  const goals = [item('G1', undefined, { kind: 'goal', rollup: { items_done: 3, items_open: 8, commits_done: 22, commits_total: 40, items_unread: 1 } })]
+// Control for the two cases above: with no percent_delivered (items not read yet) no bar is drawn, not one from
+// commits nor from percent_done; the counts and commits are still said.
+test('control: a rollup without percent_delivered draws no bar', () => {
+  const goals = [item('G1', undefined, { kind: 'goal', rollup: { items_done: 3, items_open: 8, commits_done: 22, commits_total: 40, items_unread: 1, percent_done: 50, items_total: 12, items_delivered: 4, percent_delivered: null } })]
   const html = render(detail([item('I1', 'L/G1')], goals))
-  assert.match(html, /22\/40 commits on PROD/)
+  assert.match(html, /4 of 12 delivered · 22\/40 commits on PROD/)
   assert.doesNotMatch(html, /role="meter"/)
 })
 
@@ -165,30 +169,33 @@ test('control: no northStar prop draws no north star; an error is said in its pl
   assert.match(renderStar({ northStarError: 'HTTP 404' }), /The north star could not be read: HTTP 404/)
 })
 
-// The platform's share (5-approvals 8ed865fe: percent_done and rule on every rollup, all lines' rollup on the list read;
-// the old Ledgers page drew bars only and no overall share, while the plan page said one, 2026-12-05).
-const rollup = extra => ({ items_done: 9, items_open: 12, items_unknown: 4, items_not_started: 2, commits_done: 367, commits_total: 374, percent_done: 39.1, rule: 'items-v3: done of done, open and not started', ...extra })
+// The platform's share (5-approvals 8ed865fe: a share on every rollup, all lines' rollup on the list read; the old
+// Ledgers page drew bars only and no overall share, while the plan page said one, 2026-12-05). I94, 2026-12-06: the
+// share is items delivered of all (percent_delivered); percent_done is neither said nor drawn.
+const rollup = extra => ({ items_done: 9, items_open: 12, items_unknown: 4, items_not_started: 2, commits_done: 367, commits_total: 374, percent_done: 39.1, rule: 'items-v3: done of done, open and not started', items_total: 27, items_delivered: 11, percent_delivered: 40.7, ...extra })
 
-test('all lines\' rollup stands above the table with the platform\'s share and its rule', () => {
+test('all lines\' rollup stands above the table with items delivered of all and the share', () => {
   const html = renderToStaticMarkup(React.createElement(LinesLedger, { lines: { lines: [line()], rollup: rollup() }, selected: '', onSelect() {}, detail: null }))
   assert.match(html, /aria-label="All lines"/)
-  assert.match(html, /39\.1% done · 367\/374 commits on PROD · items 9 done · 12 open · 2 not started · 4 unmeasured/)
-  assert.match(html, /title="items-v3: done of done, open and not started"/)
+  assert.match(html, /11 of 27 delivered · 40\.7% · 367\/374 commits on PROD · items 9 done · 12 open · 2 not started · 4 unmeasured/)
+  assert.match(html, /aria-valuemax="100" aria-valuenow="40.7"/)
+  assert.doesNotMatch(html, /39\.1|% done/)
   assert.ok(html.indexOf('All lines') < html.indexOf('<table'))
 })
 
-test('a line\'s row and its goals say the platform\'s share', () => {
-  const g = item('G1', undefined, { kind: 'goal', rollup: rollup({ percent_done: 50, commits_total: 0 }) })
-  const html = render({ ...detail([item('I1', 'L/G1')], [g]), rollup: rollup() }, [line({ rollup: rollup({ percent_done: 12.5 }) })])
-  assert.match(html, /12\.5% done/)
-  assert.match(html, /50% done · items 9 done/)
-  assert.match(html, /39\.1% done · 367\/374/)
+test('a line\'s row and its goals say items delivered of all', () => {
+  const g = item('G1', undefined, { kind: 'goal', rollup: rollup({ items_total: 4, items_delivered: 2, percent_delivered: 50, commits_total: 0 }) })
+  const html = render({ ...detail([item('I1', 'L/G1')], [g]), rollup: rollup() }, [line({ rollup: rollup({ items_total: 8, items_delivered: 1, percent_delivered: 12.5 }) })])
+  assert.match(html, /1 of 8 delivered · 12\.5%/)
+  assert.match(html, /2 of 4 delivered · 50% · items 9 done/)
+  assert.match(html, /11 of 27 delivered · 40\.7% · 367\/374/)
 })
 
-// Control: with no percent_done (an older platform, or items not read yet) no percentage is said and no total drawn.
-test('control: no percent_done, no percentage; no lines.rollup, no total', () => {
-  const html = render({ ...detail([item('I1', 'L/G1')]), rollup: rollup({ percent_done: null, items_unread: 3 }) }, [line({ rollup: rollup({ percent_done: undefined }) })])
-  assert.doesNotMatch(html, /% done/)
+// Control: with no items_total (an older platform) nothing about delivery is said and no bar drawn; with no
+// lines.rollup no total.
+test('control: no items_total, no delivered words and no bar; no lines.rollup, no total', () => {
+  const html = render({ ...detail([item('I1', 'L/G1')]), rollup: rollup({ items_total: undefined, items_unread: 3 }) }, [line({ rollup: rollup({ items_total: undefined }) })])
+  assert.doesNotMatch(html, /delivered|% done|role="meter"/)
   assert.doesNotMatch(html, /aria-label="All lines"/)
   assert.match(html, /3 not read yet/)
 })

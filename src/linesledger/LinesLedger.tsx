@@ -25,20 +25,28 @@ export type LinesLedgerProps = {
   evidenceHref?: (kind: string, ref: string) => string | undefined
 }
 
-/** The bar for the platform's share of items done: the same number the words say, out of 100. */
+/** A bar for a share the platform gave in percent: the same number the words say, out of 100. */
 const shareMeter = (p: number) => ({ done: p, of: 100 })
 
-/** The platform's share of items done, with its rule as the title; nothing when it gave none. */
-const pct = (r?: LedgerRollup): Word | undefined =>
-  typeof r?.percent_done === 'number' ? { text: `${r.percent_done}% done`, ...(r.rule ? { title: r.rule } : {}), sort: r.percent_done } : undefined
+const DELIVERED_TITLE = 'items whose commits delivered them, of all items (delivery only, not verification)'
+
+/**
+ * The rollup's main number: items delivered of all items and the platform's share, with that share as the bar
+ * (I94: delivery and verification read apart). Nothing without items_total; no share, no bar (items not read yet).
+ */
+function delivered(r?: LedgerRollup): Exclude<Word, string | number> | undefined {
+  if (typeof r?.items_total !== 'number' || r.items_total <= 0) return undefined
+  const p = typeof r.percent_delivered === 'number' ? r.percent_delivered : undefined
+  return { text: `${r.items_delivered ?? 0} of ${r.items_total} delivered${p !== undefined ? ` · ${p}%` : ''}`, title: DELIVERED_TITLE, ...(p !== undefined ? { meter: shareMeter(p), sort: p } : {}) }
+}
 
 const counts = (c: Partial<Record<string, number>>, done?: number, r?: LedgerRollup): Cell => {
   const words: Word[] = COUNT_ORDER.filter(w => (c[w] ?? 0) > 0).map(w => ({ text: `${countWord(w)} ${c[w]}`, tone: w }))
   if (done) words.push({ text: `done ${done}`, tone: 'pending' })
   // Commits on PROD are said in words only: the bar is the share of items done, so the row's words and bar agree.
   if (r?.commits_total) words.unshift({ text: `${r.commits_done ?? 0}/${r.commits_total} commits on PROD` })
-  const share = pct(r)
-  if (share) words.unshift(typeof r?.percent_done === 'number' ? { ...wordObj(share), meter: shareMeter(r.percent_done) } : share)
+  const main = delivered(r)
+  if (main) words.unshift(main)
   return { lines: words, empty: 'no items' }
 }
 
@@ -96,18 +104,16 @@ function waitWord(it: Pick<LedgerItem, 'wait'>): Word[] {
 }
 
 /**
- * A goal's (or the line's, or all lines') sum as the platform computed it: its share of items done first (the rule as
- * the title) with the bar, then commits done of all in words, then items done, open, not started and unmeasured.
+ * A goal's (or the line's, or all lines') sum as the platform computed it: items delivered of all and that share first,
+ * with the bar, then commits done of all in words, then items done, open, not started and unmeasured.
  */
 function rollupWords(r: LedgerRollup): { sub: Word; meter?: { done: number; of: number } } {
   const items = `${r.items_done} done · ${r.items_open} open${r.items_not_started ? ` · ${r.items_not_started} not started` : ''}${r.items_unknown ? ` · ${r.items_unknown} unmeasured` : ''}${r.items_unread ? ` · ${r.items_unread} not read yet` : ''}`
-  const share = typeof r.percent_done === 'number' ? `${r.percent_done}% done · ` : ''
-  const word = (text: string): Word => (share && r.rule ? { text, title: r.rule } : text)
-  // The bar is the platform's share only; with none given (an older platform, items not read yet) there is no bar,
-  // never one drawn from commits, which would say a different number than the words.
-  const meter = typeof r.percent_done === 'number' ? { meter: shareMeter(r.percent_done) } : {}
-  if (r.commits_total && r.commits_total > 0) return { sub: word(`${share}${r.commits_done ?? 0}/${r.commits_total} commits on PROD · items ${items}`), ...meter }
-  return { sub: word(`${share}items ${items}`), ...meter }
+  const main = delivered(r)
+  const commits = r.commits_total && r.commits_total > 0 ? `${r.commits_done ?? 0}/${r.commits_total} commits on PROD · ` : ''
+  const text = `${main ? `${main.text} · ` : ''}${commits}items ${items}`
+  // The bar is the delivered share only; with none given there is no bar, never one from commits or states.
+  return { sub: main ? { text, title: DELIVERED_TITLE } : text, ...(main?.meter ? { meter: main.meter } : {}) }
 }
 
 const wordObj = (w: Word): Exclude<Word, string | number> => (typeof w === 'object' ? w : { text: w })
