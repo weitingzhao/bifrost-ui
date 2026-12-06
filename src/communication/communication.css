@@ -250,4 +250,14 @@
 .agent-world .agent-note textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--background);color:var(--foreground);resize:vertical}
 .agent-world .agent-world-panel button.agent-note-send{align-self:flex-start;background:var(--foreground);color:var(--background);border:0;border-radius:5px;padding:7px 14px;min-height:40px;font-size:13px;font-weight:600}
 .agent-world .agent-world-panel button.agent-note-send:disabled{opacity:.5}
+.agent-world .agent-letter-actions{margin:12px 0;padding-top:8px;border-top:1px solid var(--border)}
+.agent-world .agent-letter-modes{display:flex;gap:6px}
+.agent-world .agent-world-panel .agent-letter-modes button{min-height:36px;padding:6px 12px;border:1px solid var(--border);border-radius:5px;background:var(--background);color:var(--foreground);font-size:13px}
+.agent-world .agent-world-panel .agent-letter-modes button[aria-pressed=true]{background:var(--foreground);color:var(--background)}
+.agent-world .agent-note-carries{margin:10px 0 0;display:grid;gap:4px;font-size:12px;line-height:1.45}
+.agent-world .agent-world-panel .agent-note-carries>div{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:6px 0;border-bottom:0}
+.agent-world .agent-world-panel .agent-note-carries dt{color:var(--muted-foreground)}
+.agent-world .agent-world-panel .agent-note-carries dd{margin:0;min-width:0;max-width:none;text-align:left;color:var(--foreground);overflow-wrap:anywhere}
+.agent-world .agent-letter-forward-to{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px}
+.agent-world .agent-letter-forward-to select{min-height:36px;font:inherit;padding:4px 6px;border-radius:5px;border:1px solid var(--border);background:var(--background);color:var(--foreground)}
 .agent-world .agent-note .agent-note-help{margin:0;font-size:12px;line-height:1.5;color:var(--muted-foreground)}
