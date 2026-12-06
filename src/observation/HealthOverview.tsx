@@ -171,6 +171,8 @@ const STYLE = `
 .hv-state.hv-impaired{color:var(--hv-fail)}.hv-state.hv-degraded{color:var(--hv-warn)}.hv-state.hv-healthy{color:var(--hv-ok)}.hv-state.hv-unread{color:var(--hv-unk)}
 .hv-verdict{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:10px 0}
 .hv-verdict span{color:var(--muted-foreground,#8f96a6);font-weight:600}
+/* the headline is prose: tabular digits leave a gap after a 1 at 32px ("11" read "1 1"); counts in columns keep them */
+.hv-verdict{font-variant-numeric:proportional-nums}
 .hv-lead{margin:0 0 18px;color:var(--muted-foreground,#8f96a6);overflow-wrap:anywhere}
 .hv-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;max-width:460px}
 .hv-kpis>div{background:color-mix(in srgb,var(--foreground,#fff) 5%,transparent);border-radius:12px;padding:10px 14px}
