@@ -84,6 +84,20 @@
   --popper-border: rgb(255 255 255 / 0.14);
   --popper-shadow: 0 24px 64px -20px rgb(0 0 0 / 0.75);
 
+  /* The six states (docs/VISUAL-LANGUAGE.md, Widgets): a dot, a key and a list group take --state-*; a number in
+   * its state's tone takes --state-*-ink. Always with the state's word beside it: green and yellow sit at the
+   * colour-vision floor (protan ΔE 6.7 on #14171e). Dark: mark and ink are one value. */
+  --state-you: #ff6b61;
+  --state-idle: #e5b13a;
+  --state-waiting: #e26fd0;
+  --state-doing: #4da3ff;
+  --state-todo: #6b7280;
+  --state-done: #3dd07a;
+  --state-you-ink: var(--state-you);
+  --state-idle-ink: var(--state-idle);
+  --state-waiting-ink: var(--state-waiting);
+  --state-done-ink: var(--state-done);
+
   /* Chart series, in this order; never a lamp colour. Neighbours stay apart as 2, 1, 3. */
   --chart-1: #338ced;
   --chart-2: #e24d8b;
@@ -143,6 +157,19 @@
   --look-fill-ok: #188f4d;
   --look-fill-warn: #c27400;
   --look-fill-fail: #d92e24;
+
+  /* The six states on pale: marks pass 3:1 on #ffffff and 15 apart for normal vision; the inks pass 5.8:1 on
+   * #eef0f5. Yellow is #b88a00, not the lamp's #c27400, which sits 13.6 from red. */
+  --state-you: #d92e24;
+  --state-idle: #b88a00;
+  --state-waiting: #b23fc0;
+  --state-doing: #2f80ed;
+  --state-todo: #6b7280;
+  --state-done: #188f4d;
+  --state-you-ink: #b3221a;
+  --state-idle-ink: #855000;
+  --state-waiting-ink: #8a2a96;
+  --state-done-ink: #0f6a37;
 
   --look-solid: #0a6ce0;
   --look-solid-edge: inset 0 0.5px 0 rgb(255 255 255 / 0.35);

@@ -22,12 +22,14 @@ only the Console writes, so Trade is not touched. Not synced with a claude.ai de
 | `--primary` | `#4da3ff` | `#0860ca` | Can be tapped, or is selected. Nothing else |
 | `--look-solid` | `#1a6fe0` | `#0a6ce0` | The one filled button on a screen |
 | `--color-lamp-green` | `#3dd07a` | `#0f6a37` (words), `#188f4d` (dot) | Fine |
-| `--color-lamp-yellow` | `#ffb84d` | `#855000` (words), `#c27400` (dot) | Waiting |
+| `--color-lamp-yellow` | `#ffb84d` | `#855000` (words), `#c27400` (dot) | Stalled: nobody moving (waiting on others is pink, see Widgets) |
 | `--color-lamp-red` | `#ff6b61` | `#b3221a` (words), `#d92e24` (dot) | Overdue or failed |
 | `--color-lamp-gray` | `#8f96a6` | `#555c6d` | Not read, or not connected |
 | `--chart-1` / `2` / `3` | `#338ced` `#e24d8b` `#00a888` | `#1f6fd1` `#c93a76` `#00866d` | Series. Never a lamp colour |
 
 - State words and state colours keep their meaning on every page. Identity and category are neutral.
+- Six states, one set for every page: the `--state-*` names under Widgets. The lamps are the health of a service; a
+  ledger, a list or a widget uses the six.
 - A new colour is given in both themes; the library's `--sk-*` names have a light value each.
 - Chart order: two lines use 1 and 2; neighbouring segments use 2, 1, 3. That order passes the colour-vision check on
   `#14171e` and on `#ffffff`; 1, 2, 3 side by side does not.
@@ -103,12 +105,57 @@ change an item's weight or width on hover. Only a switcher that goes somewhere o
 `PlanChip`, `AgentNote`. Styles come with `@bifrost/ui/styles`; each part lays itself out by the width of its own
 box (600px: table rows; 760px: the Changed column; metrics 2 / 4 / 8 across at under 600 / 600 / 1100).
 
-- Five states, one colour each: done green, in progress blue, waiting yellow, overdue red, not started gray.
+- States take the six colours under Widgets: done green, doing blue, idle yellow, waiting pink, you red, todo gray.
 - Not measured is dashed and says so. A measured zero is a plain empty track, and 0 on a day sits on the baseline.
 - How a number is counted goes in its `InfoDot`, not on the page.
 - `DayBars` with `series` draws one row per count, each on its own scale, over one line of dates.
 - A goal's bar is as wide as its share of the plan. Items under no goal get their own row.
 - An agent's words sit in `AgentNote`: dashed, signed, three lines until asked for more.
+
+## Widgets
+
+The Console is a set of widgets (ui-chief m_01M97H0RM4, 12-06). A widget is one block of the registry; a summary is
+a preset: its default widgets, and a head that sums them. A reader reads the summary and the widgets' faces, and
+opens a widget's detail when they need it.
+
+**Sizes.** s: one number, one sentence. m: the number, the sentence, up to 3 exceptions. wide (half a row): the
+exceptions beside the number. hero (a full row): number, key, grouped table. clear: a 0 with nothing to say folds into
+the All-clear row.
+
+**Every card, the same parts in the same places.**
+
+1. Head: name, what it counts, when it was read, and `detail ›` top right. Only one link opens the detail.
+2. The card's own controls under the head. A control that changes one widget sits in that widget, never in the page
+   head.
+3. The big number and its unit. The number takes its state's ink only for you, idle, waiting and done; doing and
+   todo stay text ink, because blue words read as "tap me" (`--primary`).
+4. The key beside the number: dot, word, count for each state present, before any row.
+5. The body: a grouped table, exceptions, or one small chart.
+6. Foot: what the words mean, folded.
+
+**Six states.** A business maps its own states onto these; no other hue carries a state.
+
+| State | Name | Dark | Light (mark / ink) | Means |
+|---|---|---|---|---|
+| you | `--state-you` | `#ff6b61` | `#d92e24` / `#b3221a` | Wants someone: on you, short, overdue |
+| idle | `--state-idle` | `#e5b13a` | `#b88a00` / `#855000` | Nobody moving, stalled |
+| waiting | `--state-waiting` | `#e26fd0` | `#b23fc0` / `#8a2a96` | Waiting on others |
+| doing | `--state-doing` | `#4da3ff` | `#2f80ed` | Being done, due now |
+| todo | `--state-todo` | `#6b7280` | `#6b7280` | Not started, in the queue |
+| done | `--state-done` | `#3dd07a` | `#188f4d` / `#0f6a37` | Done, passed, on PROD |
+
+- A state is never colour alone: green and yellow sit at the colour-vision floor (protan ΔE 6.7 dark, 5.8 light),
+  so the key and every group head carry the word.
+- Not read is a dashed gray with its reason, never the todo dot.
+- Waiting pink sits 10.5 from `--chart-2`: a chart next to state dots starts its series at 1 and 3.
+
+**Lists.** Rows sit in groups by state: you first, then doing, waiting, idle, todo; done last and folded. A group
+head is its dot, word and count; at most 3 rows a group, the rest under `+N more`. A list sorted by something else
+still draws each row's dot.
+
+**Summary head.** What kind of page and whose; then the strip: each default widget's name and its number in its
+state's ink, a click scrolls to the card. On a phone the strip takes two rows at most; past that it ends in `+N`.
+A widget in the line's own words (a note) is neutral in the strip and drawn as `AgentNote`.
 
 ## The reader's switches
 

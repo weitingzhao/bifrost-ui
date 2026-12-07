@@ -83,3 +83,11 @@ test('light gives a value to every --sk- name the library reads', () => {
   const light = [...look.matchAll(/:root\[data-ops-theme='light'\]\[data-ops-style\] \{([^}]*)\}/g)].map((m) => m[1]).join('')
   assert.deepEqual([...new Set(read)].filter((n) => !light.includes(`${n}:`)), [])
 })
+
+// Widget standard (ui-chief m_01M97H0RM4, 12-06): one set of six state colours for every Console page, in both themes.
+test('both themes give every state a mark, and the toned ones an ink', () => {
+  const block = (t) => css('ops-look.css').split(`:root[data-ops-theme='${t}'][data-ops-style] {`)[1].split('\n}')[0]
+  const names = ['you', 'idle', 'waiting', 'doing', 'todo', 'done'].map((s) => `--state-${s}:`)
+    .concat(['you', 'idle', 'waiting', 'done'].map((s) => `--state-${s}-ink:`))
+  for (const t of ['dark', 'light']) assert.deepEqual(names.filter((n) => !block(t).includes(n)), [], t)
+})
