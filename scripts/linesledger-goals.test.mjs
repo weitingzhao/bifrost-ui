@@ -199,3 +199,19 @@ test('control: no items_total, no delivered words and no bar; no lines.rollup, n
   assert.doesNotMatch(html, /aria-label="All lines"/)
   assert.match(html, /3 not read yet/)
 })
+
+// Ledgers as the plan's landing page (10-cockpit/I38, task m_01M973K3KZB1C4SJ9X08VK8YW8): a line's name leads to the
+// host's page of that line, and the line still opens here (its items under goals were the page's before; never lost).
+test('with lineHref a line\'s name links to its page and "Items here" still opens it on this page', () => {
+  const html = renderToStaticMarkup(React.createElement(LinesLedger, { lines: { lines: [line()] }, selected: '', onSelect() {}, detail: null, lineHref: id => `#brief?preset=plan&line=${id}` }))
+  assert.match(html, /<a class="g2-link" href="#brief\?preset=plan&amp;line=L">/)
+  assert.match(html, /<button type="button" class="g2-open-here" aria-pressed="false" aria-label="Items here: L">Items here<\/button>/)
+})
+
+// Control: without lineHref (City, an older host) the name is the opener, as before, and no link is drawn.
+test('control: without lineHref the line\'s name opens it here and nothing links away', () => {
+  const html = renderToStaticMarkup(React.createElement(LinesLedger, { lines: { lines: [line()] }, selected: '', onSelect() {}, detail: null }))
+  assert.doesNotMatch(html, /href="#brief/)
+  assert.doesNotMatch(html, /g2-open-here/)
+  assert.match(html, /<button class="g2-link"/)
+})

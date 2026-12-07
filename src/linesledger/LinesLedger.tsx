@@ -23,6 +23,11 @@ export type LinesLedgerProps = {
   detailError?: string
   /** Where a commit or an audit conclusion opens in the host (an in-app address), or undefined. */
   evidenceHref?: (kind: string, ref: string) => string | undefined
+  /**
+   * Where a line's own page opens in the host (an in-app address: Console's delivery page, 10-cockpit/I38), or
+   * undefined. Given, the line's name leads there and a small "Items here" button still opens its ledger on this page.
+   */
+  lineHref?: (line: string) => string | undefined
 }
 
 /** A bar for a share the platform gave in percent: the same number the words say, out of 100. */
@@ -246,21 +251,23 @@ function totalBlocks(r: LedgerRollup): Block[] {
 
 /**
  * Every line's ledger on one page: each line's goal, the item the platform picked as needing a look now, and its items
- * counted by the state the platform computed; open a line for its items under their goals and its standards. Shares
+ * counted by the state the platform computed; a line's name leads to its own page in the host (lineHref) and "Items
+ * here" opens its items under their goals and its standards on this page (without lineHref the name opens it). Shares
  * are drawn only as the platform computed them; an item not measured says so.
  */
-export function LinesLedger({ lines, selected, onSelect, detail, errors = [], detailError, evidenceHref, northStar, northStarError }: LinesLedgerProps) {
+export function LinesLedger({ lines, selected, onSelect, detail, errors = [], detailError, evidenceHref, lineHref, northStar, northStarError }: LinesLedgerProps) {
   const list = Array.isArray(lines?.lines) ? lines.lines : []
   const table: Extract<Block, { kind: 'table' }> = {
     kind: 'table',
     head: [{ label: 'Line' }, { label: 'Now' }, { label: 'Items' }, { label: 'Thread' }, { label: 'Last evidence' }, { label: 'Goal' }],
     empty: lines ? 'No line has written its ledger yet' : 'Reading…',
+    openLabel: 'Items here',
     rows: list.map(l => {
       const word = lineWord(l.counts ?? {})
       // The line's name takes a colour only when something stopped (fail, warn); otherwise it reads as plain text.
       const loud = word === 'fail' || word === 'warn' ? word : undefined
       return {
-        key: l.id, open: l.id, tone: loud,
+        key: l.id, open: l.id, tone: loud, ...(lineHref?.(l.id) ? { href: lineHref(l.id) } : {}),
         cells: [
           { lines: [{ text: l.id, ...(loud ? { tone: loud } : {}) }, ...(l.thread_title ? [{ text: l.thread_title, tone: 'pending' as const }] : [])] },
           nowCell(l),

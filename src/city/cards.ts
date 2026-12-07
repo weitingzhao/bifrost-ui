@@ -42,7 +42,8 @@ export type Block =
      * A row may lead somewhere: `open` goes into a child place (the engine navigates), `href` goes to another view
      * of this app by its address (the World line, 2026-11-23: City's Lines card leads back to the same line in
      * Console). Only in-app addresses starting with `#` are drawn as links; anything else is shown as plain text.
-     * A row has one or the other: when both are given, `open` wins.
+     * With both (2026-12-07, Ledgers as the plan's landing page, 10-cockpit/I38): the first cell is the link to `href`
+     * and a small button after it (`openLabel`) opens the row here; neither is lost.
      */
     rows: { key: string; cells: Cell[]; tone?: Tone; title?: string; open?: string; href?: string; ghost?: boolean }[]
     /**
@@ -53,6 +54,8 @@ export type Block =
     selected?: string
     /** Said when there are no rows (never an empty table that looks like all is well). */
     empty?: string
+    /** The button that opens a row here when the row also links elsewhere (`open` and `href`); 'Open here' when absent. */
+    openLabel?: string
   }
   | { kind: 'facts'; rows: { label: string; value: Cell; note?: Cell; tone?: Tone }[] }
   | { kind: 'note'; text: string; tone?: Tone; title?: string }

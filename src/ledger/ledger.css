@@ -56,6 +56,7 @@
   /* A finger needs a target: the row's opener keeps its link look and gets 44 px of height. */
   .ledger-grid .g2-table .g2-link { display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 44px; }
   .ledger-grid .ledger-help > summary { width: 40px; }
+  .ledger-grid .g2-table .g2-open-here { min-height: 40px; padding: 0 12px; }
 }
 
 .ledger-grid .g2-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -77,6 +78,14 @@
 }
 .ledger-grid .g2-table .g2-link:hover { text-decoration-color: currentColor; }
 .ledger-grid .g2-table .g2-link:focus-visible { outline: 2px solid var(--ledger-info); outline-offset: 2px; }
+/* A row that links elsewhere and also opens here (Ledgers' lines, 10-cockpit/I38): the link, then a small quiet button. */
+.ledger-grid .g2-table .g2-link-pair { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.ledger-grid .g2-table .g2-open-here {
+  appearance: none; background: none; border: 1px solid var(--ledger-rule); border-radius: 999px; box-shadow: none; margin: 0;
+  padding: 0 8px; min-height: 0; height: auto; font: inherit; font-size: 12px; line-height: 20px; color: var(--ledger-mute); cursor: pointer; white-space: nowrap;
+}
+.ledger-grid .g2-table .g2-open-here[aria-pressed='true'] { color: inherit; border-color: currentColor; }
+.ledger-grid .g2-table .g2-open-here:focus-visible { outline: 2px solid var(--ledger-info); outline-offset: 2px; }
 /* The picked row (Engine 0.51.0 marks it g2-selected): weight and a thin left rule, never a status colour. */
 .ledger-grid .g2-selected td { font-weight: 600; }
 .ledger-grid .g2-selected td:first-child { box-shadow: inset 2px 0 0 currentColor; }

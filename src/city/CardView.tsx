@@ -66,7 +66,11 @@ function BlockView({ b, open }: { b: Block; open?: (id: string) => void }) {
         {r.cells.map((c, i) => {
           const cls = cx(nums[i] && 'num', toneClass(cellTone(c) ?? (i === 0 ? r.tone : undefined)), isLong(c) && 'g2-long')
           return <td key={i} className={cls} data-label={i > 0 ? b.head?.[i]?.label : undefined}>
-            {i === 0 && r.open && open ? <button className="g2-link" onClick={() => open(r.open!)} aria-pressed={b.selected !== undefined ? b.selected === r.key : undefined}><CellView c={c} /></button>
+            {i === 0 && r.open && open && r.href && isInApp(r.href) ? <div className="g2-link-pair">
+                <a className="g2-link" href={r.href}><CellView c={c} /></a>
+                <button type="button" className="g2-open-here" onClick={() => open(r.open!)} aria-pressed={b.selected !== undefined ? b.selected === r.key : undefined} aria-label={`${b.openLabel ?? 'Open here'}: ${r.key}`}>{b.openLabel ?? 'Open here'}</button>
+              </div>
+              : i === 0 && r.open && open ? <button className="g2-link" onClick={() => open(r.open!)} aria-pressed={b.selected !== undefined ? b.selected === r.key : undefined}><CellView c={c} /></button>
               : i === 0 && !r.open && r.href && isInApp(r.href) ? <a className="g2-link" href={r.href}><CellView c={c} /></a>
               : <CellView c={c} />}
           </td>
