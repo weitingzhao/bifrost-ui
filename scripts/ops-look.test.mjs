@@ -91,3 +91,9 @@ test('both themes give every state a mark, and the toned ones an ink', () => {
     .concat(['you', 'idle', 'waiting', 'done'].map((s) => `--state-${s}-ink:`))
   for (const t of ['dark', 'light']) assert.deepEqual(names.filter((n) => !block(t).includes(n)), [], t)
 })
+
+// Widget standard, final 12-07: the frame's grid cell is a token in both themes, so every widget moves with it.
+test('the widget grid cell is one set of tokens for both themes', () => {
+  const block = css('ops-look.css').split(':root[data-ops-theme][data-ops-style] {').slice(1).map((b) => b.split('\n}')[0]).join('\n')
+  assert.deepEqual(['--widget-row:', '--widget-gap:', '--widget-pad:'].filter((n) => !block.includes(n)), [])
+})

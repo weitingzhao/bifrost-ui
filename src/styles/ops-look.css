@@ -264,6 +264,14 @@
 :root[data-ops-theme='light'][data-ops-style] .status-lamp--filled.lamp-degraded { color: #c27400; }
 :root[data-ops-theme='light'][data-ops-style] .status-lamp--filled.lamp-fail { color: #d92e24; }
 
+/* Widget grid (VISUAL-LANGUAGE.md, Widgets): one cell of the cards frame, the same in both themes. A widget never sets
+   these; the frame does, so one change moves every widget. */
+:root[data-ops-theme][data-ops-style] {
+  --widget-row: 158px;
+  --widget-gap: 8px;
+  --widget-pad: 12px 14px;
+}
+
 /* Apple devices use their own face; elsewhere the app's stays. */
 :root[data-ops-theme][data-ops-style] body {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', var(--font-sans, 'Geist Variable'), system-ui, sans-serif;

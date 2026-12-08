@@ -114,26 +114,74 @@ box (600px: table rows; 760px: the Changed column; metrics 2 / 4 / 8 across at u
 
 ## Widgets
 
-The Console is a set of widgets (ui-chief m_01M97H0RM4, 12-06). A widget is one block of the registry; a summary is
-a preset: its default widgets, and a head that sums them. A reader reads the summary and the widgets' faces, and
-opens a widget's detail when they need it.
+The Console is a set of widgets, after Apple's WidgetKit (Owner 12-06 and 12-07; ui-chief m_01M97H0RM4; final by
+ui-design 12-07 from the 8-5 draft and the MCP line's review m_01M99J160F). A widget is one block of the registry. A
+summary is a preset: its default widgets and a head that sums them. A reader reads the summary and the widgets' faces,
+and opens a widget alone when they need it. One change to the frame, the families, the breakpoints or the colours
+changes every widget, because a widget only fills slots.
 
-**Sizes.** s: one number, one sentence. m: the number, the sentence, up to 3 exceptions. wide (half a row): the
-exceptions beside the number. hero (a full row): number, key, grouped table. clear: a 0 with nothing to say folds into
-the All-clear row.
+### Families
 
-**Every card, the same parts in the same places.**
+A widget is drawn in a **family**: a fixed number of grid cells. One cell is one column by one row of the frame's grid
+(rows `--widget-row` 158 px, gap `--widget-gap` 8 px). A card never grows to its content: what does not fit goes under
+`+N more`, or to the widget alone.
 
-1. Head: name, what it counts, when it was read, and `detail ›` top right. Only one link opens the detail.
-2. The card's own controls under the head. A control that changes one widget sits in that widget, never in the page
-   head.
-3. The big number and its unit. The number takes its state's ink only for you, idle, waiting and done; doing and
-   todo stay text ink, because blue words read as "tap me" (`--primary`).
-4. The key beside the number: dot, word, count for each state present, before any row.
-5. The body: a grouped table, exceptions, or one small chart.
-6. Foot: what the words mean, folded.
+| Family | Cells at 6 columns | Holds |
+|---|---|---|
+| S | 1×1 | name, the big number, one line or a small bar |
+| M | 2×1 | the number, with up to 3 exceptions or a small chart beside it |
+| L | 3×2 | the number, the key, up to 3 groups of rows |
+| XL | 6×2 | a whole table or a whole chart |
 
-**Six states.** A business maps its own states onto these; no other hue carries a state.
+A widget declares the families it can be drawn in (`families` in the registry), and gives a view for each. **S is
+required**: the lobby and the summary strip read from it. The page picks a family from that list; the engine draws
+that one.
+
+### Breakpoints
+
+Set once, in the frame. A widget never writes a breakpoint.
+
+| Width | Columns | S | M | L | XL |
+|---|---|---|---|---|---|
+| 1100 px and up | 6 | 1×1 | 2×1 | 3×2 | 6×2 |
+| 761 to 1099 px | 4 | 1×1 | 2×1 | 4×2 | 4×3 |
+| 760 px and down | 2 | 1×1 | 2×1 | 2×3 | 2×4 |
+
+Cards are packed whole. When a row is not full, the cards left in it share the empty columns equally.
+
+### Scenes
+
+Every widget answers in five scenes, and all five come from the same assembly (see the contract below).
+
+| Scene | What is drawn |
+|---|---|
+| Lobby | the page preview: the widget's S |
+| Summary strip | one tile kind for every widget: name, number in its state's ink, small bar; a click scrolls to the card |
+| Summary card | one of the widget's declared families, as the preset says |
+| Alone | `#brief?b=<id>`: XL, or the widget's full page |
+| Text | `as=text` and `get_brief`: the same numbers in words |
+
+### The frame
+
+One frame, owned by the cards framework, never by a widget:
+
+- Shape: radius, padding, background, border (shape tokens above).
+- Head: name, `?` (what the words mean), what it counts, when it was read, and `detail ›` top right. Only one link opens
+  the detail.
+- Foot: where the numbers come from.
+- States: loading, empty (all clear: a 0 with nothing to say folds into the All-clear row), not read (dashed grey with
+  its reason, never the todo dot), error.
+
+A widget fills four slots: the big number and its unit, one sentence, a chart, rows. A control that changes one widget
+sits under its head, never in the page head.
+
+The big number takes its state's ink only for you, idle, waiting and done; doing and todo stay text ink, because blue
+words read as "tap me" (`--primary`). The key sits beside the number: dot, word and count for each state present, before
+any row.
+
+### Six states
+
+A business maps its own states onto these; no other hue carries a state.
 
 | State | Name | Dark | Light (mark / ink) | Means |
 |---|---|---|---|---|
@@ -144,18 +192,41 @@ the All-clear row.
 | todo | `--state-todo` | `#6b7280` | `#6b7280` | Not started, in the queue |
 | done | `--state-done` | `#3dd07a` | `#188f4d` / `#0f6a37` | Done, passed, on PROD |
 
-- A state is never colour alone: green and yellow sit at the colour-vision floor (protan ΔE 6.7 dark, 5.8 light),
-  so the key and every group head carry the word.
-- Not read is a dashed gray with its reason, never the todo dot.
+- A state is never colour alone: green and yellow sit at the colour-vision floor (protan ΔE 6.7 dark, 5.8 light), so
+  the key and every group head carry the word.
 - Waiting pink sits 10.5 from `--chart-2`: a chart next to state dots starts its series at 1 and 3.
 
-**Lists.** Rows sit in groups by state: you first, then doing, waiting, idle, todo; done last and folded. A group
-head is its dot, word and count; at most 3 rows a group, the rest under `+N more`. A list sorted by something else
-still draws each row's dot.
+**Lists.** Rows sit in groups by state: you first, then doing, waiting, idle, todo; done last and folded. A group head
+is its dot, word and count; at most 3 rows a group, the rest under `+N more`. A list sorted by something else still
+draws each row's dot.
 
-**Summary head.** What kind of page and whose; then the strip: each default widget's name and its number in its
-state's ink, a click scrolls to the card. On a phone the strip takes two rows at most; past that it ends in `+N`.
+**Summary head.** What kind of page and whose; then the strip. On a phone the strip takes two rows at most, then `+N`.
 A widget in the line's own words (a note) is neutral in the strip and drawn as `AgentNote`.
+
+### The widget contract
+
+From the MCP line's review (m_01M99J160F). These hold for every widget, and the checks below enforce the first two.
+
+1. **Families are declared.** Each registry block names its `families`, S among them.
+2. **No style for one card.** A stylesheet rule never selects a single widget (by its id, its name or a class only it
+   wears). A widget that needs something new asks the frame for it, and every widget gets it.
+3. **One assembly.** The page and the text face read a widget's sources through one plan and build it with one
+   function; a test opens each block both ways and gets the same numbers.
+4. **The registry says what the code does.** `reads`, `shows`, `url` and `ask` are generated from the code or tested
+   against it; no path is copied by hand.
+5. **A widget draws numbers; it does not make them.** Medians, windows, overdue and "measured by" come from the engine
+   or the API (ZONE-2, LAW-8), never from a view.
+6. **One view per family.** A widget's view for a family is one small function of its assembled data. A page-sized
+   function is split along its families.
+7. **Every widget opens alone.** `#brief?b=<id>` and `#brief?b=<id>@<family>` open it, built by one address builder;
+   the registry's `ask` is that builder's output.
+
+### Arranged by the reader (later)
+
+Per widget first: the reader picks a family from the declared ones, hides a widget or moves it; kept per reader and
+preset, and one click resets it. Saved layouts and the reader's own summaries come only after this is measured in use
+(the Ops home's saved layouts were retired unread). A theme may change surfaces and contrast, never what a state colour
+means.
 
 ## The reader's switches
 
