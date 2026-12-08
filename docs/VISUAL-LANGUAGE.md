@@ -211,6 +211,21 @@ A business maps its own states onto these; no other hue carries a state.
 is its dot, word and count; at most 3 rows a group, the rest under `+N more`. A list sorted by something else still
 draws each row's dot.
 
+**Lobby.** The page that previews every summary (`#brief` with no preset). Each summary is one tile: its S, drawn by
+the frame like any S (name, the big number in its state's ink, one sentence or a small bar). Nothing else is a tile.
+
+- Tiles sit in groups by kind of summary: whole, domain, interface, cross, in that order. Inside a group, tiles go by
+  state as Lists do: you first, then doing, waiting, idle, todo, done last. Within one state, by name.
+- A group head is one line: the group's name at `--frame-title-size` / `--frame-title-weight` in text ink, then the
+  count of tiles and, when any is on you, that count with its dot and word (never colour alone). The head is not a
+  card and has no fill.
+- Spacing: head to its tiles `--widget-gap`; group to group `--widget-group-gap` (24 px). Tiles keep the frame grid.
+- A tile is one column at every width: 6 a row from 1100 px, 4 from 761 px, 2 below. Lobby tiles do not share a row's
+  empty columns, so one tile in a group stays one column and every group starts at the same left edge.
+- A group with nothing in it keeps its head (count 0) and one plain muted line under it saying no summary is of that
+  kind yet. No dashed tile, no placeholder card: it takes one line, not a row.
+- The ask field sits above the first group, full width, as the search field (capsule). It is not a tile.
+
 **Summary head.** What kind of page and whose; then the strip. On a phone the strip takes two rows at most, then `+N`.
 A widget in the line's own words (a note) is neutral in the strip and drawn as `AgentNote`.
 

@@ -270,6 +270,7 @@
   --widget-row: 158px;
   --widget-gap: 8px;
   --widget-pad: 12px 14px;
+  --widget-group-gap: 24px;
 }
 
 /* Apple devices use their own face; elsewhere the app's stays. */
