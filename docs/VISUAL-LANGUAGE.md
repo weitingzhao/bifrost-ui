@@ -124,7 +124,8 @@ changes every widget, because a widget only fills slots.
 
 A widget is drawn in a **family**: a fixed number of grid cells. One cell is one column by one row of the frame's grid
 (rows `--widget-row` 158 px, gap `--widget-gap` 8 px). A card never grows to its content: what does not fit goes under
-`+N more`, or to the widget alone.
+`+N more`, or to the widget alone. A row that does not fit is dropped whole, never faded or cut through, and the link
+reads `+N more` with its count.
 
 | Family | Cells at 6 columns | Holds |
 |---|---|---|
@@ -149,6 +150,10 @@ Set once, in the frame. A widget never writes a breakpoint.
 
 Cards are packed whole. When a row is not full, the cards left in it share the empty columns equally.
 
+At 2 columns the cards stack one under another, so nothing needs to line up. There a card is as tall as its content,
+up to its family's height in the table, and never taller (fixture review 12-07: a fixed 2x3 or 2x4 left half of a
+phone screen empty).
+
 ### Scenes
 
 Every widget answers in five scenes, and all five come from the same assembly (see the contract below).
@@ -170,7 +175,8 @@ One frame, owned by the cards framework, never by a widget:
   the detail.
 - Foot: where the numbers come from.
 - States: loading, empty (all clear: a 0 with nothing to say folds into the All-clear row), not read (dashed grey with
-  its reason, never the todo dot), error.
+  its reason, never the todo dot), error. A card that is not read or in error keeps its columns but takes one row,
+  whatever its family: there is nothing to show under the reason.
 
 A widget fills four slots: the big number and its unit, one sentence, a chart, rows. A control that changes one widget
 sits under its head, never in the page head.
@@ -195,6 +201,11 @@ A business maps its own states onto these; no other hue carries a state.
 - A state is never colour alone: green and yellow sit at the colour-vision floor (protan ΔE 6.7 dark, 5.8 light), so
   the key and every group head carry the word.
 - Waiting pink sits 10.5 from `--chart-2`: a chart next to state dots starts its series at 1 and 3.
+- A chart or graph that does not show states draws in chart series (`--chart-1`, then 3), never in a state colour: blue
+  bars read as "doing", pink commits as "waiting".
+- Scope and time sit in the head only. A card does not repeat them in its body or foot.
+- Text in a chart is 10 px at the least. At S, a chart that has no room for its labels drops them; the key carries
+  the words.
 
 **Lists.** Rows sit in groups by state: you first, then doing, waiting, idle, todo; done last and folded. A group head
 is its dot, word and count; at most 3 rows a group, the rest under `+N more`. A list sorted by something else still
