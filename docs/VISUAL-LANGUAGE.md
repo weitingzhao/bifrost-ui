@@ -247,12 +247,18 @@ From the MCP line's review (m_01M99J160F). These hold for every widget, and the 
 7. **Every widget opens alone.** `#brief?b=<id>` and `#brief?b=<id>@<family>` open it, built by one address builder;
    the registry's `ask` is that builder's output.
 
-### Arranged by the reader (later)
+### Arranged by the reader
 
 Per widget first: the reader picks a family from the declared ones, hides a widget or moves it; kept per reader and
 preset, and one click resets it. Saved layouts and the reader's own summaries come only after this is measured in use
 (the Ops home's saved layouts were retired unread). A theme may change surfaces and contrast, never what a state colour
 means.
+
+The reader picks from the four families, nothing in between. The picker names each by its share of the row at the
+current width, so the words stay true: from 1100 px whole row, half, third, sixth (XL, L, M, S); from 761 px whole
+row, whole row, half, quarter. There is no quarter at 6 columns and no 12-column grid: a quarter there would be one
+and a half cells, and a 12-column grid would move every family and breakpoint for one size the 4-column width already
+has (decided 12-08 on the request for "whole row, half, quarter"). A family the widget did not declare is not offered.
 
 ## The reader's switches
 
