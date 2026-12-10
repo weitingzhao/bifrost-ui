@@ -12,7 +12,7 @@ import { compileWithTsc } from './build.mjs'
 import { repoRoot } from './public-exports.mjs'
 
 const out = join(repoRoot, `dist.tmp-test-chip-${process.pid}`)
-let React, renderToStaticMarkup, StatusChip, statusWordOf, STATUS_WORDS, PAGE_ANSWER_LAMP, STATUS_LAMP
+let React, renderToStaticMarkup, StatusChip, statusOfWord, statusWordOf, STATUS_WORDS, PAGE_ANSWER_LAMP, STATUS_LAMP
 
 registerHooks({
   resolve(specifier, context, next) {
@@ -36,6 +36,7 @@ before(async () => {
   const mod = (p) => import(pathToFileURL(join(out, p)).href)
   ;({ StatusChip } = await mod('data-display/StatusChip.js'))
   ;({ statusWordOf, STATUS_WORDS, STATUS_LAMP } = await mod('data-display/statusWords.js'))
+  ;({ statusOfWord } = await mod('city/world.js'))
   ;({ PAGE_ANSWER_LAMP } = await mod('layout/pageAnswerModel.js'))
 })
 
@@ -51,6 +52,17 @@ test('legacy words map to the four, anything else is unknown', () => {
   }
   for (const [word, want] of Object.entries(cases)) assert.equal(statusWordOf(word), want, word)
   for (const word of ['', 'maybe', null, undefined]) assert.equal(statusWordOf(word), 'unknown', String(word))
+})
+
+// 2026-12-09 (m_01M9EPTYF2WWSTA2QX73V2XVT4): PROD #services showed a batch Dagster reported FAILURE as "last run
+// unknown": the chip's table knew failure, the Ops one did not. One table now; both readings agree on every run state.
+test("Dagster's run states read the same in both vocabularies", () => {
+  const cases = {
+    SUCCESS: ['ok', 'ok'], FAILURE: ['fail', 'failing'], failures: ['fail', 'failing'], CANCELED: ['warn', 'degraded'],
+    CANCELING: ['pending', 'unknown'], QUEUED: ['pending', 'unknown'], STARTED: ['pending', 'unknown'], sideways: ['unknown', 'unknown'],
+    constructor: ['unknown', 'unknown'],
+  }
+  for (const [word, want] of Object.entries(cases)) assert.deepEqual([statusOfWord(word), statusWordOf(word)], want, word)
 })
 
 // 2026-12-02: the words and lamps are defined once; PageAnswer reads the same table.

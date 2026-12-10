@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The design system's colours and status words, read from their sources each run (nothing is copied by hand):
-// every CSS custom property in src/styles/*.css whose value holds a colour, and the table in
-// src/data-display/statusWords.ts. Prints JSON.
+// every CSS custom property in src/styles/*.css whose value holds a colour, and the
+// source words of src/city/world.ts as src/data-display/statusWords.ts shows them. Prints JSON.
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,10 +38,16 @@ export function colourTokens(styles = join(root, 'src', 'styles')) {
   return out
 }
 
-export function statusWords(source = readFileSync(join(root, 'src', 'data-display', 'statusWords.ts'), 'utf8')) {
-  const table = /const LEGACY[^=]*=\s*\{([\s\S]*?)\n\}/.exec(source)
-  if (!table) throw new Error('statusWords.ts: the LEGACY table was not found')
-  const accepted = Object.fromEntries([...table[1].matchAll(/([a-z]+):\s*'([a-z]+)'/g)].map((m) => [m[1], m[2]]))
+/** A `const <name> … = { word: 'value', … }` table of a source file. */
+function table(file, name) {
+  const body = new RegExp(`const ${name}\\b[^=]*=\\s*\\{([\\s\\S]*?)\\n\\}`).exec(readFileSync(join(root, file), 'utf8'))
+  if (!body) throw new Error(`${file}: the ${name} table was not found`)
+  return Object.fromEntries([...body[1].matchAll(/(?:'([^']+)'|(\w+)):\s*'(\w+)'/g)].map((m) => [m[1] ?? m[2], m[3]]))
+}
+
+export function statusWords() {
+  const chip = table('src/data-display/statusWords.ts', 'CHIP')
+  const accepted = Object.fromEntries(Object.entries(table('src/city/world.ts', 'WORDS')).map(([w, ops]) => [w, chip[ops]]))
   return { words: [...new Set(Object.values(accepted))], accepted }
 }
 

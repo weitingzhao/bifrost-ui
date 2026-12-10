@@ -1,3 +1,4 @@
+import { statusOfWord, type StatusWord as OpsWord } from '../city/world'
 import type { Reachability } from './StatusLamp'
 
 /**
@@ -22,13 +23,13 @@ export const STATUS_LAMP: Record<StatusWord, Reachability> = {
 
 // The colours are not here: `styles/patterns` maps `[data-sr-tone]` to the lamp tokens once, for every part.
 
-const LEGACY: Record<string, StatusTone> = {
-  ok: 'ok', pass: 'ok', passed: 'ok', success: 'ok', succeeded: 'ok', healthy: 'ok', green: 'ok', up: 'ok',
-  degraded: 'degraded', degrade: 'degraded', warn: 'degraded', warning: 'degraded', yellow: 'degraded', amber: 'degraded',
-  failing: 'failing', fail: 'failing', failed: 'failing', failure: 'failing', error: 'failing', critical: 'failing',
-  red: 'failing', down: 'failing', blocked: 'failing',
-  unknown: 'unknown', gray: 'unknown', grey: 'unknown', unread: 'unknown',
-  info: 'info', neutral: 'info',
+/**
+ * The chip's four words (and `info`) for the Ops vocabulary's seven. Source words are listed in one place, the table
+ * in `city/world` (`statusOfWord`); this says only how its answer is shown here. Boundary and pending are not a
+ * judgement of health, so the chip has no lamp for them: unknown.
+ */
+const CHIP: Record<OpsWord, StatusTone> = {
+  ok: 'ok', warn: 'degraded', fail: 'failing', boundary: 'unknown', unknown: 'unknown', pending: 'unknown', info: 'info',
 }
 
 /**
@@ -37,6 +38,5 @@ const LEGACY: Record<string, StatusTone> = {
  * `unknown` — never `ok`.
  */
 export function statusWordOf(word: string | null | undefined): StatusTone {
-  if (word == null) return 'unknown'
-  return LEGACY[word.trim().toLowerCase()] ?? 'unknown'
+  return CHIP[statusOfWord(word)]
 }

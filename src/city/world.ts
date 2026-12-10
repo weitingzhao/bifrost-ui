@@ -71,16 +71,21 @@ export const statusOfTone = (t: Tone | undefined): StatusWord | undefined => t =
 // pass / passed, missed, due, draining (UI / Console 2026-11-23): a plugin's own quality check says PASS / FAIL and the
 // research husbandry lanes say missed / due / draining; the Console had its own table for them, now it reads this one.
 // crit (UI / Console 2026-11-23): the market-data plugin's doctor names its worst finding crit.
+// failure, canceled, queued, started… (2026-12-09): Dagster's run states. A failed batch read "unknown" because only
+// the chip's own table (statusWords.ts) knew failure; that table is now read from this one. A canceled run did not
+// deliver, but nothing broke: warn. A run still in progress is pending.
 const WORDS: Record<string, StatusWord> = {
   ok: 'ok', good: 'ok', healthy: 'ok', ready: 'ok', success: 'ok', succeeded: 'ok', held: 'ok', nominal: 'ok', online: 'ok',
-  pass: 'ok', passed: 'ok',
-  warn: 'warn', warning: 'warn', caution: 'warn', problem: 'warn', degraded: 'warn', thin: 'warn', draining: 'warn',
-  fail: 'fail', failed: 'fail', bad: 'fail', error: 'fail', down: 'fail', broken: 'fail', critical: 'fail', stale: 'fail',
-  missed: 'fail', crit: 'fail',
+  pass: 'ok', passed: 'ok', green: 'ok', up: 'ok',
+  warn: 'warn', warning: 'warn', caution: 'warn', problem: 'warn', degraded: 'warn', degrade: 'warn', thin: 'warn',
+  draining: 'warn', yellow: 'warn', amber: 'warn', canceled: 'warn', cancelled: 'warn',
+  fail: 'fail', failed: 'fail', failing: 'fail', failure: 'fail', failures: 'fail', bad: 'fail', error: 'fail', down: 'fail',
+  broken: 'fail', critical: 'fail', stale: 'fail', missed: 'fail', crit: 'fail', red: 'fail', blocked: 'fail',
   boundary: 'boundary', standby: 'boundary', cadence: 'boundary', 't+1': 'boundary', due: 'boundary',
-  unknown: 'unknown', unread: 'unknown', 'not read': 'unknown',
-  pending: 'pending', reading: 'pending', running: 'pending',
-  info: 'info', none: 'info',
+  unknown: 'unknown', unread: 'unknown', 'not read': 'unknown', gray: 'unknown', grey: 'unknown',
+  pending: 'pending', reading: 'pending', running: 'pending', queued: 'pending', not_started: 'pending',
+  starting: 'pending', started: 'pending', canceling: 'pending',
+  info: 'info', none: 'info', neutral: 'info',
 }
 
 /**
@@ -88,7 +93,8 @@ const WORDS: Record<string, StatusWord> = {
  * the table does not know is `unknown`: never guessed into ok.
  */
 export function statusOfWord(w: string | undefined | null): StatusWord {
-  return (w && WORDS[w.trim().toLowerCase()]) || 'unknown'
+  const k = w?.trim().toLowerCase()
+  return k && Object.hasOwn(WORDS, k) ? WORDS[k] : 'unknown'
 }
 
 /**
