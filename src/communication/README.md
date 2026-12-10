@@ -66,7 +66,8 @@ only on selection. Host-provided `cityHref`, `consoleHref`, `selectedId` and
 `onSelected` keep navigation and system identities outside the renderer. Optional
 `controls`/`notice` host an explicitly labelled development scenario.
 
-`WorkingStudio` supports `ledgerOnly` for the Console record view. Both consume the
+`WorkingStudio` supports `ledgerOnly` for the Console record view (0.125.0: a list of letters and the picked one's evidence
+beside it, on the Console's layout v0; it adds no padding of its own). Both consume the
 same snapshot and selected exchange ID. The spatial view adds no transport or
 mailbox state. City accepts optional `otherLooks` navigation links; no City
 geometry, animation, buildings or technology-tree behavior changes.
